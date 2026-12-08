@@ -1,0 +1,15 @@
+node_modules/
+dist/
+data/
+.expo/
+.dbtools/
+*.log
+.test-output/
+
+
+.env
+.env.*
+!.env.example
+SOHBET.md
+ILK-ISTEK.txt
+haztap-private-*.zip

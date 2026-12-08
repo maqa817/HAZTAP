@@ -1,0 +1,365 @@
+import {
+  availability,
+  schedule,
+  trial,
+  when,
+  t as tr,
+  gradeLabel,
+} from "./i18n";
+import { useState } from "react";
+import {
+  ArrowLeft,
+  Award,
+  BookOpen,
+  CalendarDays,
+  Check,
+  ExternalLink,
+  GraduationCap,
+  Link2,
+  MapPin,
+  NotebookPen,
+  Share2,
+  Ticket,
+  Trophy,
+} from "lucide-react";
+import {
+  credentials,
+  entryLabels,
+  mediaPath,
+  money,
+  teacherPath,
+  type Group,
+  type PortfolioEntry,
+  type TeacherPage,
+} from "../shared/domain";
+import { useApp } from "./context";
+import { Empty, Field, Link, Seat } from "./ui";
+import "./teacher.css";
+const icons = {
+  achievement: Trophy,
+  certificate: Award,
+  outcome: GraduationCap,
+  note: NotebookPen,
+  social: ExternalLink,
+  photo: BookOpen,
+};
+function Post({ entry, group }: { entry: PortfolioEntry; group?: Group }) {
+  const Icon = icons[entry.kind];
+  return (
+    <article className={"folio-post post-" + entry.kind}>
+      <div className="post-kind">
+        <Icon />
+        {tr(entryLabels[entry.kind])}
+      </div>
+      <h3>{entry.title}</h3>
+      {entry.body && <p>{entry.body}</p>}
+      {entry.mime.startsWith("image/") && (
+        <a href={mediaPath(entry.id)} target="_blank" rel="noreferrer">
+          <img
+            className="proof-image"
+            src={mediaPath(entry.id)}
+            alt={entry.title}
+            loading="lazy"
+          />
+        </a>
+      )}
+      {entry.mime === "application/pdf" && (
+        <a href={mediaPath(entry.id)}>{tr("Sertifikatı endir (PDF)")}</a>
+      )}
+      {entry.url && (
+        <a href={entry.url} target="_blank" rel="noreferrer">
+          {tr("Mənbəyə bax ")}
+          <ExternalLink />
+        </a>
+      )}
+      {group && (
+        <Link className="post-group" to={"/qrup/" + group.id}>
+          {group.title} · {group.area} · {group.time}
+        </Link>
+      )}
+    </article>
+  );
+}
+function Offer({ g }: { g: Group }) {
+  const [selected, setSelected] = useState(0);
+  const s = g.sessions.find((x) => x.id === selected) || g.sessions[0];
+  const canJoin = !!s && g.free > 0 && !g.stale;
+  return (
+    <article className="folio-offer">
+      <div className="section-head">
+        <span className="post-kind">
+          <MapPin />
+          {g.area}
+        </span>
+        <Seat g={g} />
+      </div>
+      <h3>{g.title}</h3>
+      <p>
+        {gradeLabel(g.grade)} · {tr(g.subject)} · {tr(g.language)}
+        {tr(" bölməsi · ")}
+        {tr(g.level)} · {tr(g.format)}
+      </p>
+      <div className="offer-price">
+        <b>{money(g.price)}</b>
+        {tr(" / ay")}{" "}
+        <span>
+          · {g.lessons}
+          {tr(" dərs · ")}
+          {g.duration}
+          {tr(" dəq.")}
+        </span>
+      </div>
+      <p className="offer-days">
+        <CalendarDays />
+        {schedule(g)} · {g.time}
+      </p>
+      <p>
+        <Ticket /> {trial(g.trial)}
+      </p>
+      {s && (
+        <Field label={g.trial ? "Sınaq dərsinin tarixi" : "Dərsin tarixi"}>
+          <select value={s.id} onChange={(e) => setSelected(+e.target.value)}>
+            {g.sessions.map((x) => (
+              <option key={x.id} value={x.id}>
+                {when(x.at)}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+      <div className="actions">
+        {canJoin ? (
+          <Link
+            className="button blue"
+            to={"/qrup/" + g.id + "?ders=" + s.at + "&yazil=1&menbe=profil"}
+          >
+            {g.trial ? tr("Sınaq dərsinə yazıl") : tr("Qrupa yazıl")}
+          </Link>
+        ) : (
+          <button className="button" disabled>
+            {availability(g)}
+            {tr(" · Qeydiyyat bağlıdır")}
+          </button>
+        )}
+        <Link className="button" to={"/qrup/" + g.id + "?menbe=profil"}>
+          {tr("Qrup haqqında")}
+        </Link>
+      </div>
+    </article>
+  );
+}
+export function Teacher({ p }: { p: TeacherPage }) {
+  const a = useApp(),
+    [tab, setTab] = useState("groups"),
+    [copy, setCopy] = useState(false);
+  const groups = a.state.groups
+    .filter((g) => g.teacher === p.id && g.status === "active")
+    .sort(
+      (x, y) =>
+        Number(!x.free || x.stale) - Number(!y.free || y.stale) ||
+        (x.sessions[0]?.at ?? Infinity) - (y.sessions[0]?.at ?? Infinity),
+    );
+  const posts = p.entries.filter((e) => !["social", "photo"].includes(e.kind)),
+    social = p.entries.filter((e) => e.kind === "social"),
+    photo = p.entries.find((e) => e.kind === "photo");
+  const url = location.origin + teacherPath(p.id),
+    subjects = [...new Set(groups.map((g) => g.subject))],
+    areas = [...new Set(groups.map((g) => g.area))],
+    languages = [
+      ...new Set([...(p.sectors || []), ...groups.map((g) => g.language)]),
+    ];
+  return (
+    <>
+      <Link className="back" to={a.backSearch}>
+        <ArrowLeft />
+        {tr("Dərs cədvəlinə qayıt")}
+      </Link>
+      <section className={"folio-cover theme-" + (p.theme || "ink")}>
+        <div className="folio-identity">
+          <div className="folio-avatar">
+            {photo ? (
+              <img src={mediaPath(photo.id)} alt="" />
+            ) : (
+              p.name
+                .split(/\s+/)
+                .map((n) => n[0])
+                .slice(0, 2)
+                .join("")
+            )}
+          </div>
+          <div>
+            <div className="folio-label">
+              {/^t[123]$/.test(p.id)
+                ? tr("Nümunə müəllim profili")
+                : tr("Müəllim profili")}
+            </div>
+            <h1>{p.name}</h1>
+            <div className="folio-meta">
+              {subjects.length > 0 && (
+                <span>
+                  <BookOpen />
+                  {subjects.map(tr).join(", ")}
+                </span>
+              )}
+              {languages.length > 0 && (
+                <span>
+                  {tr("Tədris bölmələri · ")}
+                  {languages.map(tr).join(", ")}
+                </span>
+              )}
+              {p.experience > 0 && (
+                <span>
+                  {p.experience}
+                  {tr(" il təcrübə")}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+        {p.vip && <span className="vip-label">{tr("VIP müəllim")}</span>}
+        <div className="folio-illustration" aria-hidden="true" />
+      </section>
+      <div className="contact-strip">
+        <div>
+          <strong>{tr("Müəllimlə danış")}</strong>
+          <p>
+            {tr(
+              "Dərs barədə maraq dəvəti göndər. Müəllim qəbul edəndə yazışma açılır.",
+            )}
+          </p>
+        </div>
+        <Link
+          className="button dark"
+          to={"/mesajlar?muellim=" + encodeURIComponent(p.id)}
+        >
+          {tr("Maraq dəvəti")}
+        </Link>
+      </div>
+      <div className="folio-bar">
+        <div className="tabs" aria-label={tr("Profil bölmələri")}>
+          {[
+            ["groups", "Qruplar", groups.length],
+            ["posts", "Portfel", posts.length],
+          ].map(([v, label, n]) => (
+            <button
+              key={v}
+              aria-pressed={tab === v}
+              aria-current={tab === v ? "page" : undefined}
+              onClick={() => setTab(String(v))}
+            >
+              {tr(label)} ({tr(n)})
+            </button>
+          ))}
+          <button
+            className="about-tab"
+            aria-pressed={tab === "about"}
+            aria-current={tab === "about" ? "page" : undefined}
+            onClick={() => setTab("about")}
+          >
+            {tr("Haqqında")}
+          </button>
+        </div>
+        <button
+          aria-label={tr("Profili paylaş")}
+          title={tr("Profili paylaş")}
+          className="button profile-share"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(url);
+              a.notice("Profilin keçidi kopyalandı.");
+            } catch {
+              setCopy(true);
+            }
+          }}
+        >
+          <Share2 />
+          <span>{tr("Profili paylaş")}</span>
+        </button>
+      </div>
+      {copy && (
+        <Field label="Profilin keçidi">
+          <input value={url} readOnly onFocus={(e) => e.target.select()} />
+        </Field>
+      )}
+      <div className="folio-columns" data-tab={tab}>
+        <section>
+          <h2>
+            {tab === "groups"
+              ? tr("Dərs qrupları")
+              : tr("Nailiyyətlər və paylaşımlar")}
+          </h2>
+          {tab === "groups" ? (
+            groups.length ? (
+              groups.map((g) => <Offer key={g.id} g={g} />)
+            ) : (
+              <Empty title={tr("Hazırda açıq qrup yoxdur")}>
+                <Link to={a.backSearch}>{tr("Digər qruplara bax")}</Link>
+              </Empty>
+            )
+          ) : posts.length ? (
+            posts.map((e) => (
+              <Post
+                key={e.id}
+                entry={e}
+                group={groups.find((g) => g.id === e.gid)}
+              />
+            ))
+          ) : (
+            <p>{tr("Müəllim hələ paylaşım əlavə etməyib.")}</p>
+          )}
+        </section>
+        <aside>
+          <section className="panel">
+            <h2>{tr("Müəllim haqqında")}</h2>
+            <p>{p.intro || tr("Təqdimat hələ əlavə edilməyib.")}</p>
+            {p.method && (
+              <>
+                <h3>{tr("Tədris üsulu")}</h3>
+                <p>{p.method}</p>
+              </>
+            )}
+            {areas.length > 0 && (
+              <p>
+                <MapPin /> {areas.join(" · ")}
+              </p>
+            )}
+            <div className="credential">
+              <Check />
+              {tr(credentials[p.credential])}
+            </div>
+          </section>
+          {social.length > 0 && (
+            <section className="panel">
+              <h3>{tr("Sosial profillər")}</h3>
+              {social.map((e) => (
+                <p key={e.id}>
+                  <a href={e.url} target="_blank" rel="noreferrer">
+                    <Link2 /> {e.title}
+                  </a>
+                </p>
+              ))}
+            </section>
+          )}
+          {tab === "groups" && posts.length > 0 && (
+            <section className="panel latest">
+              <div className="post-kind">{tr(entryLabels[posts[0].kind])}</div>
+              <h3>{posts[0].title}</h3>
+              <p>{posts[0].body}</p>
+              <button
+                className="textbtn"
+                onClick={() => {
+                  setTab("posts");
+                  document
+                    .querySelector(".folio-bar")
+                    ?.scrollIntoView({ block: "start" });
+                }}
+              >
+                {tr("Portfelə bax")}
+              </button>
+            </section>
+          )}
+        </aside>
+      </div>
+    </>
+  );
+}

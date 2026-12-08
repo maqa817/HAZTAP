@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "HAZTAP",
+    "slug": "haztap",
+    "version": "1.0.0",
+    "scheme": "haztap",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "az.haztap.pilot",
+      "infoPlist": {
+        "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true },
+        "NSLocalNetworkUsageDescription": "Yerli HAZTAP demo serverinə qoşulmaq üçün."
+      }
+    },
+    "android": {
+      "package": "az.haztap.pilot"
+    },
+    "plugins": ["expo-secure-store"]
+  }
+}

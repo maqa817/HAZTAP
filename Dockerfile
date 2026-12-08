@@ -1,0 +1,21 @@
+FROM node:26-bookworm-slim AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY tsconfig.json index.html ./
+COPY shared ./shared
+COPY public ./public
+COPY web ./web
+RUN npm run build
+
+FROM node:26-bookworm-slim
+WORKDIR /app
+ENV NODE_ENV=production HAZTAP_HOST=0.0.0.0 PORT=4173 HAZTAP_ACCOUNTS_DB=/data/accounts.sqlite
+COPY --from=build /app/dist ./dist
+COPY server ./server
+COPY shared/curriculum.json ./shared/curriculum.json
+RUN mkdir /data && chown node:node /data
+USER node
+VOLUME ["/data"]
+EXPOSE 4173
+CMD ["node","server/start.mjs","--built"]

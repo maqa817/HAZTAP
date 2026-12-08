@@ -1,0 +1,435 @@
+import {
+  t as tr,
+  changeLanguage,
+  siteLanguage,
+  type SiteLanguage,
+} from "./i18n";
+import { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  CalendarDays,
+  ChevronDown,
+  CircleUserRound,
+  GitCompareArrows,
+  Menu,
+  NotebookTabs,
+  X,
+} from "lucide-react";
+import "@fontsource-variable/bricolage-grotesque/index.css";
+
+import "@fontsource-variable/dm-sans/index.css";
+
+import { cloud, demos, initCloud } from "./cloud";
+import { BonusPage, Inbox, AdminPage, PasswordPage } from "./community";
+import { Gift, Mail, ShieldCheck } from "lucide-react";
+import { api, type State, type Group } from "../shared/domain";
+import { Context } from "./context";
+import { Receipt } from "./receipt";
+import { Teacher } from "./teacher";
+import { AuthPanel } from "./auth";
+import { Discovery } from "./search";
+import { Compare, Detail } from "./group";
+import { Desk } from "./desk";
+import { Empty, Link, Mark } from "./ui";
+import "./styles.css";
+import "./journal.css";
+import "./studio.css";
+function App() {
+  const [language, setLanguage] = useState(siteLanguage);
+  useEffect(() => {
+    document.title = "HAZTAP · " + tr("Dərs cədvəli");
+  }, [language]);
+  const [lastRequest, setLastRequest] = useState<{
+    gid: number;
+    student: number;
+    actor?: string;
+  } | null>(null);
+  const [initialAuth, setInitialAuth] = useState<"login" | "register" | "demo">(
+    "login",
+  );
+  const [url, setUrl] = useState(() => new URL(location.href)),
+    [state, setState] = useState<State | null>(null),
+    [err, setErr] = useState(""),
+    [toast, setToast] = useState(""),
+    [busy, setBusy] = useState(false),
+    [accountDialog, setAccount] = useState(false),
+    [stay, setStay] = useState(false),
+    [menu, setMenu] = useState(false);
+  const [backSearch, setBackSearch] = useState(
+    location.pathname === "/"
+      ? location.pathname + location.search
+      : sessionStorage.getItem("haztap-search") || "/",
+  );
+  const rememberSearch = (s: string) => {
+    sessionStorage.setItem("haztap-search", s);
+    setBackSearch(s);
+  };
+  const [selected, setSelected] = useState<number[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("haztap-compare") || "[]");
+    } catch {
+      return [];
+    }
+  });
+  const sequence = useRef(0),
+    locked = useRef(false);
+  const reload = async () => {
+    const n = ++sequence.current;
+    try {
+      const d = await api<State>("", "state");
+      if (n === sequence.current) {
+        setState(d);
+        setErr("");
+      }
+    } catch (e) {
+      if (n === sequence.current) setErr((e as Error).message);
+    }
+  };
+  useEffect(() => {
+    reload();
+    const pop = () => {
+        setUrl(new URL(location.href));
+        setMenu(false);
+        setAccount(false);
+      },
+      focus = () => {
+        if (!document.hidden) reload();
+      };
+    window.addEventListener("popstate", pop);
+    window.addEventListener("focus", focus);
+    const timer = setInterval(focus, 20000);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", focus);
+      window.removeEventListener("popstate", pop);
+    };
+  }, []);
+  useEffect(() => {
+    if (toast) {
+      const t = setTimeout(() => setToast(""), 6000);
+      return () => clearTimeout(t);
+    }
+  }, [toast]);
+  const go = (path: string) => {
+    const next = new URL(path, location.origin);
+    if (next.pathname === "/") rememberSearch(next.pathname + next.search);
+    history.pushState({}, "", path);
+    setUrl(next);
+    setMenu(false);
+    if (next.pathname !== url.pathname) {
+      window.scrollTo(0, 0);
+      requestAnimationFrame(() =>
+        document.getElementById("main")?.focus({ preventScroll: true }),
+      );
+    }
+  };
+  useEffect(() => {
+    if (state?.me)
+      void api("", "visit", { page: url.pathname }).catch(() => {});
+  }, [state?.me?.id, url.pathname]);
+  const perform = async (path: string, p: Record<string, unknown>) => {
+    if (locked.current) return false;
+    locked.current = true;
+    setBusy(true);
+    setErr("");
+    try {
+      await api("", path, p);
+      await reload();
+      return true;
+    } catch (e) {
+      setErr((e as Error).message);
+      return false;
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  };
+  const act = async (op: string, p: Record<string, unknown>) => {
+    const ok = await perform("action", { op, ...p });
+    if (ok && op === "book")
+      setLastRequest({
+        gid: Number(p.gid),
+        student: Number(p.student),
+        actor: state?.me?.id,
+      });
+    else if (ok) setToast("Dəyişiklik yadda saxlanıldı.");
+    return ok;
+  };
+  const login = async (id: string) => {
+    const ok = await perform("demo", { account: id });
+    if (ok) {
+      setAccount(false);
+      if (!stay) go("/kabinet");
+      setToast("Demo hesaba daxil oldunuz.");
+    }
+    return ok;
+  };
+  const logout = async () => {
+    if (cloud) {
+      const { error } = await cloud.auth.signOut();
+      if (error) {
+        setErr(error.message);
+        return;
+      }
+      await reload();
+      setAccount(false);
+      go("/");
+      return;
+    }
+    if (await perform("logout", {})) {
+      setAccount(false);
+      go("/");
+    }
+  };
+  const toggle = (g: Group) => {
+    if (!selected.includes(g.id) && selected.length >= 3) {
+      setToast("Ən çox üç qrup seçə bilərsiniz.");
+      return;
+    }
+    const ids = selected.includes(g.id)
+      ? selected.filter((id) => id !== g.id)
+      : [...selected, g.id];
+    setSelected(ids);
+    localStorage.setItem("haztap-compare", JSON.stringify(ids));
+  };
+  const account = (keep = false) => {
+    setInitialAuth(
+      demos &&
+        (keep ? Number(url.pathname.split("/")[2]) < 100000 : state?.me?.demo)
+        ? "demo"
+        : "login",
+    );
+    setStay(keep);
+    setAccount(true);
+    setMenu(false);
+  };
+  const nav = [
+    ["/", "Dərs cədvəli", CalendarDays],
+    ["/muqayise", "Müqayisə", GitCompareArrows],
+    [
+      "/kabinet",
+      state?.me?.role === "teacher" || state?.me?.role === "operator"
+        ? "Kabinet"
+        : "Rezervasiyalarım",
+      NotebookTabs,
+    ],
+    ...(state?.me?.role === "operator"
+      ? [["/admin", "Admin", ShieldCheck] as const]
+      : [["/bonuslar", "Bonuslar", Gift] as const]),
+    ...(state?.me && state.me.role !== "operator"
+      ? [["/mesajlar", "Mesajlar", Mail] as const]
+      : []),
+  ] as const;
+  const receipt =
+    lastRequest?.actor === state?.me?.id &&
+    state?.bookings.find(
+      (b) =>
+        b.status === "pending" &&
+        b.student === lastRequest?.student &&
+        b.gid === lastRequest?.gid,
+    );
+  const gid = Number(url.pathname.split("/")[2]),
+    group = state?.groups.find((g) => g.id === gid);
+  return (
+    <Context.Provider
+      value={{
+        state: state!,
+        go,
+        act,
+        login,
+        logout,
+        busy,
+        error: err,
+        notice: setToast,
+        reload,
+        selected,
+        toggle,
+        account,
+        url,
+        backSearch,
+        rememberSearch,
+      }}
+    >
+      <a className="skip" href="#main">
+        {tr("Əsas məzmuna keç")}
+      </a>
+      <header>
+        <div className="top shell">
+          <Link to="/" className="brand">
+            <Mark />
+            HAZTAP
+          </Link>
+          <nav
+            className={"nav " + (menu ? "expanded" : "")}
+            aria-label={tr("Əsas menyu")}
+          >
+            {nav.map(([to, label, Icon]) => (
+              <Link
+                key={to}
+                to={to}
+                className={url.pathname === to ? "current" : ""}
+              >
+                <Icon />
+                {tr(label)}
+                {to === "/muqayise" && selected.length > 0 && (
+                  <b>{selected.length}</b>
+                )}
+              </Link>
+            ))}
+          </nav>
+          <div className="user-buttons">
+            <select
+              className="site-language"
+              aria-label={tr("Saytın dili")}
+              value={language}
+              onChange={(e) => {
+                const next = e.target.value as SiteLanguage;
+                changeLanguage(next);
+                setLanguage(next);
+              }}
+            >
+              <option value="az" lang="az">
+                AZ
+              </option>
+              <option value="ru" lang="ru">
+                RU
+              </option>
+              <option value="en" lang="en">
+                EN
+              </option>
+            </select>
+            <button className="account" onClick={() => account()}>
+              <CircleUserRound />
+              <span>{state?.me?.name || tr("Daxil ol")}</span>
+              <ChevronDown />
+            </button>
+            {!state?.me && (
+              <button
+                className="signup"
+                onClick={() => {
+                  setStay(false);
+                  setInitialAuth("register");
+                  setAccount(true);
+                }}
+              >
+                {tr("Qeydiyyat")}
+              </button>
+            )}
+            <button
+              className="menu iconbtn"
+              aria-label={tr("Menyu")}
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="shell" id="main" tabIndex={-1}>
+        {err && (
+          <div className="error" role="alert">
+            {tr(err)} <button onClick={reload}>{tr("Yenidən yoxla")}</button>
+          </div>
+        )}
+        {url.pathname === "/sifre-yenile" ? (
+          <PasswordPage />
+        ) : !state ? (
+          !err && <p role="status">{tr("Dərs cədvəli yüklənir…")}</p>
+        ) : url.pathname === "/" ? (
+          <Discovery />
+        ) : url.pathname === "/bonuslar" ? (
+          <BonusPage key={state.me?.id} />
+        ) : url.pathname === "/mesajlar" ? (
+          <Inbox key={state.me?.id} />
+        ) : url.pathname === "/admin" ? (
+          <AdminPage key={state.me?.id} />
+        ) : url.pathname === "/muqayise" ? (
+          <Compare />
+        ) : url.pathname === "/kabinet" ? (
+          <>
+            {receipt && (
+              <Receipt booking={receipt} close={() => setLastRequest(null)} />
+            )}
+            <Desk key={state.me?.id || "visitor"} />
+          </>
+        ) : url.pathname.startsWith("/muellim/") ? (
+          state.teachers.some((p) => p.id === url.pathname.split("/")[2]) ? (
+            <Teacher
+              key={url.pathname}
+              p={state.teachers.find(
+                (p) => p.id === url.pathname.split("/")[2],
+              )!}
+            />
+          ) : (
+            <Empty title={tr("Müəllim tapılmadı")}>
+              <Link to="/">{tr("Dərs cədvəlinə qayıt")}</Link>
+            </Empty>
+          )
+        ) : url.pathname.startsWith("/qrup/") && group ? (
+          <Detail key={gid} g={group} />
+        ) : (
+          <Empty title={tr("Qrup tapılmadı")}>
+            <p>{tr("Elan bağlanıb və ya keçid dəyişib.")}</p>
+            <Link to="/" className="button blue">
+              {tr("Cədvələ qayıt")}
+            </Link>
+          </Empty>
+        )}
+      </main>
+      <footer className="shell">
+        <span className="brand">
+          <Mark />
+          HAZTAP
+        </span>
+        <small>
+          {demos
+            ? tr("Demo qruplarında uydurma profillər göstərilir.")
+            : tr("HAZTAP · Bakı")}
+        </small>
+      </footer>
+      {toast && (
+        <div role="status" className="toast">
+          {tr(toast)}
+          <button
+            aria-label={tr("Bildirişi bağla")}
+            onClick={() => setToast("")}
+          >
+            <X />
+          </button>
+        </div>
+      )}
+      {accountDialog && (
+        <AuthPanel
+          close={() => setAccount(false)}
+          stay={stay}
+          initial={initialAuth}
+          signin={async (path, p) => {
+            const ok = await perform(path, p);
+            if (ok) {
+              setAccount(false);
+              if (url.pathname !== "/admin" && !stay) go("/kabinet");
+              setToast(
+                path === "register"
+                  ? "Hesab yaradıldı."
+                  : "Hesaba daxil oldunuz.",
+              );
+            }
+            return ok;
+          }}
+        />
+      )}
+    </Context.Provider>
+  );
+}
+const root = createRoot(document.getElementById("root")!);
+initCloud()
+  .then(() => root.render(<App />))
+  .catch(() =>
+    root.render(
+      <main>
+        <p>HAZTAP-a qoşulmaq mümkün olmadı.</p>
+        <button onClick={() => location.reload()}>{tr("Yenidən yoxla")}</button>
+      </main>,
+    ),
+  );

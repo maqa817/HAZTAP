@@ -1,0 +1,1068 @@
+{
+  "Saytın dili": ["Site language", "Язык сайта"],
+  "Azərbaycan": ["Azerbaijani", "Азербайджанское"],
+  "Rus": ["Russian", "Русское"],
+  "İngilis": ["English", "Английское"],
+  "Tədris bölməsi": ["Language of instruction", "Отделение"],
+  "Tədris bölmələri": ["Teaching languages", "Языки преподавания"],
+  "Tədris bölmələri ·": ["Teaching languages ·", "Языки преподавания ·"],
+  "Azərbaycan dili": ["Azerbaijani language", "Азербайджанский язык"],
+  "Azərbaycan dili (dövlət dili)": [
+    "Azerbaijani as the state language",
+    "Азербайджанский как государственный язык"
+  ],
+  "Riyaziyyat": ["Mathematics", "Математика"],
+  "İngilis dili": ["English language", "Английский язык"],
+  "Rus dili": ["Russian language", "Русский язык"],
+  "Əhmədli": ["Ahmadli", "Ахмедлы"],
+  "Xalqlar Dostluğu": ["Khalglar Dostlugu", "Халглар Достлугу"],
+  "Neftçilər": ["Neftchilar", "Нефтчиляр"],
+  "Qara Qarayev": ["Gara Garayev", "Гара Гараев"],
+  "Koroğlu": ["Koroglu", "Кёроглу"],
+  "Nərimanov": ["Narimanov", "Нариманов"],
+  "Gənclik": ["Ganjlik", "Гянджлик"],
+  "28 May": ["28 May", "28 Мая"],
+  "Elmlər Akademiyası": ["Elmlar Akademiyasi", "Элмляр Академиясы"],
+  "İnşaatçılar": ["Inshaatchilar", "Иншаатчылар"],
+  "Fizika": ["Physics", "Физика"],
+  "Kimya": ["Chemistry", "Химия"],
+  "İnformatika": ["Computer science", "Информатика"],
+  "Coğrafiya": ["Geography", "География"],
+  "Tarix": ["History", "История"],
+  "Ədəbiyyat": ["Literature", "Литература"],
+  "Biologiya": ["Biology", "Биология"],
+  "Buraxılış": ["School-leaving exam", "Выпускной экзамен"],
+  "Qəbul": ["University entrance exam", "Вступительный экзамен"],
+  "Dərs cədvəli": ["Class schedule", "Расписание"],
+  "Müqayisə": ["Compare", "Сравнение"],
+  "Kabinet": ["Dashboard", "Кабинет"],
+  "Rezervasiyalarım": ["My bookings", "Мои записи"],
+  "Admin": ["Admin", "Администратор"],
+  "Bonuslar": ["Bonuses", "Бонусы"],
+  "Mesajlar": ["Messages", "Сообщения"],
+  "Əsas məzmuna keç": ["Skip to content", "Перейти к содержанию"],
+  "Əsas menyu": ["Main navigation", "Главное меню"],
+  "Daxil ol": ["Sign in", "Войти"],
+  "Qeydiyyat": ["Register", "Регистрация"],
+  "Menyu": ["Menu", "Меню"],
+  "Yenidən yoxla": ["Try again", "Попробовать ещё раз"],
+  "Dərs cədvəli yüklənir…": ["Loading classes…", "Загружаем расписание…"],
+  "Müəllim tapılmadı": ["Teacher not found", "Преподаватель не найден"],
+  "Qrup tapılmadı": ["Group not found", "Группа не найдена"],
+  "Elan bağlanıb və ya keçid dəyişib.": [
+    "This listing has closed or its link has changed.",
+    "Объявление закрыто или ссылка изменилась."
+  ],
+  "Cədvələ qayıt": ["Back to schedule", "К расписанию"],
+  "Demo qruplarında uydurma profillər göstərilir.": [
+    "Demo groups use fictional profiles.",
+    "В демогруппах используются вымышленные профили."
+  ],
+  "HAZTAP · Bakı": ["HAZTAP · Baku", "HAZTAP · Баку"],
+  "Bildirişi bağla": ["Dismiss notification", "Закрыть уведомление"],
+  "Bakı": ["Baku", "Баку"],
+  "Hazırlıq qrupları": ["Exam preparation groups", "Группы подготовки"],
+  "Məhəllənin": ["Your neighbourhood", "Расписание"],
+  "dərs cədvəli": ["class schedule", "занятий рядом"],
+  "Metrodan dərsə qədər. Məhəlləndə müəllim tap, qrupları tanı, ilk dərsinin vaxtını seç.": [
+    "Find a teacher near your metro station, explore their groups and choose your first class.",
+    "Найдите преподавателя рядом с метро, познакомьтесь с группами и выберите время первого занятия."
+  ],
+  "Cədvəli aç": ["View schedule", "Открыть расписание"],
+  "Əvvəlki səhifə": ["Previous page", "Предыдущая страница"],
+  "Növbəti səhifə": ["Next page", "Следующая страница"],
+  "Qrupa bax": ["View group", "Посмотреть группу"],
+  "Uyğun qrup yoxdur": ["No matching groups", "Подходящих групп нет"],
+  "Sinif": ["Grade", "Класс"],
+  "Fənn": ["Subject", "Предмет"],
+  "Ərazi və ya metro": ["Area or metro", "Район или метро"],
+  "Aylıq büdcə (₼)": ["Monthly budget (₼)", "Бюджет в месяц (₼)"],
+  "Dərs günü": ["Class day", "День занятий"],
+  "Başlama vaxtı (ən tez)": ["Earliest start time", "Начало занятий не ранее"],
+  "Dərs formatı": ["Class format", "Формат занятий"],
+  "Dərs növü": ["Class type", "Тип занятий"],
+  "Pulsuz sınaq": ["Free trial", "Бесплатное пробное занятие"],
+  "Boş yeri olanlar": ["With open seats", "Есть свободные места"],
+  "Səviyyə": ["Level", "Уровень"],
+  "İmtahan": ["Exam", "Экзамен"],
+  "Hamısı": ["All", "Все"],
+  "9-cu sinif": ["Grade 9", "9-й класс"],
+  "11-ci sinif": ["Grade 11", "11-й класс"],
+  "VIP · Ödənişli yerləşdirmə": ["VIP · Sponsored", "VIP · Платное размещение"],
+  "dəq.": ["min", "мин"],
+  "səviyyə": ["level", "уровень"],
+  "Müəllimin dərs üsulu": ["Teaching method", "Методика преподавания"],
+  "/ ay": ["/ month", "/ месяц"],
+  "/ ay ·": ["/ month ·", "/ месяц ·"],
+  "dərs daxildir": ["classes included", "занятий включено"],
+  "Yer məlumatı köhnəlib": [
+    "Seat availability needs updating",
+    "Данные о местах устарели"
+  ],
+  "Tez seçim": ["Quick filters", "Быстрый выбор"],
+  "Vaxtıma uyğun": ["Fits my schedule", "Подобрать по времени"],
+  "Saat 16:00-dan sonra": ["After 16:00", "После 16:00"],
+  "Sınaq dərsi ilə": ["With a trial class", "С пробным занятием"],
+  "Yeri olan qruplar": [
+    "Groups with open seats",
+    "Группы со свободными местами"
+  ],
+  "Axtarış filtrləri": ["Search filters", "Фильтры поиска"],
+  "Bütün ərazilər": ["All areas", "Все районы"],
+  "Filtrlər": ["Filters", "Фильтры"],
+  "Dərs qrupları": ["Class groups", "Учебные группы"],
+  "Sıralama": ["Sort by", "Сортировка"],
+  "Ən yaxın dərs": ["Next class", "Ближайшее занятие"],
+  "Son yenilənmə": ["Recently updated", "Последнее обновление"],
+  "Uyğun qrup tapılmadı": ["No matching groups", "Подходящих групп не найдено"],
+  "Seçilmiş şərtlərlə dərs yoxdur. Axtarışı genişləndirmək üçün bir filtri silin.": [
+    "No classes match these filters. Remove a filter to broaden your search.",
+    "По этим условиям занятий нет. Снимите один из фильтров, чтобы расширить поиск."
+  ],
+  "filtrini sil": ["remove filter", "убрать фильтр"],
+  "Həftəyə baxış": ["Week at a glance", "На этой неделе"],
+  "Dərs olan gün": ["Day with classes", "День с занятиями"],
+  "Metro üzrə axtar": ["Search by metro", "Поиск по метро"],
+  "qrup": ["groups", "групп"],
+  "qrup seçilib": ["groups selected", "групп выбрано"],
+  "Seçilənlərə bax": ["View selection", "Посмотреть выбранные"],
+  "Dərs filtrləri": ["Class filters", "Фильтры занятий"],
+  "Nəticələri göstər": ["Show results", "Показать результаты"],
+  "Filtrləri təmizlə": ["Clear filters", "Сбросить фильтры"],
+  "Bağla": ["Close", "Закрыть"],
+  "Seçilib": ["Selected", "Выбрано"],
+  "Müqayisə et": ["Compare", "Сравнить"],
+  "Əyani": ["In person", "Очно"],
+  "Onlayn": ["Online", "Онлайн"],
+  "Qrup": ["Group", "Группа"],
+  "Fərdi": ["Individual", "Индивидуально"],
+  "Əsas": ["Basic", "Базовый"],
+  "Orta": ["Intermediate", "Средний"],
+  "İrəli": ["Next", "Далее"],
+  "Bazar": ["Sunday", "Воскресенье"],
+  "Bazar ertəsi": ["Monday", "Понедельник"],
+  "Çərşənbə axşamı": ["Tuesday", "Вторник"],
+  "Çərşənbə": ["Wednesday", "Среда"],
+  "Cümə axşamı": ["Thursday", "Четверг"],
+  "Cümə": ["Friday", "Пятница"],
+  "Şənbə": ["Saturday", "Суббота"],
+  "yanvar": ["January", "января"],
+  "fevral": ["February", "февраля"],
+  "mart": ["March", "марта"],
+  "aprel": ["April", "апреля"],
+  "may": ["May", "мая"],
+  "iyun": ["June", "июня"],
+  "iyul": ["July", "июля"],
+  "avqust": ["August", "августа"],
+  "sentyabr": ["September", "сентября"],
+  "oktyabr": ["October", "октября"],
+  "noyabr": ["November", "ноября"],
+  "dekabr": ["December", "декабря"],
+  "Müəllim profili": ["Teacher profile", "Профиль преподавателя"],
+  "Nümunə müəllim profili": [
+    "Sample teacher profile",
+    "Пример профиля преподавателя"
+  ],
+  "VIP müəllim": ["VIP teacher", "VIP-преподаватель"],
+  "Müəllimlə danış": ["Contact the teacher", "Связаться с преподавателем"],
+  "Dərs barədə maraq dəvəti göndər. Müəllim qəbul edəndə yazışma açılır.": [
+    "Send a request about a class. You can chat once the teacher accepts.",
+    "Отправьте запрос о занятии. Чат откроется, когда преподаватель примет запрос."
+  ],
+  "Maraq dəvəti": ["Request to chat", "Запрос на общение"],
+  "Profil bölmələri": ["Profile sections", "Разделы профиля"],
+  "Qruplar": ["Groups", "Группы"],
+  "Portfel": ["Portfolio", "Портфолио"],
+  "Haqqında": ["About", "О преподавателе"],
+  "Profili paylaş": ["Share profile", "Поделиться профилем"],
+  "Profilin keçidi": ["Profile link", "Ссылка на профиль"],
+  "Nailiyyətlər və paylaşımlar": [
+    "Achievements and posts",
+    "Достижения и публикации"
+  ],
+  "Hazırda açıq qrup yoxdur": [
+    "No groups are open yet",
+    "Открытых групп пока нет"
+  ],
+  "Digər qruplara bax": ["Browse other groups", "Посмотреть другие группы"],
+  "Müəllim hələ paylaşım əlavə etməyib.": [
+    "This teacher has no posts yet.",
+    "У преподавателя пока нет публикаций."
+  ],
+  "Müəllim haqqında": ["About the teacher", "О преподавателе"],
+  "Təqdimat hələ əlavə edilməyib.": [
+    "No introduction yet.",
+    "Описание пока не добавлено."
+  ],
+  "Tədris üsulu": ["Teaching method", "Методика преподавания"],
+  "Sosial profillər": ["Social profiles", "Социальные сети"],
+  "Portfelə bax": ["View portfolio", "Посмотреть портфолио"],
+  "Sertifikatı endir (PDF)": [
+    "Download certificate (PDF)",
+    "Скачать сертификат (PDF)"
+  ],
+  "Mənbəyə bax": ["View source", "Посмотреть источник"],
+  "Sınaq dərsinin tarixi": ["Trial class date", "Дата пробного занятия"],
+  "Dərsin tarixi": ["Class date", "Дата занятия"],
+  "· Qeydiyyat bağlıdır": ["· Enrolment closed", "· Запись закрыта"],
+  "Dərs cədvəlinə qayıt": ["Back to class schedule", "Вернуться к расписанию"],
+  "il təcrübə": ["years of experience", "лет опыта"],
+  "Qrup haqqında": ["About the group", "О группе"],
+  "Hesaba daxil olun": ["Sign in", "Вход в аккаунт"],
+  "Hesab yaradın": ["Create an account", "Создать аккаунт"],
+  "Demo hesab seçin": ["Choose a demo account", "Выберите демоаккаунт"],
+  "Demo hesablar": ["Demo accounts", "Демоаккаунты"],
+  "Profilində tədris üsulunu paylaş, qrup aç və ilk şagirdlərin sorğularını qəbul et.": [
+    "Describe your teaching approach, open a group and receive student requests.",
+    "Расскажите о своей методике, создайте группу и принимайте заявки учеников."
+  ],
+  "Dərs vaxtını seç, sınağa yazıl və müəllimin cavabını kabinetində gör.": [
+    "Choose a time, book a trial and see the teacher’s reply in your dashboard.",
+    "Выберите время, запишитесь на пробное занятие и следите за ответом в кабинете."
+  ],
+  "Dərs cədvəlin və sorğuların öz kabinetindədir.": [
+    "Your schedule and requests are in your dashboard.",
+    "Расписание и заявки доступны в вашем кабинете."
+  ],
+  "HAZTAP-ı ailənin, müəllimin və ya operatorun gözü ilə kəşf et.": [
+    "Explore HAZTAP as a family, teacher or operator.",
+    "Посмотрите, как HAZTAP работает для семьи, преподавателя или оператора."
+  ],
+  "Kabinetdə etdiyin əməliyyatlar qeyd olunur. Administrator maraq dəvətlərini və platformadakı yazışmaları görə bilir.": [
+    "Dashboard activity is logged. Administrators can view chat requests and conversations on the platform.",
+    "Действия в кабинете записываются. Администратор видит запросы на общение и переписку на платформе."
+  ],
+  "Hesab növü": ["Account type", "Тип аккаунта"],
+  "Şagird": ["Student", "Ученик"],
+  "Müəllim": ["Teacher", "Преподаватель"],
+  "Ad və ya ləqəb": ["Name or nickname", "Имя или псевдоним"],
+  "Ad və soyad": ["Full name", "Имя и фамилия"],
+  "Dəvət kodu (istəyə görə)": [
+    "Referral code (optional)",
+    "Реферальный код (необязательно)"
+  ],
+  "E-poçt": ["Email", "Электронная почта"],
+  "Şifrə (ən az 10 simvol)": [
+    "Password (at least 10 characters)",
+    "Пароль (не менее 10 символов)"
+  ],
+  "Şifrə": ["Password", "Пароль"],
+  "Bərpa məktubunu göndər": [
+    "Send recovery email",
+    "Отправить письмо для восстановления"
+  ],
+  "Hesabı yarat": ["Create account", "Создать аккаунт"],
+  "Girişə qayıt": ["Back to sign in", "Вернуться ко входу"],
+  "Şifrəni unutdum": ["Forgot password", "Забыли пароль?"],
+  "Hesabdan çıx": ["Sign out", "Выйти"],
+  "İdarəetmə mərkəzi": ["Admin dashboard", "Панель управления"],
+  "Şəxsi kabinet": ["My dashboard", "Личный кабинет"],
+  "Bu bölmə üçün administrator hesabı tələb olunur.": [
+    "An administrator account is required to open this section.",
+    "Для этого раздела нужен аккаунт администратора."
+  ],
+  "Bu bölməni açmaq üçün hesabına daxil ol.": [
+    "Sign in to open this section.",
+    "Войдите, чтобы открыть этот раздел."
+  ],
+  "Hesaba daxil ol": ["Sign in", "Войти"],
+  "Şifrəni yenilə": ["Reset password", "Сбросить пароль"],
+  "Keçid yoxlanılır…": ["Checking the link…", "Проверяем ссылку…"],
+  "Bu brauzerdə şifrəni yeniləmək üçün aktiv sessiya yoxdur. Yeni keçid istə və e-poçtdakı son məktubu bu brauzerdə aç.": [
+    "Request a new reset link and open the latest email in this browser.",
+    "Запросите новую ссылку и откройте последнее письмо в этом браузере."
+  ],
+  "Yeni bərpa keçidi istə": [
+    "Request a reset link",
+    "Запросить ссылку для восстановления"
+  ],
+  "E-poçtla bərpa xidməti qoşulmayıb.": [
+    "Email recovery is unavailable.",
+    "Восстановление по почте недоступно."
+  ],
+  "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Məktubdakı keçidi bu brauzerdə aç.": [
+    "If an account uses this email, a recovery message has been sent. Open its link in this browser.",
+    "Если аккаунт с такой почтой существует, письмо уже отправлено. Откройте ссылку в этом браузере."
+  ],
+  "Yeni şifrə": ["New password", "Новый пароль"],
+  "Şifrəni saxla": ["Save password", "Сохранить пароль"],
+  "Kabinetə keç": ["Go to dashboard", "В кабинет"],
+  "Hesabıma daxil ol": ["Sign in to my account", "Войти в мой аккаунт"],
+  "Rezervasiyalarınız": ["Your bookings", "Ваши записи"],
+  "Dərsin vaxtı, müəllimin cavabı və görüş yeri ailə kabinetində bir yerdədir.": [
+    "Find class times, teacher replies and meeting details in your dashboard.",
+    "Время занятий, ответы преподавателей и место встречи доступны в личном кабинете."
+  ],
+  "Qrupların müqayisəsi": ["Group comparison", "Сравнение групп"],
+  "Dərs vaxtı, yol və aylıq xərc. Seçdiyin qrupları yanaşı nəzərdən keçir.": [
+    "Compare class times, locations and monthly fees side by side.",
+    "Сравните расписание, расположение и стоимость выбранных групп."
+  ],
+  "Yalnız fərqləri göstər (": [
+    "Show differences only (",
+    "Показать только различия ("
+  ],
+  "Seçilən göstəricilərin hamısı eynidir.": [
+    "All selected details match.",
+    "Все выбранные показатели совпадают."
+  ],
+  "Müqayisə üçün qrup seçin": [
+    "Choose groups to compare",
+    "Выберите группы для сравнения"
+  ],
+  "Cədvəldə iki və ya üç qrupun “Müqayisə et” düyməsinə toxunun.": [
+    "Select Compare on two or three groups in the schedule.",
+    "В расписании нажмите «Сравнить» у двух или трёх групп."
+  ],
+  "Qruplara bax": ["Browse groups", "Посмотреть группы"],
+  "Müəllimin profilinə qayıt": [
+    "Back to teacher profile",
+    "К профилю преподавателя"
+  ],
+  "Müəllimin profilinə bax": ["View teacher profile", "Профиль преподавателя"],
+  "Dərs barədə soruş": ["Ask about this class", "Спросить о занятии"],
+  "Dərs necə keçir?": ["How classes work", "Как проходят занятия"],
+  "Operator təqdim olunan sənədlə tanış olub. Sənədi verən qurumla ayrıca yoxlama aparılmayıb.": [
+    "An operator has reviewed the document. The issuer has not independently confirmed it.",
+    "Оператор ознакомился с документом. Проверка у выдавшей организации не проводилась."
+  ],
+  "Qrup ölçüsü": ["Group size", "Размер группы"],
+  "nəfər": ["people", "чел."],
+  "Yer məlumatı yenilənib": [
+    "Seat availability updated",
+    "Данные о местах обновлены"
+  ],
+  "Bir dəqiqəlik məşq": ["One-minute exercise", "Упражнение на минуту"],
+  "Həllinə bax": ["View solution", "Посмотреть решение"],
+  "Müəllimin digər qrupları": [
+    "Other groups by this teacher",
+    "Другие группы преподавателя"
+  ],
+  "Hazırda başqa açıq qrup yoxdur.": [
+    "No other groups are currently open.",
+    "Других открытых групп пока нет."
+  ],
+  "dərs · hər dərs": [
+    "classes · each lasting",
+    "занятий · длительность каждого"
+  ],
+  "dəqiqə": ["minutes", "мин"],
+  "Dərsin tarixini seç": ["Choose a class date", "Выберите дату занятия"],
+  "Sorğu göndəriləndə qrupda bir yer müəllimin cavabına qədər saxlanılır. İlk ay üçün qərarı sınaqdan sonra verirsiniz.": [
+    "We hold a seat while the teacher reviews your request. Decide about the first month after your trial.",
+    "После заявки место сохраняется до ответа преподавателя. Решение о первом месяце можно принять после пробного занятия."
+  ],
+  "Qeydiyyat birbaşa ödənişli qrup üçündür. Aylıq ödəniş müəllimə edilir.": [
+    "You are joining a paid group. Pay the monthly fee directly to the teacher.",
+    "Вы записываетесь в платную группу. Ежемесячная оплата вносится преподавателю."
+  ],
+  "Sınaq dərsinə yazıl": [
+    "Book a trial class",
+    "Записаться на пробное занятие"
+  ],
+  "Qrupa yazıl": ["Join group", "Записаться в группу"],
+  "Hazırda qeydiyyat bağlıdır": ["Enrolment is closed", "Запись закрыта"],
+  "Keçidi paylaş": ["Share link", "Поделиться ссылкой"],
+  "Problem bildir": ["Report a problem", "Сообщить о проблеме"],
+  "Qrupun keçidi": ["Group link", "Ссылка на группу"],
+  "Dərs üçün sorğu": ["Class request", "Заявка на занятие"],
+  "Dərs üçün yer sorğusu": ["Request a seat", "Заявка на место"],
+  "dərs": ["classes", "занятий"],
+  "İkinci dərs ·": ["Second class ·", "Второе занятие ·"],
+  "Müəllim 24 saat ərzində, ən gec dərsin başlanmasına qədər cavab verməlidir. Cavab gəlməsə, yer avtomatik boşalır.": [
+    "The teacher has up to 24 hours to respond, or until class starts if sooner. The seat is released if there is no response.",
+    "Преподаватель должен ответить в течение 24 часов, но не позднее начала занятия. Если ответа нет, место освобождается."
+  ],
+  "Sorğunu göndər": ["Send request", "Отправить заявку"],
+  "Hansı məlumatı yoxlayaq?": [
+    "Which details should we check?",
+    "Какие данные нужно проверить?"
+  ],
+  "Müraciəti göndər": ["Submit report", "Отправить обращение"],
+  "Ərazi": ["Area", "Район"],
+  "Dərs günləri": ["Class days", "Дни занятий"],
+  "Növbəti dərs": ["Next class", "Следующее занятие"],
+  "Aylıq qiymət": ["Monthly fee", "Цена за месяц"],
+  "Dərs sayı": ["Number of classes", "Количество занятий"],
+  "Müddət": ["Duration", "Длительность"],
+  "Sınaq": ["Trial", "Пробное занятие"],
+  "Yerlər": ["Seats", "Места"],
+  "Nailiyyət": ["Achievement", "Достижение"],
+  "Sertifikat": ["Certificate", "Сертификат"],
+  "Şagird uğuru": ["Student achievement", "Успехи учеников"],
+  "Məlumat": ["Information", "Информация"],
+  "Sosial profil": ["Social profile", "Социальная сеть"],
+  "Profil şəkli": ["Profile photo", "Фото профиля"],
+  "Sənəd təqdim edilməyib": [
+    "No document submitted",
+    "Документ не предоставлен"
+  ],
+  "Sənəd təqdim edilib": ["Document submitted", "Документ предоставлен"],
+  "Operator sənədə baxıb": [
+    "Reviewed by an operator",
+    "Документ просмотрен оператором"
+  ],
+  "Sənəd müstəqil təsdiqlənib": [
+    "Independently verified",
+    "Документ независимо подтверждён"
+  ],
+  "Yenilənməlidir": ["Update needed", "Требуется обновление"],
+  "Yer yoxdur": ["Full", "Мест нет"],
+  "Son 1 yer": ["Last seat", "Последнее место"],
+  "Sınaq dərsi yoxdur": ["No trial class", "Без пробного занятия"],
+  "Açıq": ["Open", "Открыто"],
+  "Bağlı": ["Closed", "Закрыто"],
+  "Fasilədə": ["Paused", "Приостановлено"],
+  "Yoxlamadadır": ["Under review", "На проверке"],
+  "Qruplar və rezervasiyalar": ["Groups and bookings", "Группы и записи"],
+  "İstifadəçilər": ["Users", "Пользователи"],
+  "Bonus mağazası": ["Bonus shop", "Магазин бонусов"],
+  "İmtahan kodları": ["Exam codes", "Коды экзаменов"],
+  "Ödəniş qəbzləri": ["Payment receipts", "Квитанции"],
+  "Alınan bonuslar": ["Purchased bonuses", "Приобретённые бонусы"],
+  "Xal hərəkətləri": ["Points transactions", "Операции с баллами"],
+  "Portfel paylaşımları": ["Portfolio posts", "Публикации"],
+  "Fəaliyyət jurnalı": ["Activity log", "Журнал действий"],
+  "Əlaqə": ["Contact", "Контакты"],
+  "Dəvət edən": ["Referred by", "Кто пригласил"],
+  "Məhdudiyyət": ["Restriction", "Ограничение"],
+  "Növ": ["Type", "Тип"],
+  "Adı": ["Name", "Название"],
+  "Ödəniş keçidi": ["Payment link", "Ссылка на оплату"],
+  "Qiymət": ["Price", "Цена"],
+  "İstifadə №": ["Redemption no.", "Номер использования"],
+  "Qəbz": ["Receipt", "Квитанция"],
+  "Səbəb": ["Reason", "Причина"],
+  "Əməliyyat": ["Action", "Действие"],
+  "Mətn": ["Text", "Текст"],
+  "Şagird / ailə": ["Student / family", "Ученик / семья"],
+  "Sınaq imtahanı": ["Practice exam", "Пробный экзамен"],
+  "Bəli": ["Yes", "Да"],
+  "Xeyr": ["No", "Нет"],
+  "Məhsul növü": ["Product type", "Тип товара"],
+  "Müəllim üçün xal paketi": [
+    "Teacher points pack",
+    "Пакет баллов для преподавателя"
+  ],
+  "Məhsulun adı": ["Product name", "Название товара"],
+  "Paketdə xal sayı": ["Points per pack", "Баллов в пакете"],
+  "Qiymət (xal)": ["Cost in points", "Цена в баллах"],
+  "Ödəniş qiyməti (₼)": ["Price (₼)", "Цена (₼)"],
+  "Ödəniş provayderinin HTTPS keçidi": [
+    "Payment provider HTTPS link",
+    "HTTPS-ссылка платёжного сервиса"
+  ],
+  "Mağazada göstər": ["Show in shop", "Показать в магазине"],
+  "Demo məlumatları": ["Demo data", "Демоданные"],
+  "HAZTAP məlumat bazası": ["HAZTAP database", "База данных HAZTAP"],
+  "Admin bölmələri": ["Admin sections", "Разделы администратора"],
+  "Yeni imtahan və ya xal paketi": [
+    "New exam or points pack",
+    "Новый экзамен или пакет баллов"
+  ],
+  "Dəvət üçün xal dəyəri ·": ["Referral reward ·", "Баллы за приглашение ·"],
+  "Yeni qeydiyyata görə xal": [
+    "Points per registration",
+    "Баллы за регистрацию"
+  ],
+  "Məlumat cədvəli": ["Data table", "Таблица данных"],
+  "Seç": ["Select", "Выбрать"],
+  "Qeydi aç": ["Open record", "Открыть запись"],
+  "Aç": ["Open", "Открыть"],
+  "Bu bölmədə hələ qeyd yoxdur.": [
+    "No records in this section yet.",
+    "В этом разделе пока нет записей."
+  ],
+  "Geri": ["Back", "Назад"],
+  "Kodları əlavə et": ["Add codes", "Добавить коды"],
+  "Hər sətirdə bir istifadə edilməmiş imtahan kodu": [
+    "One unused exam code per line",
+    "По одному неиспользованному коду на строку"
+  ],
+  "Qəbz barədə qərarı saxla": [
+    "Save receipt decision",
+    "Сохранить решение по квитанции"
+  ],
+  "Qəbzin nömrəsini, ödəniş məbləğini və valyutanı provayderin hesabında yoxla. Təsdiq müəllimin balansına xal əlavə edir.": [
+    "Check the receipt number, amount and currency with the provider. Approval credits the teacher’s balance.",
+    "Сверьте номер квитанции, сумму и валюту у провайдера. После подтверждения преподавателю начислятся баллы."
+  ],
+  "Ödəniş qərarı": ["Payment decision", "Решение по оплате"],
+  "Qərar seç": ["Choose a decision", "Выберите решение"],
+  "Ödənişi yoxladım, təsdiqlə": [
+    "I checked the payment, approve",
+    "Оплата проверена, подтвердить"
+  ],
+  "Rədd et": ["Reject", "Отклонить"],
+  "Balansı yenilə": ["Update balance", "Обновить баланс"],
+  "Xal dəyişikliyi (+/−)": [
+    "Points adjustment (+/−)",
+    "Изменение баллов (+/−)"
+  ],
+  "Dəyişiklik səbəbi": ["Reason for change", "Причина изменения"],
+  "Girişi bərpa et": ["Restore access", "Восстановить доступ"],
+  "Hesaba girişi dayandır": ["Suspend account access", "Приостановить доступ"],
+  "Məhdudiyyət səbəbi": ["Reason for restriction", "Причина ограничения"],
+  "Adı yenilə": ["Update name", "Обновить имя"],
+  "Hesab adı": ["Account name", "Имя аккаунта"],
+  "VIP və cari tema söndürülsün?": [
+    "Disable VIP and the current theme?",
+    "Отключить VIP и текущую тему?"
+  ],
+  "VIP və cari temanı söndür": [
+    "Disable VIP and theme",
+    "Отключить VIP и тему"
+  ],
+  "Kodu stokdan sil": ["Remove code from inventory", "Удалить код из запаса"],
+  "Bu paylaşım silinsin?": ["Delete this post?", "Удалить публикацию?"],
+  "Paylaşımı sil": ["Delete post", "Удалить публикацию"],
+  "Balans yüklənir…": ["Loading balance…", "Загружаем баланс…"],
+  "Profil emalatxanası": ["Profile studio", "Оформление профиля"],
+  "Sınaq imtahanları": ["Practice exams", "Пробные экзамены"],
+  "bonus xalı": ["bonus points", "бонусных баллов"],
+  "Dəvət kodun": ["Your referral code", "Ваш реферальный код"],
+  "Şagird qeydiyyatda kodunu istifadə edəndə": [
+    "When a student registers using your code, you earn",
+    "Если ученик укажет ваш код при регистрации, вы получите"
+  ],
+  "xal qazanırsan.": ["points.", "баллов."],
+  "Dəvət kodunu kopyala": ["Copy referral code", "Скопировать код"],
+  "kod mövcuddur": ["codes available", "доступно кодов"],
+  "Axtarış filtrlərinə uyğun qrupların VIP nişanı ilə önə çıxır.": [
+    "Your matching groups appear first with a VIP badge.",
+    "Подходящие под фильтры группы появятся первыми со значком VIP."
+  ],
+  "Bitmə vaxtı:": ["Expires", "Действует до"],
+  "Ödəniş səhifəsi": ["Checkout", "Страница оплаты"],
+  "Ödəniş qəbzinin nömrəsi": ["Payment receipt number", "Номер квитанции"],
+  "Yoxlamaya göndər": ["Submit for review", "Отправить на проверку"],
+  "Profilində aktivdir": ["Active on your profile", "Активно в профиле"],
+  "Temanı tətbiq et": ["Apply theme", "Применить тему"],
+  "Kodlar gözlənilir": ["Awaiting codes", "Ожидаются коды"],
+  "Xal çatmır": ["Insufficient points", "Недостаточно баллов"],
+  "İmtahan kodunu al": ["Get exam code", "Получить код экзамена"],
+  "Aktivləşdir": ["Activate", "Активировать"],
+  "Satış üçün xal paketi hələ əlavə edilməyib.": [
+    "No points packs are available yet.",
+    "В продаже пока нет пакетов баллов."
+  ],
+  "Standart temaya qayıt": [
+    "Restore default theme",
+    "Вернуть стандартную тему"
+  ],
+  "İmtahan kodlarım": ["My exam codes", "Мои коды экзаменов"],
+  "Xal tarixçəsi": ["Points history", "История баллов"],
+  "İlk xalın dəvət qəbul ediləndə burada görünəcək.": [
+    "Your first points will appear here when a referral is accepted.",
+    "Первые баллы появятся здесь, когда приглашение примут."
+  ],
+  "Qəbz №": ["Receipt no.", "Квитанция №"],
+  "xal ·": ["points ·", "баллов ·"],
+  "Yazışma yüklənir…": ["Loading conversation…", "Загружаем переписку…"],
+  "· Administrator dəvətləri və yazışmaları görə bilir.": [
+    "· Administrators can read requests and conversations.",
+    "· Администратор видит приглашения и переписку."
+  ],
+  "Dəvəti qəbul et": ["Accept request", "Принять приглашение"],
+  "Dəvəti rədd et": ["Decline request", "Отклонить приглашение"],
+  "Əvvəlki mesajlar": ["Earlier messages", "Предыдущие сообщения"],
+  "Sonrakı mesajlar": ["Later messages", "Следующие сообщения"],
+  "Göndər": ["Send", "Отправить"],
+  "Yazışmanı bağla": ["Close conversation", "Закрыть переписку"],
+  "Dəvətlər yüklənir…": ["Loading requests…", "Загружаем приглашения…"],
+  "Dərsdən əvvəl müəllimlə tanış ol.": [
+    "Meet your teacher before class.",
+    "Познакомьтесь с преподавателем до занятия."
+  ],
+  "Demo və şəxsi hesablar ayrı işləyir.": [
+    "Demo and personal accounts operate separately.",
+    "Демоаккаунты и личные аккаунты работают раздельно."
+  ],
+  "Müəllim dəvəti qəbul etdikdən sonra mesaj yaza bilərsən. Administrator yazışmaları görə bilir.": [
+    "You can message the teacher once they accept. Administrators can read conversations.",
+    "После принятия приглашения вы сможете написать преподавателю. Администратор видит переписку."
+  ],
+  "Dəvəti şagird hesabı göndərir.": [
+    "Send a request from a student account.",
+    "Отправьте приглашение из аккаунта ученика."
+  ],
+  "Maraq dəvəti göndər": ["Request to chat", "Отправить приглашение"],
+  "Yazışmalar": ["Conversations", "Переписки"],
+  "Hələ dəvət yoxdur.": ["No requests yet.", "Приглашений пока нет."],
+  "Gözləyir": ["Pending", "Ожидает"],
+  "Yazışma açıqdır": ["Conversation open", "Чат открыт"],
+  "Bağlanıb": ["Closed", "Закрыто"],
+  "Rədd edilib": ["Declined", "Отклонено"],
+  "Təsdiqlənib": ["Confirmed", "Подтверждено"],
+  "Sorğu yaradılıb": ["Request created", "Заявка создана"],
+  "Rezervasiya №": ["Booking no.", "Запись №"],
+  "dərs ·": ["classes ·", "занятий ·"],
+  "Görüş yeri ·": ["Meeting point ·", "Место встречи ·"],
+  "Demo əlaqə": ["Demo contact", "Демоконтакт"],
+  "İkinci sınaq dərsi ·": ["Second trial ·", "Второе пробное занятие ·"],
+  "Cavab üçün son vaxt ·": ["Reply deadline ·", "Ответить до ·"],
+  "Təklif olunan vaxt ·": ["Proposed time ·", "Предложенное время ·"],
+  "Ailənin təsdiqi gözlənilir.": [
+    "Awaiting family confirmation.",
+    "Ожидается подтверждение семьи."
+  ],
+  "Sorğunu qəbul et": ["Accept request", "Принять заявку"],
+  "İmtina et": ["Decline", "Отказаться"],
+  "Yeni vaxtı qəbul et": ["Accept new time", "Принять новое время"],
+  "Rezervasiyanı ləğv et": ["Cancel booking", "Отменить запись"],
+  "Başqa vaxt təklif et": ["Suggest another time", "Предложить другое время"],
+  "Yeni dərs vaxtı": ["New class time", "Новое время занятия"],
+  "Vaxt seç": ["Choose time", "Выберите время"],
+  "Təklifi göndər": ["Send offer", "Отправить предложение"],
+  "İştirak edib (demo)": ["Attended (demo)", "Присутствовал (демо)"],
+  "Gəlməyib (demo)": ["Absent (demo)", "Не пришёл (демо)"],
+  "İkinci dərsdə iştirak edib (demo)": [
+    "Attended second class (demo)",
+    "Посетил второе занятие (демо)"
+  ],
+  "İkinci dərsə gəlməyib (demo)": [
+    "Missed second class (demo)",
+    "Пропустил второе занятие (демо)"
+  ],
+  "Dərslərə davam edirsiniz?": [
+    "Will you continue classes?",
+    "Продолжите занятия?"
+  ],
+  "İlk aya davam et": [
+    "Continue for the first month",
+    "Продолжить на первый месяц"
+  ],
+  "Davam etmirik": ["Stop classes", "Не продолжаем"],
+  "Səbəb (istəyə görə)": ["Reason (optional)", "Причина (необязательно)"],
+  "Dərs vaxtı": ["Class time", "Время занятия"],
+  "Qrup səviyyəsi": ["Group level", "Уровень группы"],
+  "Qərarı təsdiqlə": ["Confirm decision", "Подтвердить решение"],
+  "İlk ayın ödənişini təsdiqlə (demo)": [
+    "Confirm first month payment (demo)",
+    "Подтвердить оплату первого месяца (демо)"
+  ],
+  "Eyni müəllimin başqa qrupuna keç": [
+    "Switch groups with this teacher",
+    "Перейти в другую группу преподавателя"
+  ],
+  "Qrup seç": ["Choose a group", "Выберите группу"],
+  "Keçidi təsdiqlə": ["Confirm transfer", "Подтвердить перевод"],
+  "Yeri bərpa et və ailəyə təklif göndər": [
+    "Restore seat and notify family",
+    "Восстановить место и предложить его семье"
+  ],
+  "Əvvəlki şagird kimi qeyd et": [
+    "Mark as returning student",
+    "Отметить как прежнего ученика"
+  ],
+  "Rezervasiya ilə bağlı problem bildir": [
+    "Report booking issue",
+    "Сообщить о проблеме с записью"
+  ],
+  "Rezervasiya ilə bağlı müraciət": ["Booking issue", "Обращение по записи"],
+  "Problemi təsvir edin": ["Describe the issue", "Опишите проблему"],
+  "Qrupu redaktə et": ["Edit group", "Редактировать группу"],
+  "Yeni qrup": ["New group", "Новая группа"],
+  "Qrupun adı": ["Group name", "Название группы"],
+  "İmtahan növü": ["Exam type", "Тип экзамена"],
+  "Format": ["Format", "Формат"],
+  "İctimai ərazi": ["Public location", "Район занятий"],
+  "Yeni görüş yeri (dəyişmirsə boş saxlayın)": [
+    "New meeting point (leave blank to keep current)",
+    "Новое место встречи (оставьте пустым, чтобы сохранить прежнее)"
+  ],
+  "Məxfi görüş yeri": ["Private meeting point", "Точное место встречи"],
+  "Aylıq qiymət (₼)": ["Monthly fee (₼)", "Цена в месяц (₼)"],
+  "Ayda dərs sayı": ["Classes per month", "Занятий в месяц"],
+  "Dərsin müddəti (dəq.)": [
+    "Class duration (min)",
+    "Длительность занятия (мин)"
+  ],
+  "Tutum": ["Capacity", "Вместимость"],
+  "Boş yerlər": ["Available seats", "Свободные места"],
+  "Pulsuz sınaq dərsləri": ["Free trial classes", "Бесплатные пробные занятия"],
+  "Başlama vaxtı": ["Start time", "Время начала"],
+  "Qrupu yadda saxla": ["Save group", "Сохранить группу"],
+  "/ay ·": ["/month ·", "/месяц ·"],
+  "Ailə görünüşü": ["Family view", "Вид для семьи"],
+  "Redaktə et": ["Edit", "Редактировать"],
+  "Yerlər və qrupun vəziyyəti": [
+    "Seats and group status",
+    "Места и статус группы"
+  ],
+  "Boş yerlərin sayı": ["Available seat count", "Количество свободных мест"],
+  "Yerləri yenilə": ["Update seats", "Обновить места"],
+  "Fasilə ver": ["Pause", "Приостановить"],
+  "Qrupu bağla": ["Close group", "Закрыть группу"],
+  "Yoxlamaya götür": ["Send for review", "Взять на проверку"],
+  "Ləğv ediləcək dərs": ["Class to cancel", "Занятие для отмены"],
+  "Tarix seçin": ["Select date", "Выберите дату"],
+  "Seçilmiş dərsi ləğv et": [
+    "Cancel selected class",
+    "Отменить выбранное занятие"
+  ],
+  "xidmət haqqı": ["service fee", "сервисный сбор"],
+  "Geri çevrilib": ["Reversed", "Сторнировано"],
+  "Hesablaşılıb": ["Settled", "Оплачено"],
+  "Kredit qalığı": ["Credit balance", "Остаток кредита"],
+  "Ödənilməyib": ["Unpaid", "Не оплачено"],
+  "· Rezervasiya №": ["· Booking no.", "· Запись №"],
+  "İlk ayın ödənişi": ["First month payment", "Оплата первого месяца"],
+  "· son tarix": ["· deadline", "· срок"],
+  "Müəllimdən alınıb": ["Received from teacher", "Получено от преподавателя"],
+  "· ailəyə qaytarılıb": ["· refunded to family", "· возвращено семье"],
+  "Hesablaşmanı təsdiqlə (demo)": [
+    "Confirm settlement (demo)",
+    "Подтвердить расчёт (демо)"
+  ],
+  "Hesablaşmanı təsdiqlə": ["Confirm settlement", "Подтвердить расчёт"],
+  "Geri ödəniş düzəlişi": ["Adjust refund", "Изменить возврат"],
+  "Ailəyə cəmi qaytarılan məbləğ (₼)": [
+    "Total refunded to family (₼)",
+    "Всего возвращено семье (₼)"
+  ],
+  "Düzəlişi qeyd et": ["Save adjustment", "Сохранить изменение"],
+  "Fayl ən çox 500 KB ola bilər.": [
+    "Maximum file size is 500 KB.",
+    "Максимальный размер файла — 500 КБ."
+  ],
+  "Fayl oxunmadı. Başqa fayl seçin.": [
+    "Could not read the file. Choose another file.",
+    "Не удалось прочитать файл. Выберите другой."
+  ],
+  "Məxfi sənədlər": ["Private documents", "Личные документы"],
+  "Demo üçün uydurma sənəd seçin. Faylı yalnız siz və operator aça bilər.": [
+    "Choose a fictional demo document. Only you and the operator can open it.",
+    "Выберите вымышленный документ для демо. Файл доступен только вам и оператору."
+  ],
+  "Sənədin növü": ["Document type", "Тип документа"],
+  "İxtisas sənədi": ["Qualification document", "Документ о квалификации"],
+  "Şəxsiyyət sənədi": ["Identity document", "Удостоверение личности"],
+  "Demo fayl (PDF, PNG və ya JPEG, ən çox 500 KB)": [
+    "Demo file (PDF, PNG or JPEG, max 500 KB)",
+    "Демофайл (PDF, PNG или JPEG, до 500 КБ)"
+  ],
+  "Faylı təqdim et": ["Submit file", "Отправить файл"],
+  "1. Ailələrin gördüyü məlumat": [
+    "1. Public profile details",
+    "1. Открытые данные профиля"
+  ],
+  "Özünüzü təqdim edin": ["Introduce yourself", "Расскажите о себе"],
+  "Təcrübə (il)": ["Experience (years)", "Опыт (годы)"],
+  "2. Operator üçün məxfi məlumat": [
+    "2. Private details for the operator",
+    "2. Личные данные для оператора"
+  ],
+  "Demo sənədin adı və istinad nömrəsi": [
+    "Demo document name and reference",
+    "Название и номер демодокумента"
+  ],
+  "Yalnız uydurma məlumat daxil edin": [
+    "Enter fictional information only",
+    "Введите только вымышленные данные"
+  ],
+  "Sənədin məzmunu yalnız sizə və operatora görünür.": [
+    "Only you and the operator can view this document.",
+    "Документ виден только вам и оператору."
+  ],
+  "Profili yadda saxla": ["Save profile", "Сохранить профиль"],
+  "Şagirdlər": ["Students", "Ученики"],
+  "Sorğular": ["Requests", "Заявки"],
+  "Xidmət haqları": ["Service fees", "Сервисные сборы"],
+  "Yoxlama növbəsi": ["Review queue", "Очередь проверки"],
+  "Əməliyyat tarixçəsi": ["Activity history", "История действий"],
+  "Profil": ["Profile", "Профиль"],
+  "Şagird kabineti": ["Student dashboard", "Кабинет ученика"],
+  "Ailə kabineti": ["Family dashboard", "Кабинет семьи"],
+  "Müəllim kabineti": ["Teacher dashboard", "Кабинет преподавателя"],
+  "Operator kabineti": ["Operator dashboard", "Кабинет оператора"],
+  "Yenilə": ["Refresh", "Обновить"],
+  "Növbəni aç": ["Open review queue", "Открыть очередь"],
+  "Qruplarıma keç": ["My groups", "Мои группы"],
+  "Sorğulara keç": ["View requests", "Перейти к заявкам"],
+  "Bugünkü dərslər": ["Today’s classes", "Сегодняшние занятия"],
+  "Bu gün üçün qarşıda dərs yoxdur.": [
+    "No more classes today.",
+    "На сегодня занятий больше нет."
+  ],
+  "Kabinet bölmələri": ["Dashboard sections", "Разделы кабинета"],
+  "Hələ rezervasiya yoxdur": ["No bookings yet", "Записей пока нет"],
+  "Dərs cədvəlinə bax": ["View class schedule", "Посмотреть расписание"],
+  "Yeni qrup yarat": ["Create a group", "Создать группу"],
+  "Ailə ilk ayın təhsil haqqını birbaşa müəllimə ödəyir. Yeni şagird üçün birdəfəlik xidmət haqqı 10 ₼ təşkil edir.": [
+    "The family pays the first month directly to the teacher. The one-time service fee for a new student is 10 ₼.",
+    "Семья оплачивает первый месяц преподавателю напрямую. Разовый сервисный сбор за нового ученика составляет 10 ₼."
+  ],
+  "Hələ xidmət haqqı yoxdur": [
+    "No service fees yet",
+    "Сервисных сборов пока нет"
+  ],
+  "İlk uyğun ödəniş təsdiqləndikdə burada görünəcək.": [
+    "Eligible payments appear here once confirmed.",
+    "Подтверждённые платежи появятся здесь."
+  ],
+  "Ailədəki şagirdlər": ["Students in the family", "Ученики в семье"],
+  "· Şagird profili": ["· Student profile", "· Профиль ученика"],
+  "Üstünlük verilən ərazi": ["Preferred area", "Предпочтительный район"],
+  "Şagird profilini saxla": [
+    "Save student profile",
+    "Сохранить профиль ученика"
+  ],
+  "Şagirdin adı və ya ləqəbi": [
+    "Student name or nickname",
+    "Имя или псевдоним ученика"
+  ],
+  "Şagird əlavə et": ["Add student", "Добавить ученика"],
+  "Dəvət kodunuz": ["Your referral code", "Ваш реферальный код"],
+  "Bonus balansına bax": ["View points balance", "Посмотреть баланс баллов"],
+  "Müraciətlər": ["Reports", "Обращения"],
+  "Açıq müraciət yoxdur.": ["No open reports.", "Открытых обращений нет."],
+  "Qrup №": ["Group no.", "Группа №"],
+  "Həllin izahı": ["Resolution details", "Описание решения"],
+  "Müraciəti bağla": ["Close report", "Закрыть обращение"],
+  "Qrupu yoxlamaya götür": ["Review group", "Взять группу на проверку"],
+  "Həll edilib ·": ["Resolved ·", "Решено ·"],
+  "Sənədlər": ["Documents", "Документы"],
+  "Sənəd yoxdur": ["No documents", "Документов нет"],
+  "Yenilənməli qruplar": ["Groups needing updates", "Группы для обновления"],
+  "İdarəetmə mərkəzini aç": [
+    "Open admin dashboard",
+    "Открыть панель управления"
+  ],
+  "Hələ əməliyyat qeydə alınmayıb.": [
+    "No activity recorded yet.",
+    "Действий пока не зарегистрировано."
+  ],
+  "Fayl oxunmadı.": ["Could not read file.", "Не удалось прочитать файл."],
+  "Paylaşımı redaktə et": ["Edit post", "Редактировать публикацию"],
+  "Profilə əlavə et": ["Add to profile", "Добавить в профиль"],
+  "Paylaşımın növü": ["Post type", "Тип публикации"],
+  "Sosial şəbəkənin adı": ["Social network name", "Название соцсети"],
+  "Başlıq": ["Title", "Заголовок"],
+  "Açıqlama": ["Description", "Описание"],
+  "Şagirdin uğurunu ad, əlaqə məlumatı və fotoşəkil paylaşmadan təsvir edin.": [
+    "Describe the achievement without sharing the student’s name, contact details or photo.",
+    "Опишите успех ученика, не публикуя его имя, контакты или фото."
+  ],
+  "Profilin HTTPS keçidi": ["HTTPS profile link", "HTTPS-ссылка на профиль"],
+  "Mənbə keçidi (istəyə görə)": [
+    "Source link (optional)",
+    "Ссылка на источник (необязательно)"
+  ],
+  "Aid olduğu qrup": ["Related group", "Связанная группа"],
+  "Ümumi profil": ["General profile", "Общий профиль"],
+  "Açıq profil şəkli (PNG, JPEG)": [
+    "Public profile photo (PNG, JPEG)",
+    "Публичное фото профиля (PNG, JPEG)"
+  ],
+  "Açıq sertifikat faylı (PDF, PNG, JPEG)": [
+    "Public certificate (PDF, PNG, JPEG)",
+    "Публичный сертификат (PDF, PNG, JPEG)"
+  ],
+  "Bu fayl hamıya görünəcək. Ən böyük ölçü 500 KB-dır.": [
+    "This file will be public. Maximum size is 500 KB.",
+    "Файл будет виден всем. Максимальный размер — 500 КБ."
+  ],
+  "Əvvəlki faylı sil": ["Remove previous file", "Удалить предыдущий файл"],
+  "Dəyişiklikləri saxla": ["Save changes", "Сохранить изменения"],
+  "Profildə paylaş": ["Publish to profile", "Опубликовать в профиле"],
+  "Açıq profilim": ["My public profile", "Мой публичный профиль"],
+  "Profilə bax": ["View profile", "Посмотреть профиль"],
+  "Nailiyyətlər, qrup sertifikatları, şagird uğurları və sosial hesablarınızı burada paylaşın.": [
+    "Share achievements, group certificates, student results and social profiles here.",
+    "Публикуйте достижения, сертификаты групп, успехи учеников и ссылки на соцсети."
+  ],
+  "Profildən sil": ["Remove from profile", "Удалить из профиля"],
+  "Paylaşım silinsin?": ["Delete this post?", "Удалить публикацию?"],
+  "Geri qayıt": ["Go back", "Вернуться"],
+  "Göndərilmiş sorğunun qəbzi": [
+    "Request receipt",
+    "Подтверждение отправленной заявки"
+  ],
+  "Sorğunuz göndərildi": ["Request sent", "Заявка отправлена"],
+  "Müəllimin cavabı üçün son vaxt ·": [
+    "Teacher reply deadline ·",
+    "Ответ преподавателя до ·"
+  ],
+  "Qəbzi bağla": ["Close receipt", "Закрыть квитанцию"],
+  "Ad": ["Name", "Имя"],
+  "Rol": ["Role", "Роль"],
+  "Kod": ["Code", "Код"],
+  "Xal": ["Points", "Баллы"],
+  "Aktiv": ["Active", "Активно"],
+  "Qalan": ["Remaining", "Остаток"],
+  "Status": ["Status", "Статус"],
+  "Vaxt": ["Time", "Время"],
+  "Qeyd": ["Record", "Запись"],
+  "Saat": ["Time", "Время"],
+  "Administrator": ["Administrator", "Администратор"],
+  "Tema": ["Theme", "Тема"],
+  "Xal paketi": ["Points pack", "Пакет баллов"],
+  "Yadda saxla": ["Save", "Сохранить"],
+  "Mesaj": ["Message", "Сообщение"],
+  "Qrupun tutumu": ["Group capacity", "Вместимость группы"],
+  "Hələ açıq dərs qrupu yoxdur.": [
+    "No class groups are open yet.",
+    "Открытых групп пока нет."
+  ],
+  "Müəllimin cavabı gözlənilir": [
+    "Awaiting teacher reply",
+    "Ожидается ответ преподавателя"
+  ],
+  "Başqa vaxt təklif edilib": [
+    "Another time proposed",
+    "Предложено другое время"
+  ],
+  "Yer təsdiqlənib": ["Seat confirmed", "Место подтверждено"],
+  "Ləğv edilib": ["Cancelled", "Отменено"],
+  "Cavab müddəti bitib": ["Response expired", "Срок ответа истёк"],
+  "Qəbul edilməyib": ["Declined", "Отклонено"],
+  "Başqa qrupa keçirilib": [
+    "Moved to another group",
+    "Переведено в другую группу"
+  ],
+  "İştirak qeyd edilməyib": ["Attendance pending", "Посещение не отмечено"],
+  "İştirak edib": ["Attended", "Присутствовал"],
+  "İştirak etməyib": ["Absent", "Отсутствовал"],
+  "Ailə davam edir": ["Family continuing", "Семья продолжает занятия"],
+  "Davam etmir": ["Stopped", "Занятия прекращены"],
+  "Qismən qaytarılıb": ["Partially refunded", "Частично возвращено"],
+  "Geri qaytarılıb": ["Refunded", "Возвращено"],
+  "Ödəniş köçürülüb": ["Payment transferred", "Оплата перенесена"],
+  "Dərs planım": ["My teaching schedule", "Мой план занятий"],
+  "Həftəlik dərs planım": ["My week of classes", "Мой план на неделю"],
+  "Növbəti dərs üçün cədvəldən bir qrup və sənə uyğun vaxt seç.": [
+    "Choose a group and a time for your next class.",
+    "Выберите группу и удобное время следующего занятия."
+  ],
+  "Qrupun günlərini və saatını seçəndə növbəti dərs burada görünəcək.": [
+    "Choose your group’s days and start time to see your next class here.",
+    "Выберите дни и время группы, чтобы увидеть здесь следующее занятие."
+  ],
+  "Yoxlama dəftəri": ["Review log", "Журнал проверок"],
+  "Hazırda açıq müraciət yoxdur.": [
+    "There are no open reports.",
+    "Открытых обращений сейчас нет."
+  ],
+  "İlk cavabı gözləyən şagird": [
+    "Student awaiting a first reply",
+    "Ученик ожидает первого ответа"
+  ],
+  "Qarşıdakı dərsim": ["My next class", "Моё следующее занятие"],
+  "Yeni vaxt təklifi": ["New time proposed", "Предложено новое время"],
+  "Cavab gözləyirəm": ["Waiting for a reply", "Ожидаю ответа"],
+  "Planlaşdırılmayıb": ["Not scheduled", "Не запланировано"],
+  "Dəyişiklik yadda saxlanıldı.": ["Changes saved.", "Изменения сохранены."],
+  "Profilin keçidi kopyalandı.": [
+    "Profile link copied.",
+    "Ссылка на профиль скопирована."
+  ],
+  "Qrupun keçidi kopyalandı.": [
+    "Group link copied.",
+    "Ссылка на группу скопирована."
+  ],
+  "Dəvət kodu kopyalandı.": [
+    "Referral code copied.",
+    "Код приглашения скопирован."
+  ],
+  "Yadda saxlanıldı.": ["Saved.", "Сохранено."],
+  "Hesab yaradıldı.": ["Account created.", "Аккаунт создан."],
+  "Hesab mövcuddursa, şifrəni yeniləmək üçün e-poçtunu yoxla.": [
+    "If an account exists, check your email for a reset link.",
+    "Если аккаунт существует, проверьте почту для сброса пароля."
+  ],
+  "Qeydiyyatı tamamlamaq üçün e-poçtdakı keçidi bu brauzerdə aç.": [
+    "To complete registration, open the email link in this browser.",
+    "Для завершения регистрации откройте ссылку из письма в этом браузере."
+  ],
+  "Şifrə dəyişdirildi. Yeni şifrə ilə giriş edə bilərsən.": [
+    "Password updated. Sign in with your new password.",
+    "Пароль изменён. Войдите с новым паролем."
+  ],
+  "E-poçt göndəriş limiti dolub. Gələnlər və Spam qovluqlarında son HAZTAP məktubunu yoxla. İşlək keçid yoxdursa, təxminən bir saat sonra yenidən cəhd et.": [
+    "The email limit has been reached. Check your inbox and spam for the latest HAZTAP email. If its link is unavailable, try again in about an hour.",
+    "Достигнут лимит отправки писем. Найдите последнее письмо HAZTAP во входящих или спаме. Если ссылка недоступна, попробуйте примерно через час."
+  ],
+  "Qısa müddətdə çox sorğu göndərilib. Bir qədər gözlə və yenidən cəhd et.": [
+    "Too many requests. Wait a little and try again.",
+    "Слишком много запросов. Немного подождите и попробуйте снова."
+  ],
+  "bölməsi": ["section", "отделение"],
+  "bölməsi ·": ["section ·", "отделение ·"],
+  "Son yoxlama ·": ["Last checked ·", "Последняя проверка ·"],
+  "Məsələn, İngilis dili hazırlığı": [
+    "For example, English exam preparation",
+    "Например, подготовка по английскому языку"
+  ],
+  "Hesaba daxil oldunuz.": ["Signed in.", "Вы вошли в аккаунт."],
+  "Bu nümunə qrupunu sınamaq üçün demo ailə seçin.": [
+    "Choose a demo family to try this sample group.",
+    "Чтобы попробовать эту группу, выберите демосемью."
+  ],
+  "Uydurma məlumatlarla ailə, müəllim və operator kabinetlərini sınayın.": [
+    "Try the family, teacher and operator dashboards with fictional data.",
+    "Попробуйте кабинеты семьи, преподавателя и оператора на вымышленных данных."
+  ],
+  "Qatarda 24 sərnişin var. Növbəti dayanacaqda 6 nəfər düşür, 9 nəfər minir. Sərnişin sayı neçə faiz artır?": [
+    "A train carries 24 passengers. At the next stop, six get off and nine get on. By what percentage does the passenger count increase?",
+    "В поезде 24 пассажира. На следующей остановке шестеро выходят и девять входят. На сколько процентов стало больше пассажиров?"
+  ],
+  "12,5 %. Sərnişin sayı 24-dən 27-yə qalxır. Artımı başlanğıc sayına bölürük: 3 ÷ 24 × 100 = 12,5.": [
+    "12.5%. The count rises from 24 to 27. Divide the increase by the starting count: 3 ÷ 24 × 100 = 12.5.",
+    "12,5 %. Число пассажиров выросло с 24 до 27. Делим прирост на исходное число: 3 ÷ 24 × 100 = 12,5."
+  ],
+  "“Dərsdən sonra kitabxanaya getdim” cümləsində hansı söz “haraya?” sualına cavab verir?": [
+    "Which word in “Dərsdən sonra kitabxanaya getdim” answers the question “where to?”",
+    "Какое слово в предложении «Dərsdən sonra kitabxanaya getdim» отвечает на вопрос «куда?»"
+  ],
+  "“Kitabxanaya”. Sözün sonundakı yönlük hal şəkilçisi hərəkətin istiqamətini bildirir.": [
+    "“Kitabxanaya”. The dative suffix indicates the direction of movement.",
+    "«Kitabxanaya». Суффикс дательного падежа указывает направление движения."
+  ],
+  "Ailə": ["Family", "Семья"],
+  "İkinci ailə": ["Second family", "Вторая семья"],
+  "Operator": ["Operator", "Оператор"],
+  "Qeydiyyat birbaşa ödənişli qrup üçündür.": [
+    "This group requires payment.",
+    "Запись в платную группу."
+  ],
+  "Rezervasiya bərpa edilib": ["Booking restored", "Запись восстановлена"],
+  "Elanla bağlı müraciət": ["Listing reported", "Обращение по объявлению"],
+  "Dəvət qəbul edilib": ["Invitation accepted", "Приглашение принято"],
+  "Şagird əlavə edilib": ["Student added", "Ученик добавлен"],
+  "Profil yenilənib": ["Profile updated", "Профиль обновлён"],
+  "Sənədə baxılıb": ["Document reviewed", "Документ просмотрен"],
+  "Məxfi sənəd təqdim edilib": [
+    "Private document submitted",
+    "Личный документ предоставлен"
+  ],
+  "Qrup yadda saxlanılıb": ["Group saved", "Группа сохранена"],
+  "Yerlər yenilənib": ["Availability updated", "Места обновлены"],
+  "Elanın vəziyyəti dəyişib": [
+    "Listing status changed",
+    "Статус объявления изменён"
+  ],
+  "Dərs ləğv edilib": ["Class cancelled", "Занятие отменено"],
+  "Müraciət bağlanıb": ["Report closed", "Обращение закрыто"],
+  "Xidmət haqqı üzrə hesablaşma": [
+    "Service fee settlement",
+    "Расчёт сервисного сбора"
+  ],
+  "Geri ödəniş": ["Refund", "Возврат"],
+  "Müraciət yaradılıb": ["Report created", "Обращение создано"],
+  "Rezervasiya ləğv edilib": ["Booking cancelled", "Запись отменена"],
+  "Sorğu qəbul edilməyib": ["Request declined", "Заявка отклонена"],
+  "Yeni vaxt təklif edilib": ["New time proposed", "Предложено новое время"],
+  "Yeni vaxt qəbul edilib": ["New time accepted", "Новое время принято"],
+  "İştirak qeydə alınıb": ["Attendance recorded", "Посещение отмечено"],
+  "Ailə davam etmir": ["Family stopped classes", "Семья прекратила занятия"],
+  "Demo ödəniş təsdiqlənib": [
+    "Demo payment confirmed",
+    "Демооплата подтверждена"
+  ],
+  "Əvvəlki şagird qeyd edilib": [
+    "Returning student recorded",
+    "Отмечен прежний ученик"
+  ],
+  "Qrup dəyişdirilib": ["Group changed", "Группа изменена"]
+}

@@ -1,0 +1,5 @@
+{
+  "sectors": ["Azərbaycan", "Rus", "İngilis"],
+  "graduation": ["Azərbaycan dili", "Riyaziyyat", "İngilis dili", "Rus dili", "Azərbaycan dili (dövlət dili)"],
+  "admission": ["Riyaziyyat", "Fizika", "Kimya", "İnformatika", "Coğrafiya", "Tarix", "Azərbaycan dili", "Rus dili", "Ədəbiyyat", "Biologiya"]
+}

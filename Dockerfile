@@ -22,7 +22,6 @@ COPY server ./server
 COPY shared/curriculum.json ./shared/curriculum.json
 RUN mkdir /data && chown node:node /data
 USER node
-VOLUME ["/data"]
 EXPOSE 4173
 ENTRYPOINT ["sh","server/container-start.sh"]
 CMD ["node","server/start.mjs","--built"]

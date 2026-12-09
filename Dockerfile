@@ -24,4 +24,5 @@ RUN mkdir /data && chown node:node /data
 USER node
 VOLUME ["/data"]
 EXPOSE 4173
+ENTRYPOINT ["sh","server/container-start.sh"]
 CMD ["node","server/start.mjs","--built"]

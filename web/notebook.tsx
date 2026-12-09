@@ -77,11 +77,10 @@ export function Notebook({
             {tr("Cədvəli aç ")}
             <span aria-hidden="true">↓</span>
           </a>
-          {groups.length > 0 && (
+          {groups.length > 1 && (
             <div className="page-controls">
               <button
                 aria-label={tr("Əvvəlki səhifə")}
-                disabled={groups.length < 2}
                 onClick={(e) => turn(-1, e.detail === 0)}
               >
                 <ArrowLeft />
@@ -91,7 +90,6 @@ export function Notebook({
               </span>
               <button
                 aria-label={tr("Növbəti səhifə")}
-                disabled={groups.length < 2}
                 onClick={(e) => turn(1, e.detail === 0)}
               >
                 <ArrowRight />

@@ -6,6 +6,7 @@ import {
   days,
   local,
   money,
+  privateDocument,
   statuses,
   type Booking,
   type Fee,
@@ -816,6 +817,7 @@ function Profile() {
   );
 }
 export function Desk() {
+  const [downloadError, setDownloadError] = useState("");
   const a = useApp(),
     role = a.state.me?.role;
   const [tab, setTab] = useState(
@@ -1162,6 +1164,7 @@ export function Desk() {
               </div>
             ))}
             <h2>{tr("Sənədlər")}</h2>
+            {downloadError && <p role="alert">{tr(downloadError)}</p>}
             {a.state.reviews.map((r) => (
               <div className="panel" key={r.id}>
                 <b>{r.name}</b>
@@ -1171,15 +1174,29 @@ export function Desk() {
                 </p>
                 {r.files.map((f) => (
                   <p key={f.kind}>
-                    <a
-                      href={"/api/document/" + r.id + "/" + f.kind}
-                      download={f.filename}
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={async () => {
+                        setDownloadError("");
+                        try {
+                          const blob = await privateDocument(r.id, f.kind);
+                          const url = URL.createObjectURL(blob);
+                          const link = document.createElement("a");
+                          link.href = url;
+                          link.download = f.filename;
+                          link.click();
+                          window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+                        } catch {
+                          setDownloadError("Sənədi yükləmək mümkün olmadı.");
+                        }
+                      }}
                     >
                       {f.kind === "identity"
                         ? tr("Şəxsiyyət sənədi")
                         : tr("İxtisas sənədi")}{" "}
                       · {f.filename}
-                    </a>
+                    </button>
                   </p>
                 ))}
                 <div className="actions">

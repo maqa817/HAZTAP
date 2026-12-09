@@ -21,7 +21,7 @@ import { api, money } from "../shared/domain";
 import { useApp } from "./context";
 import { Field, Link } from "./ui";
 import { Desk } from "./desk";
-import { authErrorMessage, cloud, requestRecoveryEmail } from "./cloud";
+import { authErrorMessage, cloud, firebaseAuth, requestRecoveryEmail } from "./cloud";
 
 type Product = {
   id: number;
@@ -191,11 +191,11 @@ export function PasswordPage() {
       <h1>{tr("Şifrəni yenilə")}</h1>
       {phase === "checking" && <p role="status">{tr("Keçid yoxlanılır…")}</p>}
       {phase === "missing" &&
-        (cloud ? (
+        (cloud || firebaseAuth ? (
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              if (!cloud || busy) return;
+              if ((!cloud && !firebaseAuth) || busy) return;
               setBusy(true);
               setMessage("");
               try {
@@ -210,7 +210,7 @@ export function PasswordPage() {
           >
             <p>
               {tr(
-                "Bu brauzerdə şifrəni yeniləmək üçün aktiv sessiya yoxdur. Yeni keçid istə və e-poçtdakı son məktubu bu brauzerdə aç.",
+                firebaseAuth ? "Şifrəni yeniləmək üçün e-poçt ünvanını yaz." : "Bu brauzerdə şifrəni yeniləmək üçün aktiv sessiya yoxdur. Yeni keçid istə və e-poçtdakı son məktubu bu brauzerdə aç.",
               )}
             </p>
             <Field label="E-poçt">
@@ -232,7 +232,7 @@ export function PasswordPage() {
       {phase === "sent" && (
         <p role="status">
           {tr(
-            "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Məktubdakı keçidi bu brauzerdə aç.",
+            firebaseAuth ? "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Keçidi istənilən cihazda aça bilərsən." : "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Məktubdakı keçidi bu brauzerdə aç.",
           )}
         </p>
       )}

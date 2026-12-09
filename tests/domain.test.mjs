@@ -247,9 +247,38 @@ test("durable records survive restart and demo sign-out/re-entry", async () => {
     await rm(dir, { recursive: true });
   }
 });
+test("production protects HTTP responses and disables demo actions", async (t) => {
+  const f = await fixture({ demo: false, production: true });
+  t.after(f.close);
+  const config = await fetch(f.url + "/api/config");
+  assert.match(config.headers.get("content-security-policy"), /frame-ancestors 'none'/);
+  assert.match(config.headers.get("strict-transport-security"), /max-age=/);
+  assert.equal(config.headers.get("cache-control"), "no-store");
+  const origin = await fetch(f.url + "/api/check-referral", {
+    method: "POST",
+    headers: { Origin: "null", "Content-Type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(origin.status, 403);
+  const oversized = await fetch(f.url + "/api/check-referral", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code: "ə".repeat(430000) }),
+  });
+  assert.equal(oversized.status, 413);
+  for (const [op, options] of [["pay", {}], ["attendance", { simulate: true }]]) {
+    const action = await f.act("", op, options);
+    assert.equal(action.status, 400);
+    assert.match(action.data.error, /Demo rejimi/);
+  }
+});
 test("private uploads are binary attachments scoped to their teacher and operator", async (t) => {
   const f = await setup(t),
-    content = Buffer.from("fictional credential contents").toString("base64");
+    content = Buffer.from("%PDF-1.7 fictional credential contents").toString("base64");
+  assert.equal((await f.act(f.teacher, "document", {
+    kind: "credential", mime: "application/pdf", filename: "wrong.pdf",
+    content: Buffer.from("plain text").toString("base64"),
+  })).status, 400);
   await ok(
     f.act(f.teacher, "document", {
       kind: "credential",
@@ -274,7 +303,7 @@ test("private uploads are binary attachments scoped to their teacher and operato
       headers: { Authorization: "Bearer " + token },
     });
     assert.equal(r.status, 200);
-    assert.equal(await r.text(), "fictional credential contents");
+    assert.equal(await r.text(), "%PDF-1.7 fictional credential contents");
     assert.equal(r.headers.get("cache-control"), "no-store");
   }
   assert.ok(!JSON.stringify(await f.read()).includes("fictional.pdf"));

@@ -3,6 +3,13 @@ import { tx, audit, insert } from "./db.mjs";
 import { referral, rewardRegistration } from "./community.mjs";
 import { fail } from "./service.mjs";
 export function cloudConfig() {
+  const { HAZTAP_FIREBASE_PROJECT_ID: projectId, HAZTAP_FIREBASE_API_KEY: apiKey, HAZTAP_FIREBASE_AUTH_DOMAIN: authDomain } = process.env;
+  if (projectId || apiKey || authDomain) {
+    if (!projectId || !apiKey) throw Error("Configure the Firebase project ID and web API key.");
+    if (process.env.FIREBASE_AUTH_EMULATOR_HOST)
+      throw Error("Remove FIREBASE_AUTH_EMULATOR_HOST before connecting HAZTAP to Firebase.");
+    return { provider: "firebase", projectId, apiKey, authDomain: authDomain || `${projectId}.firebaseapp.com` };
+  }
   const url = process.env.HAZTAP_SUPABASE_URL,
     key = process.env.HAZTAP_SUPABASE_KEY;
   if (!url && !key) return null;
@@ -25,7 +32,7 @@ export function cloudConfig() {
   }
   return { url: new URL(url).origin, key };
 }
-export async function verifiedAccount(db, config, token) {
+async function supabaseUser(config, token) {
   let response;
   try {
     response = await fetch(config.url + "/auth/v1/user", {
@@ -40,7 +47,70 @@ export async function verifiedAccount(db, config, token) {
       "Sessiyanı yeniləmək üçün yenidən daxil olun.",
       response.status >= 500 ? 503 : 401,
     );
-  const user = await response.json();
+  return response.json();
+}
+
+async function firebaseUser(config, token) {
+  if (process.env.FIREBASE_AUTH_EMULATOR_HOST)
+    fail("Kimlik xidməti ilə bağlantı alınmadı.", 503);
+  const { initializeApp, getApps } = await import("firebase-admin/app");
+  const { getAuth } = await import("firebase-admin/auth");
+  const appName = `haztap-${config.projectId}`;
+  const app = getApps().find(({ name }) => name === appName) ??
+    initializeApp({ projectId: config.projectId }, appName);
+  let identity;
+  try {
+    identity = await getAuth(app).verifyIdToken(token);
+  } catch (error) {
+    fail("Sessiyanı yeniləmək üçün yenidən daxil olun.",
+      error.code === "auth/internal-error" ? 503 : 401);
+  }
+  const url = new URL("https://identitytoolkit.googleapis.com/v1/accounts:lookup");
+  url.searchParams.set("key", config.apiKey);
+  let response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ idToken: token }),
+      signal: AbortSignal.timeout(8000),
+      redirect: "error",
+    });
+  } catch {
+    fail("Kimlik xidməti ilə bağlantı alınmadı.", 503);
+  }
+  if (!response.ok)
+    fail("Sessiyanı yeniləmək üçün yenidən daxil olun.", response.status >= 500 || response.status === 429 ? 503 : 401);
+  const account = (await response.json()).users?.[0];
+  if (!account || account.localId !== identity.uid || account.disabled ||
+    account.email !== identity.email || Number(account.validSince || 0) > identity.auth_time)
+    fail("Sessiyanı yeniləmək üçün yenidən daxil olun.", 401);
+  return { ...identity, email_verified: identity.email_verified === true && account.emailVerified === true };
+}
+
+export async function stageFirebaseProfile(db, config, token, input) {
+  const user = await firebaseUser(config, token);
+  if (!user.email) fail("E-poçtla qeydiyyat tələb olunur.", 403);
+  const uid = `${config.projectId}:${user.uid}`;
+  const name = typeof input.name === "string" ? input.name.trim().slice(0, 80) : "";
+  const code = typeof input.referral === "string" ? input.referral.trim().slice(0, 64).toUpperCase() : "";
+  if (!name || !["student", "teacher"].includes(input.kind)) fail("Şagird və ya müəllim hesabı seçin.");
+  tx(db, () => {
+    if (db.prepare("SELECT 1 FROM external_users WHERE uid=?").get(uid)) return;
+    if (code && input.kind === "student") referral(db, code);
+    db.prepare("INSERT OR IGNORE INTO pending_firebase_profiles (uid,name,kind,referral) VALUES (?,?,?,?)")
+      .run(uid, name, input.kind, input.kind === "student" ? code : "");
+  });
+}
+
+export async function verifiedAccount(db, config, token) {
+  const firebase = config.provider === "firebase";
+  const identity = firebase ? await firebaseUser(config, token) : null;
+  const user = firebase ? {
+    id: `${config.projectId}:${identity.uid}`,
+    email: identity.email,
+    email_confirmed_at: identity.email_verified === true,
+  } : await supabaseUser(config, token);
   if (!user.id || !user.email || !user.email_confirmed_at)
     fail("E-poçtunuzu təsdiqləyin.", 403);
   return tx(db, () => {
@@ -49,7 +119,8 @@ export async function verifiedAccount(db, config, token) {
         "SELECT a.* FROM external_users e JOIN accounts a ON a.id=e.account WHERE uid=?",
       )
       .get(user.id);
-    const owner = user.id === process.env.HAZTAP_ADMIN_UID;
+    const owner = firebase ? identity.uid === process.env.HAZTAP_FIREBASE_ADMIN_UID
+      : user.id === process.env.HAZTAP_ADMIN_UID;
     if (known) {
       if (owner && known.role !== "operator") {
         db.prepare("UPDATE accounts SET role='operator' WHERE id=?").run(
@@ -63,14 +134,14 @@ export async function verifiedAccount(db, config, token) {
         fail("Administrator girişi bağlıdır.", 403);
       return known;
     }
-    const meta = user.user_metadata || {},
+    const meta = (firebase ? db.prepare("SELECT name,kind,referral FROM pending_firebase_profiles WHERE uid=?").get(user.id) : user.user_metadata) || {},
       kind = owner ? "owner" : meta.kind;
     if (
       !["owner", "student", "teacher"].includes(kind) ||
       (!owner && kind === "owner")
     )
       fail("Şagird və ya müəllim hesabı seçin.");
-    const id = user.id,
+    const id = firebase ? "firebase-" + randomBytes(16).toString("hex") : user.id,
       role = owner ? "operator" : kind === "teacher" ? "teacher" : "family";
     const name =
       String(meta.name || user.email.split("@")[0])
@@ -89,7 +160,7 @@ export async function verifiedAccount(db, config, token) {
       contact: email,
       code: "HAZ-" + randomBytes(6).toString("hex").toUpperCase(),
     });
-    insert(db, "external_users", { uid: id, account: id });
+    insert(db, "external_users", { uid: user.id, account: id });
     insert(db, "logins", {
       account: id,
       email,
@@ -118,6 +189,7 @@ export async function verifiedAccount(db, config, token) {
       rewardRegistration(db, id, ref);
     }
     audit(db, id, "register", kind);
+    if (firebase) db.prepare("DELETE FROM pending_firebase_profiles WHERE uid=?").run(user.id);
     return db.prepare("SELECT * FROM accounts WHERE id=?").get(id);
   });
 }

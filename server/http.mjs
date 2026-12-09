@@ -1,6 +1,6 @@
 import http from "node:http";
 import { createHash, randomBytes } from "node:crypto";
-import { readFile, stat } from "node:fs/promises";
+import { readFile, realpath, stat } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import { authenticate, register } from "./identity.mjs";
 import { DAY, now } from "./db.mjs";
@@ -13,7 +13,7 @@ import {
   referral,
   transcript,
 } from "./community.mjs";
-import { cloudConfig, verifiedAccount } from "./cloud-auth.mjs";
+import { cloudConfig, stageFirebaseProfile, verifiedAccount } from "./cloud-auth.mjs";
 import { tx, audit } from "./db.mjs";
 const mime = {
   ".css": "text/css",
@@ -25,13 +25,44 @@ const mime = {
   ".jpg": "image/jpeg",
 };
 const digest = (t) => createHash("sha256").update(t).digest("hex");
+const maxBodyBytes = 850000;
 export function application(
   demoDb,
-  { demo = true, personalDb, dist = resolve("dist") } = {},
+  { demo = true, personalDb, dist = resolve("dist"), production = process.env.NODE_ENV === "production" } = {},
 ) {
   const attempts = new Map();
+  let nextSweep = 0;
+  function throttle(key, max) {
+    const time = now();
+    if (time >= nextSweep) {
+      for (const [id, limit] of attempts) if (limit.until <= time) attempts.delete(id);
+      nextSweep = time + 60000;
+    }
+    let limit = attempts.get(key);
+    if (!limit || limit.until <= time) {
+      if (attempts.size >= 10000) fail("Bir dəqiqədən sonra yenidən cəhd edin.", 429);
+      limit = { count: 0, until: time + 60000 };
+      attempts.set(key, limit);
+    }
+    if (++limit.count > max) fail("Bir dəqiqədən sonra yenidən cəhd edin.", 429);
+  }
   const cloud = cloudConfig();
-  return http.createServer(async (req, res) => {
+  const distRoot = resolve(dist);
+  const connect = cloud?.provider === "firebase"
+    ? " https://identitytoolkit.googleapis.com https://securetoken.googleapis.com"
+    : cloud ? ` ${cloud.url}` : "";
+  const csp = [
+    "default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:", "font-src 'self'", `connect-src 'self'${connect}`,
+    "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'",
+  ].join("; ");
+  const cookieFlags = "; HttpOnly; SameSite=Strict; Path=/" + (production ? "; Secure" : "");
+  return http.createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) => {
+    res.setHeader("Content-Security-Policy", csp);
+    res.setHeader("Referrer-Policy", "same-origin");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    if (production) res.setHeader("Strict-Transport-Security", "max-age=31536000");
     const json = (status, data) => {
       res.writeHead(status, {
         "content-type": "application/json; charset=utf-8",
@@ -41,20 +72,25 @@ export function application(
       res.end(JSON.stringify(data));
     };
     try {
+      if (!req.url?.startsWith("/") || req.url.startsWith("//")) fail("Ünvan uyğun deyil.");
       const parsed = new URL(req.url, "http://localhost"),
         path = parsed.pathname;
       if (path === "/api/config" && req.method === "GET")
         return json(200, { cloud, demo: demo && !cloud });
-      res.setHeader("Referrer-Policy", "same-origin");
-      res.setHeader("X-Frame-Options", "DENY");
       if (!path.startsWith("/api/")) {
         if (!["GET", "HEAD"].includes(req.method))
           return json(405, { error: "Metod dəstəklənmir." });
-        let file = resolve(dist, "." + decodeURIComponent(path));
-        if (file !== dist && !file.startsWith(dist + sep)) return json(404, {});
-        if (!extname(file)) file = resolve(dist, "index.html");
+        let pathname;
+        try { pathname = decodeURIComponent(path); } catch { fail("Ünvan uyğun deyil."); }
+        let file = resolve(distRoot, "." + pathname);
+        if (file !== distRoot && !file.startsWith(distRoot + sep)) return json(404, {});
+        if (!extname(file)) file = resolve(distRoot, "index.html");
+        const [rootPath, realFile] = await Promise.all([
+          realpath(distRoot).catch(() => null), realpath(file).catch(() => null),
+        ]);
         if (
-          !(await stat(file)
+          !rootPath || !realFile || !realFile.startsWith(rootPath + sep) ||
+          !(await stat(realFile)
             .then((s) => s.isFile())
             .catch(() => false))
         )
@@ -64,7 +100,7 @@ export function application(
           "x-content-type-options": "nosniff",
           "referrer-policy": "same-origin",
         });
-        return res.end(await readFile(file));
+        return res.end(req.method === "HEAD" ? undefined : await readFile(realFile));
       }
       const token =
         req.headers.authorization?.replace(/^Bearer /, "") ||
@@ -77,8 +113,10 @@ export function application(
           )
           .get(digest(token), now());
       const bearer = req.headers.authorization?.startsWith("Bearer ");
+      const firebaseProfile = cloud?.provider === "firebase" &&
+        path === "/api/firebase-profile" && req.method === "POST";
       const personal = cloud
-        ? bearer && personalDb
+        ? bearer && personalDb && !firebaseProfile
           ? await verifiedAccount(personalDb, cloud, token)
           : null
         : token && lookup(personalDb);
@@ -117,12 +155,13 @@ export function application(
           digest(token),
           now(),
         );
+        if (target !== db) target.prepare("DELETE FROM auth WHERE expires<=?").run(now());
         target
           .prepare("INSERT INTO auth VALUES(?,?,?)")
           .run(digest(t), id, now() + 7 * DAY);
         res.setHeader(
           "set-cookie",
-          "haztap=" + t + "; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800",
+          "haztap=" + t + cookieFlags + "; Max-Age=604800",
         );
         audit(target, id, "login", "");
         return json(200, native ? { token: t } : { ok: true });
@@ -132,11 +171,12 @@ export function application(
         const lookupMedia = (d) =>
           d
             ?.prepare(
-              "SELECT bytes,mime FROM portfolio WHERE id=? AND bytes IS NOT NULL",
+              "SELECT p.bytes,p.mime FROM portfolio p WHERE p.id=? AND p.bytes IS NOT NULL AND (? OR NOT EXISTS (SELECT 1 FROM restrictions r WHERE r.account=p.teacher))",
             )
-            .get(id);
+            .get(id, +(a?.role === "operator" && db === d));
         const media = (demo && lookupMedia(demoDb)) || lookupMedia(personalDb);
-        if (!media) fail("Fayl tapılmadı.", 404);
+        if (!media || !["image/png", "image/jpeg", "application/pdf"].includes(media.mime))
+          fail("Fayl tapılmadı.", 404);
         res.writeHead(200, {
           "content-type": media.mime,
           "content-disposition":
@@ -178,27 +218,37 @@ export function application(
       }
       if (req.method !== "POST")
         return json(404, { error: "Səhifə tapılmadı." });
-      if (
-        req.headers.origin &&
-        new URL(req.headers.origin).host !== req.headers.host
-      )
-        fail("Mənbəyə icazə verilmir.", 403);
-      if (!req.headers["content-type"]?.startsWith("application/json"))
+      if (req.headers.origin) {
+        const origin = URL.parse(req.headers.origin);
+        if (!origin || origin.host !== req.headers.host ||
+          !(production ? origin.protocol === "https:" : ["http:", "https:"].includes(origin.protocol)))
+          fail("Mənbəyə icazə verilmir.", 403);
+      }
+      if (req.headers["content-type"]?.split(";", 1)[0].trim().toLowerCase() !== "application/json")
         fail("JSON tələb olunur.", 415);
-      let body = "";
-      req.setEncoding("utf8");
+      if (Number(req.headers["content-length"]) > maxBodyBytes) fail("Fayl çox böyükdür.", 413);
+      const chunks = [];
+      let bytes = 0;
       for await (const chunk of req) {
-        body += chunk;
-        if (body.length > 850000) fail("Fayl çox böyükdür.", 413);
+        bytes += chunk.length;
+        if (bytes > maxBodyBytes) fail("Fayl çox böyükdür.", 413);
+        chunks.push(chunk);
       }
       let p;
       try {
-        p = JSON.parse(body || "{}");
+        p = JSON.parse(bytes ? Buffer.concat(chunks, bytes).toString("utf8") : "{}");
       } catch {
         fail("Məlumat oxunmadı.");
       }
       if (!p || typeof p !== "object" || Array.isArray(p))
         fail("Məlumat oxunmadı.");
+      if (firebaseProfile) {
+        if (!personalDb) fail("Hesab xidməti bağlıdır.", 503);
+        if (!bearer || !token) fail("Hesaba daxil olun.", 401);
+        throttle(`signup:${req.socket.remoteAddress}`, 60);
+        await stageFirebaseProfile(personalDb, cloud, token, p);
+        return json(200, { ok: true });
+      }
       if (path === "/api/visit") {
         if (!a) fail("Hesaba daxil olun.", 401);
         const route = String(p.page || "");
@@ -233,17 +283,9 @@ export function application(
         );
       }
       if (path === "/api/register" || path === "/api/login") {
-        if (cloud) fail("Supabase vasitəsilə daxil olun.", 403);
+        if (cloud) fail("HAZTAP giriş formasından istifadə edin.", 403);
         if (!personalDb) fail("Hesab xidməti bağlıdır.", 503);
-        const ip = req.socket.remoteAddress;
-        const limit = attempts.get(ip) || { count: 0, until: 0 };
-        if (limit.until < now()) {
-          limit.count = 0;
-          limit.until = now() + 60000;
-        }
-        if (++limit.count > 24)
-          fail("Bir dəqiqədən sonra yenidən cəhd edin.", 429);
-        attempts.set(ip, limit);
+        throttle(`login:${req.socket.remoteAddress}`, 24);
         const id =
           path === "/api/register"
             ? await register(personalDb, p)
@@ -263,12 +305,13 @@ export function application(
         db.prepare("DELETE FROM auth WHERE token=?").run(digest(token));
         res.setHeader(
           "set-cookie",
-          "haztap=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0",
+          "haztap=" + cookieFlags + "; Max-Age=0",
         );
         return json(200, {});
       }
       if (path === "/api/action") {
-        if (!demo && p.simulate) fail("Demo rejimi bağlıdır.");
+        if ((!demo || personal) && (p.simulate || p.op === "pay")) fail("Demo rejimi bağlıdır.");
+        if (p.op === "report") throttle(`report:${a?.id || req.socket.remoteAddress}`, 10);
         return json(
           200,
           command(
@@ -284,6 +327,7 @@ export function application(
       json(404, { error: "Ünvan tapılmadı." });
     } catch (e) {
       if (!e.status) console.error(e);
+      if (res.headersSent) { res.destroy(); return; }
       json(e.status || 500, {
         error: e.status ? e.message : "Məlumat yüklənmədi. Yenidən cəhd edin.",
       });

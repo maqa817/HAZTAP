@@ -8,10 +8,16 @@ COPY public ./public
 COPY web ./web
 RUN npm run build
 
+FROM node:26-bookworm-slim AS runtime-deps
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev --omit=optional
+
 FROM node:26-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production HAZTAP_HOST=0.0.0.0 PORT=4173 HAZTAP_ACCOUNTS_DB=/data/accounts.sqlite
 COPY --from=build /app/dist ./dist
+COPY --from=runtime-deps /app/node_modules ./node_modules
 COPY server ./server
 COPY shared/curriculum.json ./shared/curriculum.json
 RUN mkdir /data && chown node:node /data

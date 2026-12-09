@@ -1,7 +1,7 @@
 import { t as tr } from "./i18n";
 import { useState } from "react";
 import { BookOpen, GraduationCap, UserRound } from "lucide-react";
-import { authErrorMessage, cloud, demos, requestRecoveryEmail } from "./cloud";
+import { authErrorMessage, cloud, demos, firebaseAuth, firebaseSignIn, requestRecoveryEmail } from "./cloud";
 import { api, demoAccounts } from "../shared/domain";
 import { useApp } from "./context";
 import { Field, Modal } from "./ui";
@@ -18,7 +18,7 @@ export function AuthPanel({
 }) {
   const a = useApp(),
     [mode, setMode] = useState(initial),
-    [kind, setKind] = useState("student"),
+    [kind, setKind] = useState<"student" | "teacher">("student"),
     [email, setEmail] = useState(""),
     [name, setName] = useState(""),
     [password, setPassword] = useState(""),
@@ -130,6 +130,20 @@ export function AuthPanel({
                 setFeedback(
                   "Hesab mövcuddursa, şifrəni yeniləmək üçün e-poçtunu yoxla.",
                 );
+              } else if (firebaseAuth) {
+                const registering = mode === "register";
+                if (registering && code) await api("", "check-referral", { code });
+                const signedIn = await firebaseSignIn(email.trim(), password,
+                  registering ? { name, kind, referral: code } : undefined);
+                if (!signedIn) {
+                  setFeedback(registering
+                    ? "E-poçtdakı keçidi istənilən cihazda aç. Təsdiqdən sonra hesabına daxil ol."
+                    : "Əvvəlcə e-poçtunu təsdiqlə. Yeni keçid üçün qeydiyyat formasını eyni e-poçt və şifrə ilə doldur.");
+                  return;
+                }
+                await a.reload();
+                close();
+                if (!stay) a.go(a.url.pathname === "/admin" ? "/admin" : "/kabinet");
               } else if (!cloud) {
                 await signin(mode, {
                   email,

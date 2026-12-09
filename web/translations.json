@@ -268,6 +268,11 @@
   "Hesaba daxil ol": ["Sign in", "Войти"],
   "Şifrəni yenilə": ["Reset password", "Сбросить пароль"],
   "Keçid yoxlanılır…": ["Checking the link…", "Проверяем ссылку…"],
+  "E-poçtdakı keçidi istənilən cihazda aç. Təsdiqdən sonra hesabına daxil ol.": ["Open the email link on any device. Sign in after verifying your email.", "Откройте ссылку из письма на любом устройстве. После подтверждения войдите в аккаунт."],
+  "Əvvəlcə e-poçtunu təsdiqlə. Yeni keçid üçün qeydiyyat formasını eyni e-poçt və şifrə ilə doldur.": ["Verify your email first. To request a new link, fill out the sign-up form with the same email and password.", "Сначала подтвердите почту. Чтобы запросить новую ссылку, заполните форму регистрации с тем же адресом и паролем."],
+  "Şifrəni yeniləmək üçün e-poçt ünvanını yaz.": ["Enter your email address to reset your password.", "Введите адрес электронной почты, чтобы сбросить пароль."],
+  "Sənədi yükləmək mümkün olmadı.": ["Could not download the document.", "Не удалось скачать документ."],
+  "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Keçidi istənilən cihazda aça bilərsən.": ["If an account exists for this email, a reset link has been sent. You can open it on any device.", "Если для этого адреса есть аккаунт, мы отправили ссылку для сброса пароля. Её можно открыть на любом устройстве."],
   "Bu brauzerdə şifrəni yeniləmək üçün aktiv sessiya yoxdur. Yeni keçid istə və e-poçtdakı son məktubu bu brauzerdə aç.": [
     "Request a new reset link and open the latest email in this browser.",
     "Запросите новую ссылку и откройте последнее письмо в этом браузере."

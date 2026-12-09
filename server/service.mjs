@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import curriculum from "../shared/curriculum.json" with { type: "json" };
-import { teachers, updatePortfolio } from "./portfolio.mjs";
+import { matchesMediaType, teachers, updatePortfolio } from "./portfolio.mjs";
 import {
   DAY,
   active,
@@ -265,7 +265,9 @@ export function command(db, a, op, p) {
   return tx(db, () => {
     maintain(db);
     if (op === "report") {
-      group(db, p.gid);
+      const listing = group(db, p.gid);
+      need(listing.status === "active" || a?.role === "operator" || a?.id === listing.teacher,
+        "Qrup tapılmadı.", 404);
       const id = insert(db, "issues", {
         gid: p.gid,
         author: a?.id ?? null,
@@ -408,6 +410,7 @@ export function command(db, a, op, p) {
         bytes.length > 0 && bytes.length <= 500000,
         "Fayl ən çox 500 KB ola bilər.",
       );
+      need(matchesMediaType(bytes, mime), "Faylın formatını və ölçüsünü yoxlayın.");
       db.prepare(
         "INSERT INTO documents VALUES(?,?,?,?,?) ON CONFLICT(teacher,kind) DO UPDATE SET filename=excluded.filename,mime=excluded.mime,bytes=excluded.bytes",
       ).run(a.id, kind, filename, mime, bytes);

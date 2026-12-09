@@ -19,7 +19,7 @@ import "@fontsource-variable/bricolage-grotesque/index.css";
 
 import "@fontsource-variable/dm-sans/index.css";
 
-import { cloud, demos, initCloud } from "./cloud";
+import { cloud, demos, firebaseAuth, initCloud } from "./cloud";
 import { BonusPage, Inbox, AdminPage, PasswordPage } from "./community";
 import { Gift, Mail, ShieldCheck } from "lucide-react";
 import { api, type State, type Group } from "../shared/domain";
@@ -165,10 +165,15 @@ function App() {
     return ok;
   };
   const logout = async () => {
-    if (cloud) {
-      const { error } = await cloud.auth.signOut();
-      if (error) {
-        setErr(error.message);
+    if (cloud || firebaseAuth) {
+      try {
+        if (firebaseAuth) await firebaseAuth.signOut();
+        else {
+          const { error } = await cloud!.auth.signOut();
+          if (error) throw error;
+        }
+      } catch (error) {
+        setErr((error as Error).message);
         return;
       }
       await reload();

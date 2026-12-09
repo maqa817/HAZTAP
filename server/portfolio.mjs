@@ -8,6 +8,11 @@ const kinds = [
   "social",
   "photo",
 ];
+export function matchesMediaType(bytes, mime) {
+  return (mime === "image/png" && bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") ||
+    (mime === "image/jpeg" && bytes.subarray(0, 3).toString("hex") === "ffd8ff") ||
+    (mime === "application/pdf" && bytes.subarray(0, 5).toString() === "%PDF-");
+}
 function reject(message, status = 400) {
   throw Object.assign(new Error(message), { status });
 }
@@ -96,14 +101,8 @@ export function updatePortfolio(db, actor, op, p) {
       reject("Fayl ən çox 500 KB ola bilər.");
     bytes = Buffer.from(p.file.content, "base64");
     mime = p.file.mime;
-    const valid =
-      (mime === "image/png" &&
-        bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") ||
-      (mime === "image/jpeg" &&
-        bytes.subarray(0, 3).toString("hex") === "ffd8ff") ||
-      (p.kind === "certificate" &&
-        mime === "application/pdf" &&
-        bytes.subarray(0, 5).toString() === "%PDF-");
+    const valid = (mime !== "application/pdf" || p.kind === "certificate") &&
+      matchesMediaType(bytes, mime);
     if (!valid || bytes.length > 500000)
       reject("Faylın formatını və ölçüsünü yoxlayın.");
   }

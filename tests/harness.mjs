@@ -1,11 +1,11 @@
 import { once } from "node:events";
 import { database, seed } from "../server/db.mjs";
 import { application } from "../server/http.mjs";
-export async function fixture({ file = ":memory:", demo = true } = {}) {
+export async function fixture({ file = ":memory:", demo = true, production = false } = {}) {
   const db = database(file);
   seed(db);
   const personalDb = database(":memory:");
-  const server = application(db, { demo, personalDb });
+  const server = application(db, { demo, personalDb, production });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const url = "http://127.0.0.1:" + server.address().port;

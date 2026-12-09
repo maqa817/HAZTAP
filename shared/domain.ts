@@ -283,6 +283,14 @@ export function setWebTokenProvider(
 ) {
   getWebToken = provider;
 }
+export async function privateDocument(teacher: string, kind: string) {
+  const token = await getWebToken?.();
+  const response = await fetch(`/api/document/${encodeURIComponent(teacher)}/${encodeURIComponent(kind)}`, {
+    headers: token ? { Authorization: "Bearer " + token } : {},
+  });
+  if (!response.ok) throw Error("Sənədi yükləmək mümkün olmadı.");
+  return response.blob();
+}
 export async function api<T>(
   base: string,
   path: string,

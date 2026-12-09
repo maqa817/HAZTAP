@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Auth } from "@firebase/auth";
 import { api, setWebTokenProvider } from "../shared/domain";
 export let cloud: SupabaseClient | null = null;
+export let firebaseAuth: Auth | null = null;
 export let demos = false;
 const emailLimitMessage =
   "E-poçt göndəriş limiti dolub. Gələnlər və Spam qovluqlarında son HAZTAP məktubunu yoxla. İşlək keçid yoxdursa, təxminən bir saat sonra yenidən cəhd et.";
@@ -8,6 +10,17 @@ let lastRecovery: { email: string; until: number; message: string } | undefined;
 
 export function authErrorMessage(error: unknown, fallback?: string) {
   const details = error as { code?: string; status?: number; message?: string } | null;
+  switch (details?.code) {
+    case "auth/invalid-credential":
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+      return "E-poçt və ya şifrə yanlışdır.";
+    case "auth/email-already-in-use":
+      return "Bu e-poçtla hesab artıq mövcuddur. Hesabına daxil ol.";
+    case "auth/too-many-requests":
+    case "auth/quota-exceeded":
+      return "Qısa müddətdə çox sorğu göndərilib. Bir qədər gözlə və yenidən cəhd et.";
+  }
   if (details?.code === "over_email_send_rate_limit" || /email rate limit exceeded/i.test(details?.message ?? ""))
     return emailLimitMessage;
   if (details?.status === 429)
@@ -16,11 +29,21 @@ export function authErrorMessage(error: unknown, fallback?: string) {
 }
 
 export async function requestRecoveryEmail(address: string) {
-  if (!cloud) throw Error("E-poçt bərpası üçün poçt xidməti qoşulmalıdır.");
+  if (!cloud && !firebaseAuth) throw Error("E-poçt bərpası üçün poçt xidməti qoşulmalıdır.");
   const email = address.trim().toLowerCase();
   if (lastRecovery?.email === email && lastRecovery.until > Date.now())
     throw Error(lastRecovery.message);
-  const { error } = await cloud.auth.resetPasswordForEmail(email, {
+  if (firebaseAuth) {
+    const { sendPasswordResetEmail } = await import("@firebase/auth");
+    try {
+      await sendPasswordResetEmail(firebaseAuth, email);
+    } catch (error) {
+      if ((error as { code?: string }).code !== "auth/user-not-found") throw error;
+    }
+    lastRecovery = { email, until: Date.now() + 60_000, message: "Sorğu artıq göndərilib. E-poçtunda son HAZTAP məktubunu yoxla." };
+    return;
+  }
+  const { error } = await cloud!.auth.resetPasswordForEmail(email, {
     redirectTo: location.origin + "/sifre-yenile",
   });
   if (!error || error.status === 429) {
@@ -33,13 +56,60 @@ export async function requestRecoveryEmail(address: string) {
   if (error) throw error;
 }
 
+export async function firebaseSignIn(email: string, password: string, profile?: {
+  name: string; kind: "student" | "teacher"; referral: string;
+}) {
+  const auth = firebaseAuth!;
+  const { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut } = await import("@firebase/auth");
+  let user;
+  if (profile) {
+    try {
+      ({ user } = await createUserWithEmailAndPassword(auth, email, password));
+    } catch (error) {
+      if ((error as { code?: string }).code !== "auth/email-already-in-use") throw error;
+      ({ user } = await signInWithEmailAndPassword(auth, email, password));
+    }
+  } else {
+    ({ user } = await signInWithEmailAndPassword(auth, email, password));
+  }
+  try {
+    if (profile) await api("", "firebase-profile", profile);
+    if (!user.emailVerified) {
+      if (profile) await sendEmailVerification(user);
+      await signOut(auth);
+      return false;
+    }
+    await user.getIdToken(true);
+    await api("", "state");
+    return true;
+  } catch (error) {
+    await signOut(auth);
+    throw error;
+  }
+}
+
 export async function initCloud() {
   const cfg = await api<{
-    cloud: { url: string; key: string } | null;
+    cloud: { provider: "firebase"; projectId: string; apiKey: string; authDomain: string }
+      | { provider?: never; url: string; key: string } | null;
     demo: boolean;
   }>("", "config");
   demos = cfg.demo;
   if (!cfg.cloud) return;
+  if (cfg.cloud.provider === "firebase") {
+    const [{ initializeApp }, { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, signOut }] = await Promise.all([
+      import("@firebase/app"), import("@firebase/auth"),
+    ]);
+    const { projectId, apiKey, authDomain } = cfg.cloud;
+    const auth = initializeAuth(initializeApp({ projectId, apiKey, authDomain }), {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+    });
+    await auth.authStateReady();
+    if (auth.currentUser && !auth.currentUser.emailVerified) await signOut(auth);
+    firebaseAuth = auth;
+    setWebTokenProvider(async () => auth.currentUser?.getIdToken());
+    return;
+  }
   const { createClient } = await import("@supabase/supabase-js");
   const fragment = new URLSearchParams(location.hash.slice(1));
   const passwordCallback = ["invite", "recovery"].includes(

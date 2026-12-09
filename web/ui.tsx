@@ -1,5 +1,11 @@
 import { availability, t as tr } from "./i18n";
-import { useEffect, useRef, useId, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useId,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from "react";
 import { X, GitCompareArrows, Check, MapPin } from "lucide-react";
 import { useApp } from "./context";
 import { type Group } from "../shared/domain";
@@ -109,17 +115,16 @@ export function Field({
 export function Link({
   to,
   children,
-  className,
-}: {
-  to: string;
-  children: ReactNode;
-  className?: string;
-}) {
+  ...props
+}: { to: string } & Pick<
+  ComponentPropsWithoutRef<"a">,
+  "children" | "className" | "aria-current" | "aria-label"
+>) {
   const a = useApp();
   return (
     <a
       href={to}
-      className={className}
+      {...props}
       onClick={(e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         e.preventDefault();

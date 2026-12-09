@@ -50,7 +50,11 @@ export function Notebook({
       ) || null;
   };
   return (
-    <section className="notebook-hero studio-hero">
+    <section
+      className={
+        g ? "notebook-hero studio-hero" : "notebook-hero studio-hero no-preview"
+      }
+    >
       <div className="notebook-copy">
         <div className="hero-loc">
           <TrainFront />
@@ -68,31 +72,33 @@ export function Notebook({
             "Metrodan dərsə qədər. Məhəlləndə müəllim tap, qrupları tanı, ilk dərsinin vaxtını seç.",
           )}
         </p>
-        <a className="hero-jump" href="#ders-qruplari">
-          {tr("Cədvəli aç ")}
-          <span aria-hidden="true">↓</span>
-        </a>
-        {groups.length > 0 && (
-          <div className="page-controls">
-            <button
-              aria-label={tr("Əvvəlki səhifə")}
-              disabled={groups.length < 2}
-              onClick={(e) => turn(-1, e.detail === 0)}
-            >
-              <ArrowLeft />
-            </button>
-            <span>
-              {number + 1} / {groups.length}
-            </span>
-            <button
-              aria-label={tr("Növbəti səhifə")}
-              disabled={groups.length < 2}
-              onClick={(e) => turn(1, e.detail === 0)}
-            >
-              <ArrowRight />
-            </button>
-          </div>
-        )}
+        <div className="hero-actions">
+          <a className="hero-jump" href="#axtaris">
+            {tr("Cədvəli aç ")}
+            <span aria-hidden="true">↓</span>
+          </a>
+          {groups.length > 0 && (
+            <div className="page-controls">
+              <button
+                aria-label={tr("Əvvəlki səhifə")}
+                disabled={groups.length < 2}
+                onClick={(e) => turn(-1, e.detail === 0)}
+              >
+                <ArrowLeft />
+              </button>
+              <span>
+                {number + 1} / {groups.length}
+              </span>
+              <button
+                aria-label={tr("Növbəti səhifə")}
+                disabled={groups.length < 2}
+                onClick={(e) => turn(1, e.detail === 0)}
+              >
+                <ArrowRight />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
       <div
         className="book-stage"

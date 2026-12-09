@@ -282,25 +282,12 @@ export function Discovery() {
   return (
     <>
       <Notebook groups={groups} filters={f} />
-      <div className="quick-goals" aria-label={tr("Tez seçim")}>
-        <b>{tr("Vaxtıma uyğun")}</b>
-        {(
-          [
-            ["after", "16:00", "Saat 16:00-dan sonra"],
-            ["trial", "1", "Sınaq dərsi ilə"],
-            ["open", "1", "Yeri olan qruplar"],
-          ] as const
-        ).map(([key, value, label]) => (
-          <button
-            key={key}
-            aria-pressed={f[key] === value}
-            onClick={() => one(key, f[key] === value ? "" : value)}
-          >
-            {tr(label)}
-          </button>
-        ))}
-      </div>
-      <section className="filterbar" aria-label={tr("Axtarış filtrləri")}>
+      <section
+        className="filterbar"
+        id="axtaris"
+        aria-label={tr("Axtarış filtrləri")}
+        tabIndex={-1}
+      >
         {(["grade", "subject", "area"] as const).map((key, i) => {
           const Icon = [GraduationCap, BookOpen, MapPin][i];
           return (
@@ -339,6 +326,24 @@ export function Discovery() {
           {advanced ? " (" + advanced + ")" : ""}
         </button>
       </section>
+      <div className="quick-goals" role="group" aria-label={tr("Tez seçim")}>
+        <b>{tr("Vaxtıma uyğun")}</b>
+        {(
+          [
+            ["after", "16:00", "Saat 16:00-dan sonra"],
+            ["trial", "1", "Sınaq dərsi ilə"],
+            ["open", "1", "Yeri olan qruplar"],
+          ] as const
+        ).map(([key, value, label]) => (
+          <button
+            key={key}
+            aria-pressed={f[key] === value}
+            onClick={() => one(key, f[key] === value ? "" : value)}
+          >
+            {tr(label)}
+          </button>
+        ))}
+      </div>
       <div className="discovery">
         <section className="results" id="ders-qruplari" tabIndex={-1}>
           <div className="section-head">

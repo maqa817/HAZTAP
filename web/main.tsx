@@ -34,6 +34,7 @@ import { Empty, Link, Mark } from "./ui";
 import "./styles.css";
 import "./journal.css";
 import "./studio.css";
+import "./mobile.css";
 function App() {
   const [language, setLanguage] = useState(siteLanguage);
   useEffect(() => {
@@ -258,13 +259,20 @@ function App() {
       <a className="skip" href="#main">
         {tr("Əsas məzmuna keç")}
       </a>
-      <header>
+      <header
+        onKeyDown={(e) => {
+          if (e.key !== "Escape" || !menu) return;
+          setMenu(false);
+          e.currentTarget.querySelector<HTMLButtonElement>(".menu")?.focus();
+        }}
+      >
         <div className="top shell">
-          <Link to="/" className="brand">
+          <Link to="/" className="brand" aria-label="HAZTAP">
             <Mark />
-            HAZTAP
+            <span>HAZTAP</span>
           </Link>
           <nav
+            id="site-nav"
             className={"nav " + (menu ? "expanded" : "")}
             aria-label={tr("Əsas menyu")}
           >
@@ -273,6 +281,7 @@ function App() {
                 key={to}
                 to={to}
                 className={url.pathname === to ? "current" : ""}
+                aria-current={url.pathname === to ? "page" : undefined}
               >
                 <Icon />
                 {tr(label)}
@@ -303,7 +312,11 @@ function App() {
                 EN
               </option>
             </select>
-            <button className="account" onClick={() => account()}>
+            <button
+              className={state?.me ? "account signed-in" : "account"}
+              aria-label={state?.me?.name || tr("Daxil ol")}
+              onClick={() => account()}
+            >
               <CircleUserRound />
               <span>{state?.me?.name || tr("Daxil ol")}</span>
               <ChevronDown />
@@ -323,8 +336,18 @@ function App() {
             <button
               className="menu iconbtn"
               aria-label={tr("Menyu")}
+              aria-controls="site-nav"
               aria-expanded={menu}
-              onClick={() => setMenu(!menu)}
+              onClick={(e) => {
+                setMenu(!menu);
+                if (!menu && e.detail === 0) {
+                  requestAnimationFrame(() =>
+                    document
+                      .querySelector<HTMLAnchorElement>("#site-nav a")
+                      ?.focus(),
+                  );
+                }
+              }}
             >
               {menu ? <X /> : <Menu />}
             </button>

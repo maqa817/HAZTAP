@@ -52,6 +52,7 @@ try {
     [768, 960],
     [375, 812],
     [360, 800],
+    [320, 568],
   ]) {
     await p.setViewportSize({ width, height });
     await p.evaluate(() => document.fonts.ready);
@@ -63,6 +64,33 @@ try {
     );
     await p.screenshot({ path: output + "/discovery-" + width + ".png" });
   }
+  for (const language of ["ru", "en", "az"]) {
+    await p.locator(".site-language").selectOption(language);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      `320px layout overflows for ${language}`,
+    );
+  }
+  await click("Qeydiyyat");
+  await p
+    .getByRole("dialog")
+    .getByRole("button", { name: "Hesabı yarat" })
+    .waitFor();
+  await p.keyboard.press("Escape");
+  await click("Menyu");
+  await p.locator(".nav.expanded").waitFor();
+  await p.keyboard.press("Escape");
+  assert.equal(await button("Menyu").getAttribute("aria-expanded"), "false");
+  await p.locator(".hero-jump").click();
+  await p.waitForURL("**/#axtaris");
+  assert.equal(
+    await p
+      .locator(".filterbar")
+      .evaluate((el) => el === document.activeElement),
+    true,
+  );
   await p.setViewportSize({ width: 375, height: 812 });
   await p.emulateMedia({ reducedMotion: "no-preference" });
   await button("Növbəti səhifə").click();

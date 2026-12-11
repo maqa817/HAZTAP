@@ -323,25 +323,6 @@ main.shell:has(> .city) {
 .listing-main {
   overflow-wrap: anywhere;
 }
-.listing .dateblock {
-  background: #e6efff;
-  color: #153f94;
-}
-.listing .color2 {
-  background: #fff0dc;
-  color: #783e15;
-}
-.listing .color0 {
-  background: #ddf5ef;
-  color: #175549;
-}
-.listing .dateblock strong {
-  font-family: var(--display);
-  font-weight: 740;
-}
-.dateblock:before {
-  display: none;
-}
 .listing .profile-link,
 .chapter .profile-link {
   color: var(--blue);
@@ -453,11 +434,6 @@ html:has(.compare-dock) {
   color: var(--ink);
   background: var(--sky);
 }
-.chapter:before {
-  background: url("/baku-book.webp") center/contain no-repeat;
-  border: 0;
-  transform: rotate(-5deg) translateY(12%);
-}
 .chapter .area,
 .studio-mast svg,
 .studio-mast p {
@@ -487,11 +463,6 @@ html:has(.compare-dock) {
 }
 .folio-cover .folio-label {
   color: #fff;
-}
-.folio-cover .folio-illustration {
-  background: url("/baku-book.webp") center/contain no-repeat;
-  transform: translate(-5%, 10%) rotate(-6deg);
-  border: 0;
 }
 .folio-avatar {
   border-radius: 50%;
@@ -556,7 +527,6 @@ html:has(.compare-dock) {
   font-weight: 700;
   padding: 10px 0;
   text-decoration: none;
-  grid-row: 4;
 }
 .teacher-link:after {
   position: absolute;
@@ -729,9 +699,6 @@ footer.shell {
   .results .section-head {
     margin-bottom: 8px;
   }
-  .folio-cover .folio-illustration {
-    display: none;
-  }
   .folio-cover .folio-identity {
     max-width: 100%;
     align-items: flex-start;
@@ -761,11 +728,6 @@ footer.shell {
   }
   .contact-strip .button {
     flex: 1 1 160px;
-  }
-  .detail-title.chapter:before {
-    background-position: left center;
-    width: 25%;
-    transform: translateX(25%);
   }
 }
 @media (max-width: 650px) {

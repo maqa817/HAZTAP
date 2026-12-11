@@ -1,11 +1,4 @@
-import {
-  date,
-  schedule,
-  trial,
-  t as tr,
-  gradeLabel,
-  siteLanguage,
-} from "./i18n";
+import { date, trial, t as tr, gradeLabel, siteLanguage } from "./i18n";
 import { useState } from "react";
 import {
   BookOpen,
@@ -26,7 +19,6 @@ import {
   initialFilters,
   days,
   local,
-  months,
   money,
   nextSession,
   search,
@@ -36,6 +28,7 @@ import {
 import { examSubjects, sectors, selectableSubject } from "../shared/curriculum";
 import { metroStations } from "../shared/metro";
 import { ClassSearch, matchesQuery, SchedulePreview } from "./notebook";
+import { ClassDays, Illustration, Notebook, subjectArt } from "./illustrations";
 import { useApp } from "./context";
 import { Area, CompareButton, Empty, Field, Link, Modal, Seat } from "./ui";
 const labels: Record<string, string> = {
@@ -111,11 +104,11 @@ export function Listing({
   at: number;
   highlight: (area: string) => void;
 }) {
-  const d = local(at),
-    to = "/qrup/" + g.id + "?ders=" + at;
+  const to = "/qrup/" + g.id + "?ders=" + at;
   return (
     <article
       className="listing"
+      data-art={subjectArt(g.subject)}
       onPointerEnter={() => highlight(g.area)}
       onPointerLeave={() => highlight("")}
       onFocus={() => highlight(g.area)}
@@ -123,13 +116,16 @@ export function Listing({
         if (!e.currentTarget.contains(e.relatedTarget)) highlight("");
       }}
     >
-      <div className={"dateblock color" + (g.id % 3)}>
-        <span>{tr(months[d.getUTCMonth()])}</span>
-        <strong>{String(d.getUTCDate()).padStart(2, "0")}</strong>
-        <span className="weekday">{tr(days[d.getUTCDay()])}</span>
-        <div className="tick" />
-        <b>{time(at)}</b>
-      </div>
+      <Link className="class-cover" to={to}>
+        <Illustration name={subjectArt(g.subject)} />
+        <div>
+          <strong>{tr(g.subject)}</strong>
+          <small>{tr("Növbəti dərs")}</small>
+          <b>
+            {date(at)} · {time(at)}
+          </b>
+        </div>
+      </Link>
       <div className="listing-main">
         <div className="list-top">
           <Area name={g.area} />
@@ -170,14 +166,13 @@ export function Listing({
             {tr(" səviyyə")}
           </span>
         </div>
-        <p>
-          {tr(g.subject)} · {tr(g.language)}
-          {tr(" bölməsi")}
-        </p>
-        <p className="class-rhythm">
-          <CalendarDays />
-          {schedule(g)} · {g.time}
-        </p>
+        <div className="rhythm">
+          <ClassDays g={g} />
+          <span>
+            {tr(g.language)}
+            {tr(" bölməsi")}
+          </span>
+        </div>
         {g.person.method && (
           <details className="method-preview">
             <summary>{tr("Müəllimin dərs üsulu")}</summary>
@@ -389,6 +384,7 @@ export function Discovery() {
         <section className="results" id="ders-qruplari" tabIndex={-1}>
           <div className="section-head">
             <h2 aria-live="polite" aria-atomic="true">
+              <Notebook />
               {tr("Dərs qrupları ")}
               <small key={groups.length}>{groups.length}</small>
             </h2>

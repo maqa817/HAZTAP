@@ -92,7 +92,20 @@ try {
     true,
   );
   await p.setViewportSize({ width: 375, height: 812 });
+  assert.equal(
+    await p
+      .locator(".writing-pencil")
+      .evaluate((el) => el.getAnimations().length),
+    0,
+  );
   await p.emulateMedia({ reducedMotion: "no-preference" });
+  assert.ok(
+    await p
+      .locator(".writing-pencil")
+      .evaluate((el) =>
+        el.getAnimations().some((a) => a.animationName === "write-title"),
+      ),
+  );
   await button("Növbəti səhifə").click();
   await button("Əvvəlki səhifə").click();
   await button("Növbəti səhifə").focus();
@@ -168,11 +181,10 @@ try {
     .nth(1)
     .getByRole("button", { name: "Müqayisə et" })
     .click();
-  assert.match(await p.locator(".compare-dock").innerText(), /\(2\)/);
+  assert.equal(await p.locator(".phone-tabs b").innerText(), "2");
   await audit("Müqayisə");
-  await click("Menyu");
   await p
-    .locator(".nav")
+    .locator(".phone-tabs")
     .getByRole("link", { name: /Müqayisə/ })
     .click();
   await p.getByRole("heading", { name: "Qrupların müqayisəsi" }).waitFor();

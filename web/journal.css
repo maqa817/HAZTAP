@@ -70,39 +70,6 @@ footer.shell {
   border-color: #d1ccba;
   box-shadow: 0 2px 0 #e7e1d3;
 }
-.dateblock {
-  background-color: #e3eafe;
-}
-.dateblock::before {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 12px;
-  height: 4px;
-  border-block: 1px solid currentColor;
-  opacity: 0.34;
-}
-.dateblock strong {
-  font-family: Georgia, serif;
-  font-weight: normal;
-}
-.dateblock b {
-  font-variant-numeric: tabular-nums;
-}
-.class-rhythm {
-  color: #495953;
-  font-size: 0.86rem;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 9px 0;
-}
-.class-rhythm svg {
-  flex-shrink: 0;
-  width: 15px;
-  height: 15px;
-}
 .route.panel {
   overflow: hidden;
 }
@@ -141,19 +108,6 @@ footer.shell {
   padding: clamp(18px, 3vw, 40px);
   margin-bottom: 18px;
 }
-.chapter::before,
-.folio-illustration {
-  content: "";
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 29%;
-  z-index: -1;
-  background-color: #eedcaa;
-  background-size: cover;
-  background-position: center 45%;
-  border-left: 5px solid #fff9e4;
-  transform: skewX(-3deg) scale(1.03);
-}
 .chapter > div:first-child {
   max-width: 68%;
 }
@@ -166,7 +120,6 @@ footer.shell {
   margin: 9px 0 0;
   color: inherit;
 }
-.chapter-plan::before,
 .account-note::before {
   background-image: repeating-linear-gradient(
     140deg,
@@ -174,20 +127,11 @@ footer.shell {
     #253978 17px 18px
   );
 }
-.chapter-lesson::before,
-.folio-illustration,
 .account-teacher::before {
   background-image: repeating-radial-gradient(
     circle at 55% 95%,
     #e6baa1 0 11px,
     #9a4827 12px 13px
-  );
-}
-.chapter-city::before {
-  background-image: repeating-linear-gradient(
-    60deg,
-    #b4c3df 0 16px,
-    #536a98 17px 18px
   );
 }
 .chapter .profile-link {
@@ -380,20 +324,12 @@ footer.shell {
     font-size: 0.8rem;
     padding: 6px 9px;
   }
-  .chapter::before,
-  .folio-illustration {
-    width: 24%;
-  }
   .chapter > div:first-child,
   .folio-identity {
     max-width: 73%;
   }
   .folio-cover {
     min-height: 155px;
-  }
-  .class-rhythm {
-    font-size: 0.8rem;
-    align-items: baseline;
   }
 }
 @media (max-width: 390px) {

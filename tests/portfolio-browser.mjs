@@ -65,7 +65,13 @@ try {
     .filter({ has: p.getByRole("link", { name: "Sınaq dərsinə yazıl" }) })
     .first();
   const select = g.getByRole("combobox");
+  const shortcuts = g.locator(".session-options button");
+  await shortcuts.nth(1).click();
+  assert.equal(await select.evaluate((el) => el.selectedIndex), 1);
+  await shortcuts.first().click();
+  assert.equal(await select.evaluate((el) => el.selectedIndex), 0);
   await select.selectOption({ index: 1 });
+  assert.equal(await shortcuts.nth(1).getAttribute("aria-pressed"), "true");
   const picked = Number(await select.inputValue());
   await g.getByRole("link", { name: "Sınaq dərsinə yazıl" }).click();
   await p

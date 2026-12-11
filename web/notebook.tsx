@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { date, t as tr } from "./i18n";
 import { nextSession, time, type Group } from "../shared/domain";
 import { Link } from "./ui";
+import { Pencil } from "./illustrations";
 import "./notebook.css";
 
 export function matchesQuery(query: string, fields: string[]) {
@@ -28,12 +29,17 @@ export function ClassSearch({
   submit: (query: string) => void;
 }) {
   const [term, setTerm] = useState(query);
+  const [flight, setFlight] = useState(0);
   useEffect(() => setTerm(query), [query]);
   return (
     <section className="city">
       <div className="city-copy">
         <h1>
-          {tr("Bakıda hazırlıq")} <span>{tr("qrupunu tap")}</span>
+          {tr("Bakıda hazırlıq")}{" "}
+          <span>
+            {tr("qrupunu tap")}
+            <Pencil />
+          </span>
         </h1>
         <p>
           {tr(
@@ -41,14 +47,40 @@ export function ClassSearch({
           )}
         </p>
       </div>
-      <img
-        className="city-book"
-        src="/baku-book.webp"
-        width="1152"
-        height="768"
-        alt=""
-        fetchPriority="high"
-      />
+      <div className="skyline" aria-hidden="true">
+        <svg
+          className="compass"
+          viewBox="0 0 510 320"
+          fill="none"
+          stroke="currentColor"
+        >
+          <circle
+            cx="255"
+            cy="175"
+            r="168"
+            strokeDasharray="1 9"
+            strokeWidth="11"
+          />
+          <path d="M55 175a200 152 0 1 1 400 0M5 175h500M255 0v270" />
+          <circle cx="55" cy="175" r="4" fill="currentColor" />
+          <circle cx="455" cy="175" r="4" fill="currentColor" />
+        </svg>
+        <img
+          className="city-book"
+          src="/baku-edition.webp"
+          width="1536"
+          height="1024"
+          alt=""
+          fetchPriority="high"
+        />
+        <div className="gulls" key={flight}>
+          {[0, 1, 2].map((i) => (
+            <svg key={i} viewBox="0 0 40 16" fill="currentColor">
+              <path d="M0 2Q13-1 20 9Q29-2 40 2Q25 2 20 15Q13 3 0 2Z" />
+            </svg>
+          ))}
+        </div>
+      </div>
       <form
         role="search"
         className="class-search"
@@ -72,6 +104,7 @@ export function ClassSearch({
           aria-label={tr("Fənn, müəllim və ya metro")}
           placeholder={tr("Fənn, müəllim, metro")}
           value={term}
+          onFocus={() => setFlight((n) => n + 1)}
           maxLength={100}
           onChange={(event) => {
             setTerm(event.target.value);

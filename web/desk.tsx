@@ -1,6 +1,7 @@
 import { schedule, trial, when, t as tr } from "./i18n";
 import { useState } from "react";
 import { CalendarDays } from "lucide-react";
+import { Illustration } from "./illustrations";
 import {
   credentials,
   days,
@@ -843,6 +844,7 @@ export function Desk() {
             {tr("Hesabıma daxil ol")}
           </button>
         </div>
+        <Illustration name="planner" />
       </div>
     );
   const family = role === "family",
@@ -902,6 +904,7 @@ export function Desk() {
         <button className="button" onClick={() => a.reload()}>
           {tr("Yenilə")}
         </button>
+        <Illustration name={family ? "planner" : "teacher"} />
       </div>
       <section className="agenda-note">
         <CalendarDays aria-hidden="true" />
@@ -964,7 +967,7 @@ export function Desk() {
           </button>
         ))}
       </nav>
-      <div className="desk-body">
+      <div className="desk-body" key={tab}>
         {tab === "bookings" && (
           <>
             {!sorted.length && (
@@ -1186,7 +1189,10 @@ export function Desk() {
                           link.href = url;
                           link.download = f.filename;
                           link.click();
-                          window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+                          window.setTimeout(
+                            () => URL.revokeObjectURL(url),
+                            30000,
+                          );
                         } catch {
                           setDownloadError("Sənədi yükləmək mümkün olmadı.");
                         }

@@ -4,6 +4,13 @@ import { ArrowLeft, Flag, ShieldCheck, Share2, Ticket } from "lucide-react";
 import { credentials, money, type Group } from "../shared/domain";
 import { comparison, exercises } from "../shared/journal";
 import { readFilters } from "./search";
+import {
+  Capacity,
+  ClassDays,
+  Illustration,
+  SessionPicker,
+  subjectArt,
+} from "./illustrations";
 import { useApp } from "./context";
 import { Area, CompareButton, Empty, Field, Link, Modal, Seat } from "./ui";
 export function Compare() {
@@ -30,6 +37,7 @@ export function Compare() {
             )}
           </p>
         </div>
+        <Illustration name="planner" />
       </div>
       {groups.length ? (
         <>
@@ -38,10 +46,20 @@ export function Compare() {
             style={{ "--count": groups.length } as React.CSSProperties}
           >
             {groups.map((g) => (
-              <div className="panel" key={g.id}>
+              <div
+                className="panel"
+                key={g.id}
+                data-art={subjectArt(g.subject)}
+              >
+                <Illustration name={subjectArt(g.subject)} />
                 <Area name={g.area} />
                 <h2>{g.person.name}</h2>
                 <p>{g.title}</p>
+                <ClassDays g={g} />
+                <strong className="compare-price">
+                  {money(g.price)}
+                  {tr(" / ay")}
+                </strong>
                 <CompareButton g={g} />
                 <Link className="button blue" to={"/qrup/" + g.id}>
                   {tr("Qrupa bax")}
@@ -176,7 +194,10 @@ export function Detail({ g }: { g: Group }) {
       </Link>
       <div className="detail-grid">
         <div>
-          <div className="detail-title chapter chapter-lesson">
+          <div
+            className="detail-title chapter chapter-lesson"
+            data-art={subjectArt(g.subject)}
+          >
             <div>
               <Area name={g.area} />
               <h1>{g.title}</h1>
@@ -184,10 +205,12 @@ export function Detail({ g }: { g: Group }) {
                 {g.person.name}
               </Link>
               <p>
-                {gradeLabel(g.grade)} · {tr(g.goal)} · {tr(g.language)}
+                {tr(g.subject)} · {gradeLabel(g.grade)} · {tr(g.goal)} ·{" "}
+                {tr(g.language)}
                 {tr(" bölməsi")}
               </p>
             </div>
+            <Illustration name={subjectArt(g.subject)} />
           </div>
           <div className="panel teacher">
             <div className="person-head">
@@ -289,7 +312,8 @@ export function Detail({ g }: { g: Group }) {
         </div>
         <aside>
           <div className="panel booking-box">
-            <Seat g={g} />
+            {(!g.free || g.stale || g.free === 1) && <Seat g={g} />}
+            <Capacity g={g} />
             <div className="big-price">
               {money(g.price)} <small>{tr("/ ay")}</small>
             </div>
@@ -299,19 +323,12 @@ export function Detail({ g }: { g: Group }) {
               {g.duration}
               {tr(" dəqiqə")}
             </p>
-            <hr />
-            <Field label="Dərsin tarixini seç">
-              <select
-                value={s?.id || ""}
-                onChange={(e) => setSid(+e.target.value)}
-              >
-                {g.sessions.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {when(s.at)}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <SessionPicker
+              g={g}
+              selected={s?.id}
+              select={setSid}
+              label="Dərsin tarixini seç"
+            />
             <h3>
               <Ticket />
               {trial(g.trial)}

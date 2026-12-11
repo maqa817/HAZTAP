@@ -1,4 +1,5 @@
 import { when, t as tr } from "./i18n";
+import { Illustration } from "./illustrations";
 import {
   useEffect,
   useRef,
@@ -150,16 +151,27 @@ function Issue({ text }: { text?: string }) {
 function Gate({ admin = false }: { admin?: boolean }) {
   const a = useApp();
   return (
-    <section className="studio-panel">
-      <h1>{admin ? tr("İdarəetmə mərkəzi") : tr("Şəxsi kabinet")}</h1>
-      <p>
-        {admin
-          ? tr("Bu bölmə üçün administrator hesabı tələb olunur.")
-          : tr("Bu bölməni açmaq üçün hesabına daxil ol.")}
-      </p>
-      <button className="button blue" onClick={() => a.account(true)}>
-        {tr("Hesaba daxil ol")}
-      </button>
+    <section className="chapter">
+      <div>
+        <h1>
+          {admin
+            ? tr("İdarəetmə mərkəzi")
+            : a.url.pathname === "/bonuslar"
+              ? tr("Bonuslar")
+              : tr("Mesajlar")}
+        </h1>
+        <p>
+          {admin
+            ? tr("Bu bölmə üçün administrator hesabı tələb olunur.")
+            : tr("Bu bölməni açmaq üçün hesabına daxil ol.")}
+        </p>
+        <button className="button blue" onClick={() => a.account(true)}>
+          {tr("Hesaba daxil ol")}
+        </button>
+      </div>
+      <Illustration
+        name={a.url.pathname === "/bonuslar" ? "award" : "literature"}
+      />
     </section>
   );
 }
@@ -279,6 +291,7 @@ export function BonusPage() {
           <h1>{tr("Bonuslar")}</h1>
           <p>{teacher ? tr("Profil emalatxanası") : tr("Sınaq imtahanları")}</p>
         </div>
+        <Illustration name="award" />
         <div className="point-counter">
           <strong>{w.points}</strong>
           <span>{tr("bonus xalı")}</span>

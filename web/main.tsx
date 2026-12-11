@@ -19,6 +19,7 @@ import {
 import "@fontsource-variable/bricolage-grotesque/index.css";
 
 import "@fontsource-variable/dm-sans/index.css";
+import "@fontsource-variable/source-serif-4/index.css";
 
 import { cloud, demos, firebaseAuth, initCloud } from "./cloud";
 import { BonusPage, Inbox, AdminPage, PasswordPage } from "./community";
@@ -37,6 +38,7 @@ import "./journal.css";
 import "./studio.css";
 import "./mobile.css";
 import "./city.css";
+import "./edition.css";
 function App() {
   const [language, setLanguage] = useState(siteLanguage);
   const [lastRequest, setLastRequest] = useState<{
@@ -253,6 +255,11 @@ function App() {
       ? [["/mesajlar", "Mesajlar", Mail] as const]
       : []),
   ] as const;
+  const activePath = url.pathname.startsWith("/muellim/")
+    ? "/muellimler"
+    : url.pathname.startsWith("/qrup/")
+      ? "/"
+      : url.pathname;
   const receipt =
     lastRequest?.actor === state?.me?.id &&
     state?.bookings.find(
@@ -314,8 +321,8 @@ function App() {
               <Link
                 key={to}
                 to={to}
-                className={url.pathname === to ? "current" : ""}
-                aria-current={url.pathname === to ? "page" : undefined}
+                className={activePath === to ? "current" : ""}
+                aria-current={activePath === to ? "page" : undefined}
               >
                 <Icon />
                 {tr(label)}
@@ -441,6 +448,25 @@ function App() {
           </Empty>
         )}
       </main>
+      <nav className="phone-tabs" aria-label={tr("Tez seçim")}>
+        {nav.slice(0, 4).map(([to, label, Icon], index) => (
+          <Link
+            key={to}
+            to={to === "/" && url.pathname !== "/" ? backSearch : to}
+            aria-current={activePath === to ? "page" : undefined}
+          >
+            <Icon aria-hidden="true" />
+            <span>
+              {index === 1 && language === "ru"
+                ? "Учителя"
+                : tr(index === 0 ? "Qruplar" : index === 3 ? "Kabinet" : label)}
+            </span>
+            {to === "/muqayise" && selected.length > 0 && (
+              <b>{selected.length}</b>
+            )}
+          </Link>
+        ))}
+      </nav>
       <footer className="shell">
         <span className="brand">
           <Mark />

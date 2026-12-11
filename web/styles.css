@@ -69,7 +69,6 @@ h2,
 h3,
 h4,
 .brand,
-.dateblock strong,
 .price b,
 .big-price {
   font-family: var(--display);
@@ -381,59 +380,6 @@ main.shell {
   border-radius: 13px;
   overflow: hidden;
   margin: 0 0 15px;
-}
-.dateblock {
-  background: #e9edff;
-  color: #263f9d;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 10px;
-  text-align: center;
-  position: relative;
-}
-.dateblock:after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  border-right: 1.5px dashed rgba(39, 63, 109, 0.32);
-}
-.dateblock.color2 {
-  background: #ffeadf;
-  color: #8b412e;
-}
-.dateblock.color0 {
-  background: #e1efea;
-  color: #2c5e50;
-}
-.dateblock > span:first-child {
-  text-transform: uppercase;
-  font-weight: 720;
-  font-size: 0.8rem;
-  letter-spacing: 0.07em;
-}
-.dateblock strong {
-  font-size: clamp(2.7rem, 4vw, 4rem);
-  line-height: 1;
-  letter-spacing: -0.075em;
-}
-.weekday {
-  font-size: 0.82rem;
-  line-height: 1.25;
-}
-.tick {
-  height: 1px;
-  background: currentColor;
-  width: 26px;
-  opacity: 0.45;
-  margin: 11px 0 6px;
-}
-.dateblock b {
-  font-size: 1.04rem;
 }
 .listing-main {
   padding: 18px 22px 0;
@@ -1284,15 +1230,6 @@ footer .brand svg {
   .listing-main {
     padding: 12px 12px 0;
   }
-  .dateblock {
-    padding: 6px;
-  }
-  .weekday {
-    font-size: 0.78rem;
-  }
-  .dateblock strong {
-    font-size: 2.8rem;
-  }
   .section-head h2 {
     font-size: 1.45rem;
   }
@@ -1422,12 +1359,6 @@ footer .brand svg {
   }
   .listing-main {
     padding: 11px 10px 0;
-  }
-  .dateblock strong {
-    font-size: 2.35rem;
-  }
-  .dateblock .weekday {
-    overflow-wrap: anywhere;
   }
   .quick > svg:first-child {
     width: 17px;

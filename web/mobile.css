@@ -162,32 +162,6 @@
     margin-top: 6px;
     font-size: 1.4rem;
   }
-  .dateblock {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 4px 8px;
-    padding: 7px 14px;
-  }
-  .dateblock::before,
-  .dateblock .tick {
-    display: none;
-  }
-  .dateblock::after {
-    top: auto;
-    left: 0;
-    border-right: 0;
-    border-bottom: 1px dashed #273f6d52;
-  }
-  .dateblock strong {
-    order: -1;
-    font-size: 1.45rem;
-    letter-spacing: -0.025em;
-  }
-  .dateblock b {
-    font-size: 0.9rem;
-    margin-left: auto;
-  }
   .ticket-bottom .button {
     min-width: 104px;
     margin-left: auto;
@@ -199,9 +173,6 @@
   .detail-title.chapter {
     margin-bottom: 0;
     padding: 14px 16px;
-  }
-  .detail-title.chapter::before {
-    width: 17%;
   }
   .detail-title.chapter > div:first-child {
     max-width: 81%;

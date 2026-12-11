@@ -1,11 +1,4 @@
-import {
-  availability,
-  schedule,
-  trial,
-  when,
-  t as tr,
-  gradeLabel,
-} from "./i18n";
+import { availability, schedule, trial, t as tr, gradeLabel } from "./i18n";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -36,6 +29,13 @@ import {
 } from "../shared/domain";
 import { useApp } from "./context";
 import { matchesQuery } from "./notebook";
+import {
+  Capacity,
+  Illustration,
+  Notebook,
+  SessionPicker,
+  subjectArt,
+} from "./illustrations";
 import { Empty, Field, Link, Seat } from "./ui";
 import "./teacher.css";
 const icons = {
@@ -88,13 +88,13 @@ function Offer({ g }: { g: Group }) {
   const s = g.sessions.find((x) => x.id === selected) || g.sessions[0];
   const canJoin = !!s && g.free > 0 && !g.stale;
   return (
-    <article className="folio-offer">
+    <article className="folio-offer" data-art={subjectArt(g.subject)}>
       <div className="section-head">
         <span className="post-kind">
           <MapPin />
           {g.area}
         </span>
-        <Seat g={g} />
+        {(!g.free || g.stale || g.free === 1) && <Seat g={g} />}
       </div>
       <h3>{g.title}</h3>
       <p>
@@ -112,6 +112,7 @@ function Offer({ g }: { g: Group }) {
           {tr(" dəq.")}
         </span>
       </div>
+      <Capacity g={g} />
       <p className="offer-days">
         <CalendarDays />
         {schedule(g)} · {g.time}
@@ -120,15 +121,12 @@ function Offer({ g }: { g: Group }) {
         <Ticket /> {trial(g.trial)}
       </p>
       {s && (
-        <Field label={g.trial ? "Sınaq dərsinin tarixi" : "Dərsin tarixi"}>
-          <select value={s.id} onChange={(e) => setSelected(+e.target.value)}>
-            {g.sessions.map((x) => (
-              <option key={x.id} value={x.id}>
-                {when(x.at)}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <SessionPicker
+          g={g}
+          selected={s.id}
+          select={setSelected}
+          label={g.trial ? "Sınaq dərsinin tarixi" : "Dərsin tarixi"}
+        />
       )}
       <div className="actions">
         {canJoin ? (
@@ -199,41 +197,58 @@ export function TeacherDirectory() {
   });
   return (
     <section className="directory">
-      <h1>{tr("Müəllimlər")}</h1>
-      <form
-        role="search"
-        className="class-search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          document
-            .querySelector<HTMLElement>(
-              ".directory .teacher-link, .directory .empty button",
-            )
-            ?.focus();
-        }}
-      >
-        <Search aria-hidden="true" />
-        <input
-          type="search"
-          aria-label={tr("Fənn, müəllim və ya metro")}
-          placeholder={tr("Fənn, müəllim, metro")}
-          value={value}
-          maxLength={100}
-          onChange={(e) => setValue(e.target.value)}
-        />
-        <button className="button blue">{tr("Axtar")}</button>
-      </form>
+      <div className="directory-hero">
+        <div>
+          <h1>{tr("Müəllimlər")}</h1>
+          <form
+            role="search"
+            className="class-search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              document
+                .querySelector<HTMLElement>(
+                  ".directory .teacher-link, .directory .empty button",
+                )
+                ?.focus();
+            }}
+          >
+            <Search aria-hidden="true" />
+            <input
+              type="search"
+              aria-label={tr("Fənn, müəllim və ya metro")}
+              placeholder={tr("Fənn, müəllim, metro")}
+              value={value}
+              maxLength={100}
+              onChange={(e) => setValue(e.target.value)}
+            />
+            <button className="button blue">{tr("Axtar")}</button>
+          </form>
+        </div>
+        <Illustration name="teacher" />
+      </div>
       <div className="directory-grid">
         {people.map((person) => {
           const groups = byTeacher.get(person.id)!;
           const subjects = [...new Set(groups.map((g) => tr(g.subject)))];
           const areas = [...new Set(groups.map((g) => tr(g.area)))];
           const prices = groups.map((g) => g.price);
+          const focusGroup = groups.find(
+            (g) =>
+              value.trim() && matchesQuery(value, [g.subject, tr(g.subject)]),
+          );
+          const cover = focusGroup
+            ? subjectArt(focusGroup.subject)
+            : subjects.length > 1
+              ? "literature"
+              : subjectArt(groups[0].subject);
           const min = Math.min(...prices),
             max = Math.max(...prices);
           return (
-            <article key={person.id} className="teacher-card">
-              <TeacherAvatar p={person} />
+            <article key={person.id} className="teacher-card" data-art={cover}>
+              <div className="teacher-banner">
+                <TeacherAvatar p={person} />
+                <Illustration name={cover} />
+              </div>
               <div>
                 <h2>{person.name}</h2>
                 <p>{subjects.join(", ")}</p>
@@ -246,6 +261,20 @@ export function TeacherDirectory() {
                 </strong>
                 {tr(" / ay")}
               </p>
+              <div className="teacher-facts">
+                <span>
+                  <BookOpen />
+                  {groups.length}
+                  {tr(" qrup")}
+                </span>
+                {person.experience > 0 && (
+                  <span>
+                    <Award />
+                    {person.experience}
+                    {tr(" il təcrübə")}
+                  </span>
+                )}
+              </div>
               {person.intro && <p className="teacher-bio">{person.intro}</p>}
               <Link
                 className="teacher-link"
@@ -348,7 +377,7 @@ export function Teacher({ p }: { p: TeacherPage }) {
           </div>
         </div>
         {p.vip && <span className="vip-label">{tr("VIP müəllim")}</span>}
-        <div className="folio-illustration" aria-hidden="true" />
+        <Illustration name={subjectArt(subjects[0] || "")} />
       </section>
       {(!a.state.me || a.state.me.role === "family") && (
         <div className="contact-strip">
@@ -417,6 +446,7 @@ export function Teacher({ p }: { p: TeacherPage }) {
       <div className="folio-columns" data-tab={tab} key={tab}>
         <section>
           <h2>
+            <Notebook />
             {tab === "groups"
               ? tr("Dərs qrupları")
               : tr("Nailiyyətlər və paylaşımlar")}

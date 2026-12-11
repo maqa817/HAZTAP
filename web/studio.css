@@ -166,20 +166,6 @@ body {
   background: linear-gradient(110deg, #582e29, #994d35);
   border-bottom: 6px double #f3c597;
 }
-.folio-cover.theme-cobalt .folio-illustration {
-  background: repeating-conic-gradient(
-    from 30deg at 20% 60%,
-    #718ff5 0 10deg,
-    #c3d2fe 10deg 20deg
-  );
-}
-.folio-cover.theme-copper .folio-illustration {
-  background: repeating-radial-gradient(
-    ellipse at 60% 70%,
-    #a8593a 0 13px,
-    #f0ac7b 14px 18px
-  );
-}
 .inbox-grid {
   display: grid;
   grid-template-columns: minmax(200px, 28%) 1fr;

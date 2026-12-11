@@ -43,7 +43,7 @@ export function ClassSearch({
         </h1>
         <p>
           {tr(
-            "Müəllimləri müqayisə et, sənə uyğun vaxtı seç və sınaq dərsinə yazıl.",
+            "Müəllimini tap, sənə uyğun vaxtı seç və sınaq dərsinə yazıl.",
           )}
         </p>
       </div>

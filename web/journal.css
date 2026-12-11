@@ -181,32 +181,6 @@ footer.shell {
   font-size: 0.93rem;
   margin-top: 4px;
 }
-.difference-switch {
-  display: inline-flex;
-  gap: 9px;
-  align-items: center;
-  font-weight: 650;
-  padding: 12px;
-  margin: 12px 0;
-  background: #e4eadf;
-  border-radius: 5px;
-}
-.difference-switch input {
-  width: 18px;
-  height: 18px;
-}
-.compare-table section[data-different="true"] {
-  border-left: 3px solid #346660;
-}
-.compare-grid .panel {
-  border-top: 4px solid #325d65;
-}
-.compare-grid .panel:nth-child(2) {
-  border-top-color: #b25b37;
-}
-.compare-grid .panel:nth-child(3) {
-  border-top-color: #b68b39;
-}
 .warmup {
   padding: 22px;
   margin: 16px 0;

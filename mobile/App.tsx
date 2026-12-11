@@ -44,13 +44,13 @@ import {
   type Group,
   type State,
 } from "../shared/domain";
-import { agenda, comparison, exercises } from "../shared/journal";
+import { agenda, exercises } from "../shared/journal";
 const base = (
   process.env.EXPO_PUBLIC_API_URL || "https://haztap-production.up.railway.app"
 ).replace(/\/+$/, "");
 
 type Screen = {
-  name: "list" | "group" | "compare" | "desk" | "account" | "teacher";
+  name: "list" | "group" | "desk" | "account" | "teacher";
   teacherId?: string;
   gid?: number;
 };
@@ -91,7 +91,6 @@ function Exercise({ subject }: { subject: string }) {
   );
 }
 function NativeApp() {
-  const [diffOnly, setDiffOnly] = useState(false);
   const [data, setData] = useState<State | null>(null),
     [token, setToken] = useState(""),
     [ready, setReady] = useState(false),
@@ -101,7 +100,6 @@ function NativeApp() {
     [refreshing, setRefreshing] = useState(false);
   const [stack, setStack] = useState<Screen[]>([{ name: "list" }]),
     [f, setF] = useState(initialFilters),
-    [compare, setCompare] = useState<number[]>([]),
     [sid, setSid] = useState(0),
     [student, setStudent] = useState(0),
     [booking, setBooking] = useState(false),
@@ -318,18 +316,11 @@ function NativeApp() {
   };
   const login = (id: string) =>
     sign("demo", { account: id }, id.startsWith("family"));
-  const toggle = (id: number) => {
-    if (compare.includes(id)) setCompare(compare.filter((x) => x !== id));
-    else if (compare.length < 3) setCompare([...compare, id]);
-    else setError("Ən çox üç qrup seçə bilərsiniz.");
-  };
   const group = data?.groups.find((x) => x.id === page.gid),
     session = group?.sessions.find((x) => x.id === sid) || group?.sessions[0];
   const studentId = student || data?.students[0]?.id || 0,
     me = data?.me;
   const plan = data && page.name === "desk" && me ? agenda(data) : null;
-  const compared = data?.groups.filter((g) => compare.includes(g.id)) || [];
-  const rows = page.name === "compare" ? comparison(compared, f) : [];
   const chooseFilter = (k: string, v: string) => setF({ ...f, [k]: v });
   const filters = (k: keyof Group, label: string) => {
     const values = [
@@ -568,12 +559,6 @@ function NativeApp() {
                         >
                           Müəllimin profili
                         </Btn>
-                        <Btn
-                          selected={compare.includes(g.id)}
-                          onPress={() => toggle(g.id)}
-                        >
-                          {compare.includes(g.id) ? "Seçilib" : "Müqayisə et"}
-                        </Btn>
                       </View>
                     </Box>
                   ))}
@@ -599,59 +584,6 @@ function NativeApp() {
                 ) : (
                   <Title>Müəllim tapılmadı</Title>
                 ))}
-              {page.name === "compare" && (
-                <>
-                  <Scene name="planner" />
-                  <Title>Qrupların müqayisəsi</Title>
-                  {compared.length > 1 && (
-                    <Btn onPress={() => setDiffOnly(!diffOnly)}>
-                      {diffOnly
-                        ? "Bütün göstəriciləri göstər"
-                        : "Yalnız fərqləri göstər"}
-                    </Btn>
-                  )}
-                  {diffOnly &&
-                    compared.length > 1 &&
-                    !rows.some((row) => row.different) && (
-                      <Text style={s.body}>
-                        Seçilən göstəricilərin hamısı eynidir.
-                      </Text>
-                    )}
-                  {!compared.length ? (
-                    <Text style={s.body}>
-                      Cədvəldən iki və ya üç qrup seçin.
-                    </Text>
-                  ) : (
-                    rows
-                      .filter(
-                        (row) =>
-                          !diffOnly || compared.length < 2 || row.different,
-                      )
-                      .map(({ label: k, values }) => (
-                        <Box key={k}>
-                          <Label>{k}</Label>
-                          {data.groups
-                            .filter((g) => compare.includes(g.id))
-                            .map((g, index) => (
-                              <Text style={s.body} key={g.id}>
-                                {g.person.name} · {values[index]}
-                              </Text>
-                            ))}
-                        </Box>
-                      ))
-                  )}
-                  {data.groups
-                    .filter((g) => compare.includes(g.id))
-                    .map((g) => (
-                      <Btn
-                        key={g.id}
-                        onPress={() => nav({ name: "group", gid: g.id })}
-                      >
-                        {g.person.name} · Qrupa bax
-                      </Btn>
-                    ))}
-                </>
-              )}
               {page.name === "group" &&
                 (!group ? (
                   <Title>Qrup tapılmadı</Title>
@@ -877,11 +809,6 @@ function NativeApp() {
           {(
             [
               ["list", "Cədvəl"],
-              [
-                "compare",
-                "Müqayisə" +
-                  (compare.length ? " (" + compare.length + ")" : ""),
-              ],
               ["desk", "Kabinet"],
             ] as const
           ).map(([n, label]) => (

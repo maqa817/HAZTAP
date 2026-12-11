@@ -10,7 +10,6 @@ import {
   CalendarDays,
   ChevronDown,
   CircleUserRound,
-  GitCompareArrows,
   Menu,
   NotebookTabs,
   GraduationCap,
@@ -24,13 +23,13 @@ import "@fontsource-variable/source-serif-4/index.css";
 import { cloud, demos, firebaseAuth, initCloud } from "./cloud";
 import { BonusPage, Inbox, AdminPage, PasswordPage } from "./community";
 import { Gift, Mail, ShieldCheck } from "lucide-react";
-import { api, type State, type Group } from "../shared/domain";
+import { api, type State } from "../shared/domain";
 import { Context } from "./context";
 import { Receipt } from "./receipt";
 import { Teacher, TeacherDirectory } from "./teacher";
 import { AuthPanel } from "./auth";
 import { Discovery } from "./search";
-import { Compare, Detail } from "./group";
+import { Detail } from "./group";
 import { Desk } from "./desk";
 import { Empty, Link, Mark } from "./ui";
 import "./styles.css";
@@ -78,21 +77,6 @@ function App() {
     sessionStorage.setItem("haztap-search", s);
     setBackSearch(s);
   };
-  const [savedIds, setSelected] = useState<number[]>(() => {
-    try {
-      const saved: unknown = JSON.parse(
-        localStorage.getItem("haztap-compare") || "[]",
-      );
-      return Array.isArray(saved)
-        ? [...new Set(saved.filter(Number.isSafeInteger))].slice(0, 3)
-        : [];
-    } catch {
-      return [];
-    }
-  });
-  const selected = savedIds.filter((id) =>
-    state?.groups.some((g) => g.id === id && g.status === "active"),
-  );
   const sequence = useRef(0),
     locked = useRef(false);
   const reload = async () => {
@@ -215,17 +199,6 @@ function App() {
       setBusy(false);
     }
   };
-  const toggle = (g: Group) => {
-    if (!selected.includes(g.id) && selected.length >= 3) {
-      setToast("Ən çox üç qrup seçə bilərsiniz.");
-      return;
-    }
-    const ids = selected.includes(g.id)
-      ? selected.filter((id) => id !== g.id)
-      : [...selected, g.id];
-    setSelected(ids);
-    localStorage.setItem("haztap-compare", JSON.stringify(ids));
-  };
   const account = (keep = false) => {
     setInitialAuth(
       demos &&
@@ -240,7 +213,6 @@ function App() {
   const nav = [
     ["/", "Dərs cədvəli", CalendarDays],
     ["/muellimler", "Müəllimlər", GraduationCap],
-    ["/muqayise", "Müqayisə", GitCompareArrows],
     [
       "/kabinet",
       state?.me?.role === "teacher" || state?.me?.role === "operator"
@@ -290,8 +262,6 @@ function App() {
         error: err,
         notice: setToast,
         reload,
-        selected,
-        toggle,
         account,
         url,
         backSearch,
@@ -326,9 +296,6 @@ function App() {
               >
                 <Icon />
                 {tr(label)}
-                {to === "/muqayise" && selected.length > 0 && (
-                  <b>{selected.length}</b>
-                )}
               </Link>
             ))}
           </nav>
@@ -415,8 +382,6 @@ function App() {
           <Inbox key={state.me?.id} />
         ) : url.pathname === "/admin" ? (
           <AdminPage key={state.me?.id} />
-        ) : url.pathname === "/muqayise" ? (
-          <Compare />
         ) : url.pathname === "/kabinet" ? (
           <>
             {receipt && (
@@ -449,7 +414,7 @@ function App() {
         )}
       </main>
       <nav className="phone-tabs" aria-label={tr("Tez seçim")}>
-        {nav.slice(0, 4).map(([to, label, Icon], index) => (
+        {nav.slice(0, 3).map(([to, label, Icon]) => (
           <Link
             key={to}
             to={to === "/" && url.pathname !== "/" ? backSearch : to}
@@ -457,13 +422,16 @@ function App() {
           >
             <Icon aria-hidden="true" />
             <span>
-              {index === 1 && language === "ru"
+              {to === "/muellimler" && language === "ru"
                 ? "Учителя"
-                : tr(index === 0 ? "Qruplar" : index === 3 ? "Kabinet" : label)}
+                : tr(
+                    to === "/"
+                      ? "Qruplar"
+                      : to === "/kabinet"
+                        ? "Kabinet"
+                        : label,
+                  )}
             </span>
-            {to === "/muqayise" && selected.length > 0 && (
-              <b>{selected.length}</b>
-            )}
           </Link>
         ))}
       </nav>

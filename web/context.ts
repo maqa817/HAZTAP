@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { State, Group } from "../shared/domain";
+import type { State } from "../shared/domain";
 export type PageAPI = {
   state: State;
   go: (path: string, replace?: boolean) => void;
@@ -10,8 +10,6 @@ export type PageAPI = {
   error: string;
   notice: (message: string) => void;
   reload: () => Promise<void>;
-  selected: number[];
-  toggle: (g: Group) => void;
   account: (stay?: boolean) => void;
   url: URL;
   backSearch: string;

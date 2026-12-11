@@ -259,24 +259,6 @@ export function search(groups: Group[], f: Record<string, string>) {
           : nextSession(a, f)!.at - nextSession(b, f)!.at || a.id - b.id),
     );
 }
-export function compareRows(
-  g: Group,
-  next = g.sessions[0],
-): [string, string][] {
-  return [
-    ["Ərazi", g.area],
-    ["Dərs günləri", schedule(g)],
-    ["Növbəti dərs", next ? when(next.at) : "Planlaşdırılmayıb"],
-    ["Səviyyə", g.level],
-    ["Qrup ölçüsü", g.capacity + " nəfər"],
-    ["Aylıq qiymət", money(g.price)],
-    ["Dərs sayı", g.lessons + " dərs"],
-    ["Müddət", g.duration + " dəqiqə"],
-    ["Sınaq", trial(g.trial)],
-    ["Yerlər", availability(g)],
-    ["Son yenilənmə", when(g.checked)],
-  ];
-}
 let getWebToken: (() => Promise<string | undefined>) | undefined;
 export function setWebTokenProvider(
   provider: () => Promise<string | undefined>,

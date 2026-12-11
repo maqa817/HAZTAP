@@ -6,7 +6,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
-import { X, GitCompareArrows, Check, MapPin } from "lucide-react";
+import { X, MapPin } from "lucide-react";
 import { useApp } from "./context";
 import { type Group } from "../shared/domain";
 export function Mark() {
@@ -65,20 +65,6 @@ export function Modal({
         {children}
       </div>
     </dialog>
-  );
-}
-export function CompareButton({ g }: { g: Group }) {
-  const a = useApp(),
-    on = a.selected.includes(g.id);
-  return (
-    <button
-      aria-pressed={on}
-      className={"comparebtn " + (on ? "on" : "")}
-      onClick={() => a.toggle(g)}
-    >
-      {on ? <Check /> : <GitCompareArrows />}
-      {on ? tr("Seçilib") : tr("Müqayisə et")}
-    </button>
   );
 }
 export function Seat({ g }: { g: Group }) {

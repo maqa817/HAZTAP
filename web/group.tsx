@@ -1,122 +1,24 @@
 import { schedule, trial, when, t as tr, gradeLabel } from "./i18n";
-import React, { useState, useEffect, useRef } from "react";
-import { ArrowLeft, Flag, ShieldCheck, Share2, Ticket } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import {
+  ArrowLeft,
+  CircleUserRound,
+  MessageCircle,
+  Flag,
+  ShieldCheck,
+  Share2,
+  Ticket,
+} from "lucide-react";
 import { credentials, money, type Group } from "../shared/domain";
-import { comparison, exercises } from "../shared/journal";
-import { readFilters } from "./search";
+import { exercises } from "../shared/journal";
 import {
   Capacity,
-  ClassDays,
   Illustration,
   SessionPicker,
   subjectArt,
 } from "./illustrations";
 import { useApp } from "./context";
-import { Area, CompareButton, Empty, Field, Link, Modal, Seat } from "./ui";
-export function Compare() {
-  const a = useApp(),
-    groups = a.selected
-      .map((id) => a.state.groups.find((g) => g.id === id))
-      .filter((g): g is Group => !!g);
-  const filters = readFilters(new URL(a.backSearch, location.origin));
-  const [onlyDifferences, setOnlyDifferences] = useState(false);
-  const rows = comparison(groups, filters);
-  const filtered = groups.length > 1 && onlyDifferences;
-  return (
-    <>
-      <Link to={a.backSearch} className="back">
-        <ArrowLeft />
-        {tr("Cədvələ qayıt")}
-      </Link>
-      <div className="chapter chapter-plan">
-        <div>
-          <h1>{tr("Qrupların müqayisəsi")}</h1>
-          <p>
-            {tr(
-              "Dərs vaxtı, yol və aylıq xərc. Seçdiyin qrupları yanaşı nəzərdən keçir.",
-            )}
-          </p>
-        </div>
-        <Illustration name="planner" />
-      </div>
-      {groups.length ? (
-        <>
-          <div
-            className="compare-grid"
-            style={{ "--count": groups.length } as React.CSSProperties}
-          >
-            {groups.map((g) => (
-              <div
-                className="panel"
-                key={g.id}
-                data-art={subjectArt(g.subject)}
-              >
-                <Illustration name={subjectArt(g.subject)} />
-                <Area name={g.area} />
-                <h2>{g.person.name}</h2>
-                <p>{g.title}</p>
-                <ClassDays g={g} />
-                <strong className="compare-price">
-                  {money(g.price)}
-                  {tr(" / ay")}
-                </strong>
-                <CompareButton g={g} />
-                <Link className="button blue" to={"/qrup/" + g.id}>
-                  {tr("Qrupa bax")}
-                </Link>
-              </div>
-            ))}
-          </div>
-          {groups.length > 1 && (
-            <label className="difference-switch">
-              <input
-                type="checkbox"
-                checked={onlyDifferences}
-                onChange={(e) => setOnlyDifferences(e.target.checked)}
-              />
-              {tr("Yalnız fərqləri göstər (")}
-              {rows.filter((row) => row.different).length})
-            </label>
-          )}
-          {filtered && !rows.some((row) => row.different) && (
-            <p>{tr("Seçilən göstəricilərin hamısı eynidir.")}</p>
-          )}
-          <div className="compare-table">
-            {rows
-              .filter((row) => !filtered || row.different)
-              .map(({ label, values, different }) => (
-                <section key={label} data-different={different}>
-                  <h3>{tr(label)}</h3>
-                  <div
-                    className="compare-values"
-                    style={{ "--count": groups.length } as React.CSSProperties}
-                  >
-                    {groups.map((g, index) => (
-                      <p key={g.id}>
-                        <small>{g.person.name}</small>
-                        {values[index]}
-                      </p>
-                    ))}
-                  </div>
-                </section>
-              ))}
-          </div>
-        </>
-      ) : (
-        <Empty title={tr("Müqayisə üçün qrup seçin")}>
-          <p>
-            {tr(
-              "Cədvəldə iki və ya üç qrupun “Müqayisə et” düyməsinə toxunun.",
-            )}
-          </p>
-          <Link className="button blue" to={a.backSearch}>
-            {tr("Qruplara bax")}
-          </Link>
-        </Empty>
-      )}
-    </>
-  );
-}
+import { Area, Field, Link, Modal, Seat } from "./ui";
 export function Detail({ g }: { g: Group }) {
   const a = useApp();
   const init =
@@ -225,21 +127,25 @@ export function Detail({ g }: { g: Group }) {
                   {g.id < 100000 ? tr("Nümunə müəllim profili") : tr("Müəllim")}
                 </small>
                 <h2>{g.person.name}</h2>
-                <Link to={"/muellim/" + g.teacher}>
-                  {tr("Müəllimin profilinə bax")}
-                </Link>
-                <Link
-                  className="button"
-                  to={
-                    "/mesajlar?muellim=" +
-                    encodeURIComponent(g.teacher) +
-                    "&qrup=" +
-                    g.id
-                  }
-                >
-                  {tr("Dərs barədə soruş")}
-                </Link>
               </div>
+            </div>
+            <div className="teacher-actions">
+              <Link className="button blue" to={"/muellim/" + g.teacher}>
+                <CircleUserRound aria-hidden="true" />
+                {tr("Müəllimin profilinə bax")}
+              </Link>
+              <Link
+                className="button"
+                to={
+                  "/mesajlar?muellim=" +
+                  encodeURIComponent(g.teacher) +
+                  "&qrup=" +
+                  g.id
+                }
+              >
+                <MessageCircle aria-hidden="true" />
+                {tr("Dərs barədə soruş")}
+              </Link>
             </div>
             <p>{g.person.intro}</p>
             <h3>{tr("Dərs necə keçir?")}</h3>
@@ -353,7 +259,6 @@ export function Detail({ g }: { g: Group }) {
                   : tr("Qrupa yazıl")
                 : tr("Hazırda qeydiyyat bağlıdır")}
             </button>
-            <CompareButton g={g} />
           </div>
           <div className="actions">
             <button

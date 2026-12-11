@@ -1,7 +1,7 @@
 {
   "Bakıda hazırlıq": ["Find a study group", "Найди учебную"],
   "qrupunu tap": ["in Baku", "группу в Баку"],
-  "Müəllimləri müqayisə et, sənə uyğun vaxtı seç və sınaq dərsinə yazıl.": ["Compare teachers, find a time that works for you and book a trial class.", "Сравни преподавателей, выбери удобное время и запишись на пробное занятие."],
+  "Müəllimini tap, sənə uyğun vaxtı seç və sınaq dərsinə yazıl.": ["Find a teacher, choose a time that suits you and book a trial class.", "Найди преподавателя, выбери удобное время и запишись на пробное занятие."],
   "Fənn, müəllim və ya metro": ["Subject, teacher or metro station", "Предмет, учитель или метро"],
   "Fənn, müəllim, metro": ["Subject, teacher, metro", "Предмет, учитель, метро"],
   "Axtar": ["Search", "Найти"],
@@ -46,7 +46,6 @@
   "Buraxılış": ["School-leaving exam", "Выпускной экзамен"],
   "Qəbul": ["University entrance exam", "Вступительный экзамен"],
   "Dərs cədvəli": ["Class schedule", "Расписание"],
-  "Müqayisə": ["Compare", "Сравнение"],
   "Kabinet": ["Dashboard", "Кабинет"],
   "Rezervasiyalarım": ["My bookings", "Мои записи"],
   "Admin": ["Admin", "Администратор"],
@@ -136,14 +135,10 @@
   "Dərs olan gün": ["Day with classes", "День с занятиями"],
   "Metro üzrə axtar": ["Search by metro", "Поиск по метро"],
   "qrup": ["groups", "групп"],
-  "qrup seçilib": ["groups selected", "групп выбрано"],
-  "Seçilənlərə bax": ["View selection", "Посмотреть"],
   "Dərs filtrləri": ["Class filters", "Фильтры занятий"],
   "Nəticələri göstər": ["Show results", "Показать результаты"],
   "Filtrləri təmizlə": ["Clear filters", "Сбросить фильтры"],
   "Bağla": ["Close", "Закрыть"],
-  "Seçilib": ["Selected", "Выбрано"],
-  "Müqayisə et": ["Compare", "Сравнить"],
   "Əyani": ["In person", "Очно"],
   "Onlayn": ["Online", "Онлайн"],
   "Qrup": ["Group", "Группа"],
@@ -312,27 +307,6 @@
   "Dərsin vaxtı, müəllimin cavabı və görüş yeri ailə kabinetində bir yerdədir.": [
     "Find class times, teacher replies and meeting details in your dashboard.",
     "Время занятий, ответы преподавателей и место встречи доступны в личном кабинете."
-  ],
-  "Qrupların müqayisəsi": ["Group comparison", "Сравнение групп"],
-  "Dərs vaxtı, yol və aylıq xərc. Seçdiyin qrupları yanaşı nəzərdən keçir.": [
-    "Compare class times, locations and monthly fees side by side.",
-    "Сравните расписание, расположение и стоимость выбранных групп."
-  ],
-  "Yalnız fərqləri göstər (": [
-    "Show differences only (",
-    "Показать только различия ("
-  ],
-  "Seçilən göstəricilərin hamısı eynidir.": [
-    "All selected details match.",
-    "Все выбранные показатели совпадают."
-  ],
-  "Müqayisə üçün qrup seçin": [
-    "Choose groups to compare",
-    "Выберите группы для сравнения"
-  ],
-  "Cədvəldə iki və ya üç qrupun “Müqayisə et” düyməsinə toxunun.": [
-    "Select Compare on two or three groups in the schedule.",
-    "В расписании нажмите «Сравнить» у двух или трёх групп."
   ],
   "Qruplara bax": ["Browse groups", "Посмотреть группы"],
   "Müəllimin profilinə qayıt": [

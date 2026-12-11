@@ -7,7 +7,6 @@ import {
   Clock3,
   CheckCircle2,
   Ticket,
-  GitCompareArrows,
   GraduationCap,
   MapPin,
   SlidersHorizontal,
@@ -30,7 +29,7 @@ import { metroStations } from "../shared/metro";
 import { ClassSearch, matchesQuery, SchedulePreview } from "./notebook";
 import { ClassDays, Illustration, Notebook, subjectArt } from "./illustrations";
 import { useApp } from "./context";
-import { Area, CompareButton, Empty, Field, Link, Modal, Seat } from "./ui";
+import { Area, Empty, Field, Link, Modal, Seat } from "./ui";
 const labels: Record<string, string> = {
   grade: "Sinif",
   subject: "Fənn",
@@ -202,7 +201,6 @@ export function Listing({
             <BookOpen />
             {trial(g.trial)}
           </span>
-          <CompareButton g={g} />
         </div>
       </div>
     </article>
@@ -514,17 +512,6 @@ export function Discovery() {
           <SchedulePreview key={a.url.search} groups={groups} filters={f} />
         </aside>
       </div>
-      {a.selected.length > 0 && (
-        <div className="compare-dock">
-          <GitCompareArrows aria-hidden="true" />
-          <span aria-live="polite">
-            {tr("Müqayisə")} ({a.selected.length})
-          </span>
-          <Link to="/muqayise" className="button blue">
-            {tr("Seçilənlərə bax")}
-          </Link>
-        </div>
-      )}
       {more && (
         <Modal title={tr("Dərs filtrləri")} close={() => setMore(false)}>
           <form

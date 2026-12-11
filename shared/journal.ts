@@ -1,18 +1,4 @@
-import {
-  compareRows,
-  nextSession,
-  when,
-  type Group,
-  type State,
-} from "./domain";
-
-export function comparison(groups: Group[], filters: Record<string, string>) {
-  const columns = groups.map((g) => compareRows(g, nextSession(g, filters)));
-  return (columns[0] || []).map(([label], index) => {
-    const values = columns.map((column) => column[index][1]);
-    return { label, values, different: new Set(values).size > 1 };
-  });
-}
+import { when, type State } from "./domain";
 
 export function agenda(state: State) {
   const pending = state.bookings

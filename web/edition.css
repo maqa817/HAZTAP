@@ -333,8 +333,7 @@ main .tabs button[aria-current] {
 .class-cover,
 .teacher-banner,
 .directory-hero,
-.chapter,
-.compare-grid .panel {
+.chapter {
   background-color: var(--stock, var(--sky));
   background-image:
     linear-gradient(90deg, #fafcff4d, transparent),
@@ -407,12 +406,6 @@ main .tabs button[aria-current] {
 .listing .ticket-end {
   margin-top: 9px;
   padding-block: 2px;
-}
-.listing .ticket-end .comparebtn {
-  color: #174782;
-}
-.listing .ticket-end .comparebtn.on {
-  color: #166047;
 }
 .listing .method-preview {
   margin-block: 4px;
@@ -515,9 +508,6 @@ main .tabs button[aria-current] {
   .listing .ticket-end > span {
     font-size: 0.8rem;
   }
-  .listing .comparebtn {
-    font-size: 0.82rem;
-  }
 }
 
 /* Course pages and teachers */
@@ -553,30 +543,33 @@ main .tabs button[aria-current] {
 .detail-title.chapter .profile-link {
   color: #133c6e;
 }
+.teacher .avatar.large {
+  flex: none;
+}
+.teacher .person-head > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.teacher-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+.teacher-actions .button {
+  min-height: 46px;
+  padding: 10px 16px;
+  text-align: center;
+  white-space: normal;
+}
+@media (max-width: 740px) {
+  .teacher-actions .button {
+    flex: 1 1 225px;
+  }
+}
 .detail-grid .booking-box {
   border-top-width: 1px;
   box-shadow: 0 6px 26px #10294a09;
-}
-.compare-grid .panel {
-  background-size:
-    100% 101px,
-    26px 26px,
-    26px 26px;
-  background-repeat: no-repeat;
-  background-image: linear-gradient(120deg, var(--stock), #ffffff70);
-  background-color: white;
-}
-.compare-grid .still-life {
-  width: 110px;
-  margin-bottom: 8px;
-}
-.compare-price {
-  display: block;
-  margin-block: 12px;
-  font-size: 1.25rem;
-}
-.compare-grid h2 {
-  overflow-wrap: anywhere;
 }
 .studio-mast .still-life {
   width: clamp(90px, 13vw, 167px);
@@ -989,7 +982,7 @@ main .tabs button[aria-current] {
     z-index: 5;
     inset: auto 0 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     background: #fffffff7;
     backdrop-filter: blur(12px);
     padding: 5px 5px calc(5px + env(safe-area-inset-bottom));
@@ -1020,21 +1013,8 @@ main .tabs button[aria-current] {
     height: 21px;
     stroke-width: 1.75;
   }
-  .phone-tabs b {
-    position: absolute;
-    left: calc(50% + 7px);
-    top: 0;
-    background: var(--blue);
-    color: white;
-    border-radius: 50%;
-    width: 17px;
-    line-height: 17px;
-  }
   .phone-tabs span {
     max-width: 100%;
-  }
-  .compare-dock {
-    display: none;
   }
   .toast {
     z-index: 6;
@@ -1044,9 +1024,6 @@ main .tabs button[aria-current] {
     padding-bottom: calc(74px + env(safe-area-inset-bottom));
   }
   html {
-    scroll-padding-bottom: 84px;
-  }
-  html:has(.compare-dock) {
     scroll-padding-bottom: 84px;
   }
   body:has(dialog[open], input:focus, textarea:focus) .phone-tabs {
@@ -1269,14 +1246,12 @@ main .tabs button[aria-current] {
     }
   }
   .desk-body,
-  .compare-table,
   .auth-tabs + form {
     animation: reveal-choice 0.22s ease-out both;
   }
   .tabs button[aria-current],
   .quick-goals button[aria-pressed="true"] svg,
-  .session-options [aria-pressed="true"],
-  .phone-tabs b {
+  .session-options [aria-pressed="true"] {
     animation: stamp 0.3s ease-out;
   }
   .session-options button {
@@ -1311,8 +1286,7 @@ main .tabs button[aria-current] {
         .chapter,
         .directory-hero,
         .folio-cover,
-        .folio-offer,
-        .compare-grid .panel
+        .folio-offer
       ):is(:hover, :focus-within)
       .miniature {
       translate: 0 -5%;

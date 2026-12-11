@@ -158,11 +158,6 @@ header {
   width: 100%;
   background: var(--blue);
 }
-.nav a b {
-  border-radius: 1em;
-  background: #e9edff;
-  padding: 1px 6px;
-}
 .site-language {
   max-width: 4.2rem;
   min-height: 36px;
@@ -520,21 +515,11 @@ h2:has(> svg) {
   font-size: 0.83rem;
   color: #4e5b6a;
 }
-.comparebtn,
 .textbtn {
   color: #30468a;
   font-weight: 650;
   font-size: 0.86rem;
   padding: 7px 0;
-}
-.comparebtn {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  min-height: 40px;
-}
-.comparebtn.on {
-  color: #1b624b;
 }
 .panel,
 .empty {
@@ -699,10 +684,6 @@ h2:has(> svg) {
 .big-price small {
   font-size: 1.1rem;
 }
-.booking-box .comparebtn {
-  width: 100%;
-  justify-content: center;
-}
 .booking-box .button {
   margin-top: 10px;
 }
@@ -783,42 +764,6 @@ dt {
 dd {
   margin: 0;
   font-weight: 650;
-}
-.compare-grid,
-.compare-values {
-  display: grid;
-  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-  gap: 12px;
-}
-.compare-grid {
-  margin-top: 18px;
-}
-.compare-grid h2 {
-  font-size: 1.3rem;
-  margin: 6px 0;
-}
-.compare-grid .comparebtn {
-  margin-right: 12px;
-}
-.compare-values p {
-  margin: 4px 0;
-}
-.compare-values small {
-  display: none;
-}
-.compare-table {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-}
-.compare-table section {
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--line);
-}
-.compare-table h3 {
-  font-size: 0.85rem;
-  color: var(--muted);
 }
 .desk-head {
   margin-bottom: 20px;
@@ -1060,8 +1005,7 @@ footer .brand svg {
     box-shadow: inset 0 0 0 1px currentColor;
   }
   .nav a:hover,
-  .listing h3 a:hover,
-  .comparebtn:hover {
+  .listing h3 a:hover {
     text-decoration: underline;
   }
   .route-list button:hover {
@@ -1069,12 +1013,10 @@ footer .brand svg {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .route-list i,
-  .comparebtn svg {
+  .route-list i {
     transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .route-list button[aria-pressed="true"]:not(:focus-visible) i,
-  .comparebtn.on:not(:focus-visible) svg {
+  .route-list button[aria-pressed="true"]:not(:focus-visible) i {
     transform: scale(1.14);
   }
 }
@@ -1262,9 +1204,6 @@ footer .brand svg {
   .person {
     font-size: 0.9rem;
   }
-  .comparebtn {
-    min-height: 44px;
-  }
   .area,
   .seat {
     font-size: 0.8rem;
@@ -1281,36 +1220,8 @@ footer .brand svg {
   }
   .button,
   .iconbtn,
-  .comparebtn,
   .textbtn {
     min-height: 44px;
-  }
-  .compare-grid {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-  .compare-grid .panel {
-    margin-bottom: 8px;
-  }
-  .compare-values {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
-  .compare-values p {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .compare-values small {
-    display: inline;
-  }
-  .compare-table h3 {
-    margin-bottom: 6px;
-  }
-  .compare-table section {
-    padding: 12px;
   }
   .desk-head {
     align-items: flex-start;
@@ -1323,9 +1234,6 @@ footer .brand svg {
   }
   .sheet {
     padding: 18px;
-  }
-  .ticket-end .comparebtn {
-    font-size: 0.8rem;
   }
   footer {
     align-items: flex-start;

@@ -171,29 +171,31 @@ try {
     await button("Filtrlər").evaluate((e) => e === document.activeElement),
     true,
   );
+  assert.equal(await p.locator(".phone-tabs a").count(), 3);
+  assert.equal(await p.locator('a[href="/muqayise"]').count(), 0);
+  assert.equal(await p.getByText(/müqayisə/i).count(), 0);
   await p
     .locator(".listing")
-    .nth(0)
-    .getByRole("button", { name: "Müqayisə et" })
-    .click();
-  await p
-    .locator(".listing")
-    .nth(1)
-    .getByRole("button", { name: "Müqayisə et" })
-    .click();
-  assert.equal(await p.locator(".phone-tabs b").innerText(), "2");
-  await audit("Müqayisə");
-  await p
-    .locator(".phone-tabs")
-    .getByRole("link", { name: /Müqayisə/ })
-    .click();
-  await p.getByRole("heading", { name: "Qrupların müqayisəsi" }).waitFor();
-  assert.equal(await p.locator(".compare-grid .panel").count(), 2);
-  await p
-    .locator(".compare-grid")
     .getByRole("link", { name: "Qrupa bax" })
     .first()
     .click();
+  assert.equal(await p.getByText(/müqayisə/i).count(), 0);
+  for (const width of [320, 390, 1440]) {
+    await p.setViewportSize({ width, height: 850 });
+    await p.locator(".teacher-actions").waitFor();
+    await p.evaluate(() => document.fonts.ready);
+    const [profile, question] = await p
+      .locator(".teacher-actions a")
+      .evaluateAll((links) =>
+        links.map((link) => link.getBoundingClientRect().toJSON()),
+      );
+    assert.ok(profile.height >= 44 && question.height >= 44);
+    assert.ok(
+      profile.right + 8 <= question.left || profile.bottom + 8 <= question.top,
+    );
+    assert.ok(question.right <= width);
+  }
+  await p.setViewportSize({ width: 375, height: 812 });
   await click("Keçidi paylaş");
   assert.equal(
     await p.evaluate(() => navigator.clipboard.readText()),

@@ -354,41 +354,6 @@ main.shell:has(> .city) {
   min-height: 46px;
   padding-inline: 22px;
 }
-.ticket-end .comparebtn {
-  min-height: 44px;
-}
-html:has(.compare-dock) {
-  scroll-padding-bottom: 100px;
-}
-.compare-dock {
-  position: sticky;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: fit-content;
-  max-width: 100%;
-  margin: 18px auto 0;
-  padding: 8px 8px 8px 16px;
-  border-radius: 16px;
-  background: var(--ink);
-  color: white;
-  font-weight: 650;
-  box-shadow: 0 8px 30px #10284d38;
-}
-@media (max-width: 440px) {
-  .compare-dock > svg {
-    display: none;
-  }
-  .compare-dock,
-  .compare-dock .button {
-    font-size: 0.85rem;
-    padding-inline: 10px;
-  }
-}
 .week.panel {
   border: 1px solid var(--line);
 }
@@ -574,7 +539,6 @@ footer.shell {
   .button,
   .signup,
   .quick-goals button,
-  .comparebtn,
   .nav a,
   .tabs button {
     transition:
@@ -593,7 +557,6 @@ footer.shell {
   .chips button,
   .method-preview[open] p,
   .nav.expanded,
-  .compare-dock,
   .results h2 small {
     animation: reveal-choice 0.22s ease-out both;
   }
@@ -604,17 +567,6 @@ footer.shell {
     from {
       opacity: 0;
       transform: translateY(5px);
-    }
-  }
-  .comparebtn.on svg {
-    animation: mark-choice 0.32s ease-out;
-  }
-  @keyframes mark-choice {
-    from {
-      transform: scale(0.5) rotate(-20deg);
-    }
-    55% {
-      transform: scale(1.2);
     }
   }
 }

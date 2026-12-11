@@ -1,4 +1,16 @@
 {
+  "Bakıda hazırlıq": ["Find a study group", "Найди учебную"],
+  "qrupunu tap": ["in Baku", "группу в Баку"],
+  "Müəllimləri müqayisə et, sənə uyğun vaxtı seç və sınaq dərsinə yazıl.": ["Compare teachers, find a time that works for you and book a trial class.", "Сравни преподавателей, выбери удобное время и запишись на пробное занятие."],
+  "Fənn, müəllim və ya metro": ["Subject, teacher or metro station", "Предмет, учитель или метро"],
+  "Fənn, müəllim, metro": ["Subject, teacher, metro", "Предмет, учитель, метро"],
+  "Axtar": ["Search", "Найти"],
+  "Ən ucuz": ["Lowest price", "Сначала дешевле"],
+  "Bütün qrupları göstər": ["Show all groups", "Показать все группы"],
+  "Müəllimlər": ["Teachers", "Преподаватели"],
+  "Profilə keç": ["View profile", "Открыть профиль"],
+  "Axtarışı təmizlə": ["Clear search", "Очистить поиск"],
+  "Hazırda açıq qrupu olan müəllim yoxdur.": ["No teachers have active groups yet.", "Пока нет преподавателей с открытыми группами."],
   "Saytın dili": ["Site language", "Язык сайта"],
   "Azərbaycan": ["Azerbaijani", "Азербайджанское"],
   "Rus": ["Russian", "Русское"],
@@ -105,7 +117,7 @@
   "Sınaq dərsi ilə": ["With a trial class", "С пробным занятием"],
   "Yeri olan qruplar": [
     "Groups with open seats",
-    "Группы со свободными местами"
+    "Есть места"
   ],
   "Axtarış filtrləri": ["Search filters", "Фильтры поиска"],
   "Bütün ərazilər": ["All areas", "Все районы"],
@@ -125,7 +137,7 @@
   "Metro üzrə axtar": ["Search by metro", "Поиск по метро"],
   "qrup": ["groups", "групп"],
   "qrup seçilib": ["groups selected", "групп выбрано"],
-  "Seçilənlərə bax": ["View selection", "Посмотреть выбранные"],
+  "Seçilənlərə bax": ["View selection", "Посмотреть"],
   "Dərs filtrləri": ["Class filters", "Фильтры занятий"],
   "Nəticələri göstər": ["Show results", "Показать результаты"],
   "Filtrləri təmizlə": ["Clear filters", "Сбросить фильтры"],

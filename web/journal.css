@@ -25,106 +25,6 @@ header .brand svg {
 footer.shell {
   border-top: 3px double #b3afa0;
 }
-.notebook-hero {
-  background: #f8e9c6;
-  border: 1px solid #c8bfa4;
-  border-radius: 8px;
-  color: var(--ink);
-  grid-template-columns: 47% 53%;
-  min-height: 365px;
-  box-shadow: 0 4px 0 #e4dfd0;
-}
-.notebook-copy {
-  padding: clamp(22px, 3.2vw, 48px);
-}
-.notebook-copy h1 {
-  font-size: clamp(3rem, 5.4vw, 5.4rem);
-  line-height: 0.98;
-  letter-spacing: -0.065em;
-  color: #183b41;
-}
-.notebook-copy h1 em {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: normal;
-  color: #233b96;
-  letter-spacing: -0.067em;
-}
-.notebook-copy p {
-  color: #38493e;
-  max-width: 35ch;
-  line-height: 1.5;
-}
-.hero-loc {
-  color: #344c49;
-  font-weight: 750;
-}
-.hero-loc span {
-  background: #a13b2c;
-}
-.hero-jump {
-  display: inline-flex;
-  align-items: center;
-  gap: 18px;
-  color: #fff;
-  background: #173b40;
-  border-radius: 6px;
-  padding: 10px 17px;
-  text-decoration: none;
-  font-weight: 700;
-  margin: 18px 12px 0 0;
-}
-.hero-jump span {
-  font-size: 1.2em;
-}
-.page-controls {
-  display: inline-flex;
-  color: #233b49;
-}
-.page-controls button {
-  background: #fff6dd;
-  color: #243e48;
-  border-color: #a59c7c;
-}
-.book-stage {
-  align-self: stretch;
-  overflow: hidden;
-  padding: 0 4% 8% 0;
-  justify-items: end;
-  align-items: end;
-  background-color: #214d56;
-  background-image: repeating-linear-gradient(
-    -35deg,
-    transparent 0 22px,
-    #ffffff08 22px 23px
-  );
-}
-.book-stage::before {
-  content: "";
-  position: absolute;
-  left: 5%;
-  top: 9%;
-  width: 50%;
-  height: 82%;
-  background: #e6c98e;
-  border: 8px solid #fff5d9;
-  box-shadow: 0 6px 14px #10292763;
-  transform: rotate(-5deg);
-}
-.book-stage::after {
-  content: "";
-  position: absolute;
-  width: 52px;
-  height: 18px;
-  left: 22%;
-  top: 7%;
-  transform: rotate(-8deg);
-  background: #f8db8dd9;
-  pointer-events: none;
-}
-.book-object {
-  width: 72%;
-  height: clamp(175px, 16vw, 226px);
-}
 .quick-goals {
   display: flex;
   align-items: center;
@@ -206,12 +106,6 @@ footer.shell {
 .route.panel {
   overflow: hidden;
 }
-.station-print {
-  height: 88px;
-  margin: -22px -22px 15px;
-  background: #ddd6b6;
-  border-bottom: 4px solid #e6bf65;
-}
 .method-preview {
   font-size: 0.87rem;
   margin: 7px 0 13px;
@@ -229,14 +123,6 @@ footer.shell {
   padding: 9px 12px;
   margin: 8px 0;
   line-height: 1.45;
-}
-@media (max-width: 650px) {
-  .book-stage .fountain-pen {
-    left: 10%;
-    top: 38%;
-    right: auto;
-    height: 85px;
-  }
 }
 .week.panel {
   border-top: 5px solid #32685c;
@@ -465,12 +351,8 @@ footer.shell {
   border-left: 3px solid #bc9858;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .quick-goals button,
-  .hero-jump span {
+  .quick-goals button {
     transition: transform 0.18s ease-out;
-  }
-  .hero-jump:hover span {
-    transform: translateY(2px);
   }
   .quick-goals button:active {
     transform: translateY(2px);
@@ -485,70 +367,7 @@ footer.shell {
     }
   }
 }
-@media (max-width: 850px) and (min-width: 651px) {
-  .book-object {
-    width: 87%;
-    height: 180px;
-  }
-  .book-stage::before {
-    width: 58%;
-    top: 4%;
-    height: 70%;
-  }
-}
 @media (max-width: 650px) {
-  .notebook-hero {
-    min-height: 0;
-    padding: 0;
-  }
-  .notebook-copy {
-    padding: 18px 18px 15px;
-  }
-  .notebook-copy h1 {
-    font-size: clamp(2.35rem, 8vw, 3.4rem);
-    margin: 9px 0;
-  }
-  .notebook-copy h1 em {
-    white-space: normal;
-  }
-  .notebook-copy p {
-    max-width: 46ch;
-  }
-  .hero-jump {
-    margin: 10px 0 0;
-    padding: 6px 12px;
-    min-height: 36px;
-  }
-  .page-controls {
-    background: #f8edcf;
-    border: 1px solid #c9b995;
-    bottom: 5px;
-    right: 5px;
-    border-radius: 5px;
-    padding: 1px;
-  }
-  .book-stage {
-    min-height: 185px;
-    padding: 16px 5% 30px 0;
-    justify-items: end;
-  }
-  .book-stage::before {
-    width: 35%;
-    height: 83%;
-    top: 7%;
-    left: 4%;
-    border-width: 4px;
-  }
-  .book-stage::after {
-    left: 13%;
-    top: 5%;
-    width: 36px;
-    height: 12px;
-  }
-  .book-object {
-    width: 73%;
-    height: 146px;
-  }
   .quick-goals {
     margin: 14px 0 8px;
     gap: 5px;
@@ -572,18 +391,12 @@ footer.shell {
   .folio-cover {
     min-height: 155px;
   }
-  .station-print {
-    height: 66px;
-  }
   .class-rhythm {
     font-size: 0.8rem;
     align-items: baseline;
   }
 }
 @media (max-width: 390px) {
-  .book-object {
-    width: 79%;
-  }
   .chapter {
     padding: 16px;
   }

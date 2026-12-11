@@ -240,65 +240,10 @@ main.shell {
 #main:focus {
   outline: none;
 }
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--blue);
-  color: #fff;
-  border-radius: 16px;
-  display: flex;
-  min-height: 248px;
-  align-items: center;
-}
-.hero-copy {
-  z-index: 1;
-  position: relative;
-  padding: 24px 4.2%;
-  width: 49%;
-}
-.hero-loc {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: #ebefff;
-}
-.hero-loc span {
-  height: 3px;
-  width: 3px;
-  background: #ffb5a1;
-  border-radius: 50%;
-}
-.hero h1 {
-  font-size: clamp(2.9rem, 4.45vw, 4.4rem);
-  line-height: 0.96;
-  letter-spacing: -0.055em;
-  margin: 14px 0 12px;
-  font-weight: 720;
-}
-.hero-copy p {
-  font-size: 1rem;
-  line-height: 1.45;
-  color: #f0f2ff;
-  margin: 0;
-}
 .fresh {
   font-size: 0.8rem;
   color: #526273;
   margin: -4px 0 9px;
-}
-.hero-art {
-  mask-image: linear-gradient(to right, transparent, #000 13%);
-  pointer-events: none;
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 53%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
 }
 .filterbar {
   display: grid;
@@ -1211,12 +1156,6 @@ footer .brand svg {
     display: block;
     margin: 1px 0 0;
   }
-  .hero-copy {
-    width: 52%;
-  }
-  .hero-art {
-    width: 50%;
-  }
   .weekdays {
     gap: 0;
   }
@@ -1237,9 +1176,6 @@ footer .brand svg {
   }
   .account {
     white-space: nowrap;
-  }
-  .hero-art {
-    mask-image: linear-gradient(to right, transparent, #000 18%);
   }
 }
 @media (max-width: 740px) {
@@ -1287,31 +1223,6 @@ footer .brand svg {
   }
   main.shell {
     padding-top: 16px;
-  }
-  .hero {
-    min-height: 184px;
-    border-radius: 12px;
-  }
-  .hero-copy {
-    width: 62%;
-    padding: 18px 16px;
-  }
-  .hero h1 {
-    font-size: clamp(2.25rem, 7.4vw, 3.1rem);
-    margin: 10px 0;
-  }
-  .hero-loc {
-    font-size: 0.76rem;
-    gap: 5px;
-  }
-  .hero-copy p {
-    font-size: 0.88rem;
-  }
-  .hero-art {
-    right: -8%;
-    width: 47%;
-    object-fit: cover;
-    object-position: center;
   }
   .desktop {
     display: none;
@@ -1505,17 +1416,6 @@ footer .brand svg {
   }
   .section-head {
     flex-wrap: wrap;
-  }
-  .hero-copy {
-    width: 69%;
-  }
-  .hero-art {
-    right: -8%;
-    width: 49%;
-    mask-image: linear-gradient(to right, transparent, #000 34%);
-  }
-  .hero-copy p {
-    max-width: 215px;
   }
   .listing {
     grid-template-columns: 63px minmax(0, 1fr);

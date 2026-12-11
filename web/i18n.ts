@@ -1,6 +1,7 @@
 import messages from "./translations.json";
 import {
   days,
+  date as bakuDate,
   time,
   availability as originalAvailability,
   trial as originalTrial,
@@ -27,6 +28,7 @@ export function gradeLabel(grade: number) {
 }
 
 export function date(at: number) {
+  if (siteLanguage === "az") return bakuDate(at);
   return new Intl.DateTimeFormat(
     siteLanguage === "en" ? "en-GB" : siteLanguage,
     {

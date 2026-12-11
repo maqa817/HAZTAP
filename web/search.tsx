@@ -12,6 +12,8 @@ import {
   CalendarDays,
   ChevronDown,
   Clock3,
+  CheckCircle2,
+  Ticket,
   GitCompareArrows,
   GraduationCap,
   MapPin,
@@ -33,7 +35,7 @@ import {
 } from "../shared/domain";
 import { examSubjects, sectors, selectableSubject } from "../shared/curriculum";
 import { metroStations } from "../shared/metro";
-import { Notebook } from "./notebook";
+import { ClassSearch, matchesQuery, SchedulePreview } from "./notebook";
 import { useApp } from "./context";
 import { Area, CompareButton, Empty, Field, Link, Modal, Seat } from "./ui";
 const labels: Record<string, string> = {
@@ -62,11 +64,14 @@ export function readFilters(url: URL) {
 }
 function formatFilter(k: string, v: string) {
   if (k === "grade") return gradeLabel(+v);
-  if (k === "date") return v;
+  if (k === "date") {
+    const at = Date.parse(v);
+    return Number.isFinite(at) ? date(at) : v;
+  }
   if (k === "day") return days[+v];
   if (k === "trial" || k === "open") return labels[k];
-  if (k === "budget") return v + " ₼-dək";
-  if (k === "after") return v + "-dan sonra";
+  if (k === "budget") return "≤ " + v + " ₼";
+  if (k === "after") return "≥ " + v;
   return v;
 }
 function Select({
@@ -188,7 +193,7 @@ export function Listing({
               {tr(" dərs daxildir")}
             </span>
           </div>
-          <Link className="button dark" to={to}>
+          <Link className="button blue" to={to}>
             {tr("Qrupa bax")}
           </Link>
         </div>
@@ -218,7 +223,6 @@ export function Discovery() {
     const q = new URLSearchParams({ filter: "1" });
     for (const [k, v] of Object.entries(vals)) if (v) q.set(k, v);
     const path = "/?" + q;
-    a.rememberSearch(path);
     a.go(path);
   };
   function updateFilter(
@@ -241,7 +245,43 @@ export function Discovery() {
     return next;
   }
   const one = (k: string, v: string) => set(updateFilter(f, k, v));
-  const groups = search(a.state.groups, f);
+  function selectFromSidebar(key: string, value: string) {
+    one(key, f[key] === value ? "" : value);
+    if (window.matchMedia("(max-width:740px)").matches) {
+      requestAnimationFrame(() => {
+        const results = document.getElementById("ders-qruplari");
+        results?.focus({ preventScroll: true });
+        results?.scrollIntoView({ block: "start" });
+      });
+    }
+  }
+  const candidates = f.q
+    ? a.state.groups.filter((g) =>
+        matchesQuery(f.q, [
+          g.title,
+          g.person.name,
+          g.subject,
+          tr(g.subject),
+          g.area,
+          tr(g.area),
+        ]),
+      )
+    : a.state.groups;
+  const groups = search(candidates, f);
+  if (f.sort === "price")
+    groups.sort((left, right) => left.price - right.price);
+  const active = Object.entries(f).filter(
+    ([key, value]) => key !== "sort" && value,
+  );
+  const counts = new Map<string, number>();
+  for (const group of f.area
+    ? search(candidates, { ...f, area: "" })
+    : groups) {
+    counts.set(group.area, (counts.get(group.area) || 0) + 1);
+  }
+  const stations = [...new Set([...metroStations, ...counts.keys()])]
+    .map((area) => ({ area, count: counts.get(area) || 0 }))
+    .filter(({ area, count }) => count || f.area === area);
   const options = (k: keyof Group, current = f) => {
     const configured =
       k === "grade"
@@ -275,13 +315,14 @@ export function Discovery() {
     ];
   };
   const advanced = Object.keys(f).filter(
-    (k) => !["sort", "grade", "subject", "area", "date"].includes(k) && f[k],
+    (k) =>
+      !["q", "sort", "grade", "subject", "area", "date"].includes(k) && f[k],
   ).length;
   const now = Date.now(),
     week = Array.from({ length: 7 }, (_, i) => local(now + i * 86400000));
   return (
     <>
-      <Notebook groups={groups} filters={f} />
+      <ClassSearch query={f.q || ""} submit={(q) => one("q", q)} />
       <section
         className="filterbar"
         id="axtaris"
@@ -315,7 +356,7 @@ export function Discovery() {
           );
         })}
         <button
-          className="button blue"
+          className="button more-filters"
           onClick={() => {
             setDraft({ ...f });
             setMore(true);
@@ -327,19 +368,19 @@ export function Discovery() {
         </button>
       </section>
       <div className="quick-goals" role="group" aria-label={tr("Tez seçim")}>
-        <b>{tr("Vaxtıma uyğun")}</b>
         {(
           [
-            ["after", "16:00", "Saat 16:00-dan sonra"],
-            ["trial", "1", "Sınaq dərsi ilə"],
-            ["open", "1", "Yeri olan qruplar"],
+            ["after", "16:00", "Saat 16:00-dan sonra", Clock3],
+            ["trial", "1", "Sınaq dərsi ilə", Ticket],
+            ["open", "1", "Yeri olan qruplar", CheckCircle2],
           ] as const
-        ).map(([key, value, label]) => (
+        ).map(([key, value, label, Icon]) => (
           <button
             key={key}
             aria-pressed={f[key] === value}
             onClick={() => one(key, f[key] === value ? "" : value)}
           >
+            <Icon aria-hidden="true" />
             {tr(label)}
           </button>
         ))}
@@ -347,9 +388,9 @@ export function Discovery() {
       <div className="discovery">
         <section className="results" id="ders-qruplari" tabIndex={-1}>
           <div className="section-head">
-            <h2>
+            <h2 aria-live="polite" aria-atomic="true">
               {tr("Dərs qrupları ")}
-              <small>{groups.length}</small>
+              <small key={groups.length}>{groups.length}</small>
             </h2>
             <label className="sort">
               <select
@@ -359,23 +400,29 @@ export function Discovery() {
               >
                 <option value="next">{tr("Ən yaxın dərs")}</option>
                 <option value="recent">{tr("Son yenilənmə")}</option>
+                <option value="price">{tr("Ən ucuz")}</option>
               </select>
               <ChevronDown />
             </label>
           </div>
           <div className="chips">
-            {Object.entries(f)
-              .filter(([k, v]) => k !== "sort" && v)
-              .map(([k, v]) => (
-                <button
-                  key={k}
-                  onClick={() => one(k, "")}
-                  aria-label={tr(formatFilter(k, v)) + tr(" filtrini sil")}
-                >
-                  {tr(formatFilter(k, v))}
-                  <X />
-                </button>
-              ))}
+            {active.map(([k, v]) => (
+              <button
+                key={k}
+                onClick={() => one(k, "")}
+                aria-label={
+                  (k === "q" ? v : tr(formatFilter(k, v))) + tr(" filtrini sil")
+                }
+              >
+                {k === "q" ? v : tr(formatFilter(k, v))}
+                <X />
+              </button>
+            ))}
+            {active.length > 1 && (
+              <button className="clear-filters" onClick={() => set({})}>
+                {tr("Filtrləri təmizlə")}
+              </button>
+            )}
           </div>
           {groups.map((g) => (
             <Listing
@@ -394,15 +441,11 @@ export function Discovery() {
                     )
                   : tr("Hələ açıq dərs qrupu yoxdur.")}
               </p>
-              {Object.entries(f)
-                .filter(([k, v]) => k !== "sort" && v)
-                .slice(-1)
-                .map(([k, v]) => (
-                  <button className="button" key={k} onClick={() => one(k, "")}>
-                    {tr(formatFilter(k, v))}
-                    {tr(" filtrini sil")}
-                  </button>
-                ))}
+              {!!active.length && (
+                <button className="button blue" onClick={() => set({})}>
+                  {tr("Bütün qrupları göstər")}
+                </button>
+              )}
             </Empty>
           )}
         </section>
@@ -419,13 +462,14 @@ export function Discovery() {
               {week.map((d) => {
                 const day = d.toISOString().slice(0, 10);
                 const enabled =
-                  search(a.state.groups, { ...f, date: day }).length > 0;
+                  search(candidates, { ...f, date: day }).length > 0;
                 return (
                   <button
                     key={day}
-                    onClick={() => one("date", f.date === day ? "" : day)}
+                    onClick={() => selectFromSidebar("date", day)}
                     aria-pressed={f.date === day}
-                    aria-label={date(+d - 14400000) + " üzrə dərslər"}
+                    aria-label={tr("Dərs günü") + " · " + date(+d - 14400000)}
+                    disabled={!enabled && f.date !== day}
                   >
                     <small>
                       {siteLanguage === "az"
@@ -446,47 +490,45 @@ export function Discovery() {
               {tr(" Dərs olan gün")}
             </div>
           </section>
-          <section className="route panel">
-            <div aria-hidden="true" className="station-print" />
-            <div className="side-title">
-              <TrainFront />
-              <h3>{tr("Metro üzrə axtar")}</h3>
-            </div>
-            <div className="route-list">
-              {metroStations.map((n) => (
-                <button
-                  key={n}
-                  data-highlight={highlight === n}
-                  aria-pressed={f.area === n}
-                  onClick={() => one("area", f.area === n ? "" : n)}
-                >
-                  <i />
-                  <span>{tr(n)}</span>
-                  <small>
-                    {search(a.state.groups, { ...f, area: n }).length}
-                    {tr(" qrup")}
-                  </small>
-                </button>
-              ))}
-            </div>
-          </section>
-          {a.selected.length > 0 && (
-            <div className="panel">
+          {!!stations.length && (
+            <section className="route panel">
               <div className="side-title">
-                <GitCompareArrows />
-                <h3>{tr("Müqayisə")}</h3>
+                <TrainFront />
+                <h3>{tr("Metro üzrə axtar")}</h3>
               </div>
-              <p>
-                {a.selected.length}
-                {tr(" qrup seçilib")}
-              </p>
-              <Link to="/muqayise" className="button blue">
-                {tr("Seçilənlərə bax")}
-              </Link>
-            </div>
+              <div className="route-list">
+                {stations.map(({ area: n, count }) => (
+                  <button
+                    key={n}
+                    data-highlight={highlight === n}
+                    aria-pressed={f.area === n}
+                    onClick={() => selectFromSidebar("area", n)}
+                  >
+                    <i />
+                    <span>{tr(n)}</span>
+                    <small>
+                      {count}
+                      {tr(" qrup")}
+                    </small>
+                  </button>
+                ))}
+              </div>
+            </section>
           )}
+          <SchedulePreview key={a.url.search} groups={groups} filters={f} />
         </aside>
       </div>
+      {a.selected.length > 0 && (
+        <div className="compare-dock">
+          <GitCompareArrows aria-hidden="true" />
+          <span aria-live="polite">
+            {tr("Müqayisə")} ({a.selected.length})
+          </span>
+          <Link to="/muqayise" className="button blue">
+            {tr("Seçilənlərə bax")}
+          </Link>
+        </div>
+      )}
       {more && (
         <Modal title={tr("Dərs filtrləri")} close={() => setMore(false)}>
           <form

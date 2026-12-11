@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { State, Group } from "../shared/domain";
 export type PageAPI = {
   state: State;
-  go: (path: string) => void;
+  go: (path: string, replace?: boolean) => void;
   act: (op: string, body: Record<string, unknown>) => Promise<boolean>;
   login: (id: string) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -15,7 +15,6 @@ export type PageAPI = {
   account: (stay?: boolean) => void;
   url: URL;
   backSearch: string;
-  rememberSearch: (s: string) => void;
 };
 export const Context = createContext<PageAPI>(null!);
 export const useApp = () => useContext(Context);

@@ -23,6 +23,7 @@ const mime = {
   ".woff2": "font/woff2",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".webp": "image/webp",
 };
 const digest = (t) => createHash("sha256").update(t).digest("hex");
 const maxBodyBytes = 850000;

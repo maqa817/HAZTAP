@@ -1,194 +1,153 @@
-import { date, availability, t as tr } from "./i18n";
-import { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, MapPin, TrainFront } from "lucide-react";
-import { money, nextSession, time, type Group } from "../shared/domain";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Search } from "lucide-react";
+import { date, t as tr } from "./i18n";
+import { nextSession, time, type Group } from "../shared/domain";
 import { Link } from "./ui";
 import "./notebook.css";
-export function Notebook({
+
+export function matchesQuery(query: string, fields: string[]) {
+  const normalize = (text: string) =>
+    text
+      .toLocaleLowerCase("az")
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .replaceAll("ə", "e")
+      .replaceAll("ı", "i");
+  const index = normalize(fields.join(" "));
+  return normalize(query)
+    .trim()
+    .split(/\s+/)
+    .every((word) => index.includes(word));
+}
+
+export function ClassSearch({
+  query,
+  submit,
+}: {
+  query: string;
+  submit: (query: string) => void;
+}) {
+  const [term, setTerm] = useState(query);
+  useEffect(() => setTerm(query), [query]);
+  return (
+    <section className="city">
+      <div className="city-copy">
+        <h1>
+          {tr("Bakıda hazırlıq")} <span>{tr("qrupunu tap")}</span>
+        </h1>
+        <p>
+          {tr(
+            "Müəllimləri müqayisə et, sənə uyğun vaxtı seç və sınaq dərsinə yazıl.",
+          )}
+        </p>
+      </div>
+      <img
+        className="city-book"
+        src="/baku-book.webp"
+        width="1152"
+        height="768"
+        alt=""
+        fetchPriority="high"
+      />
+      <form
+        role="search"
+        className="class-search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const value = term.trim();
+          if (query !== value) submit(value);
+          const anchor = value ? "ders-qruplari" : "axtaris";
+          history.replaceState(history.state, "", "#" + anchor);
+          requestAnimationFrame(() => {
+            const target = document.getElementById(anchor);
+            target?.focus({ preventScroll: true });
+            target?.scrollIntoView({ block: "start" });
+          });
+        }}
+      >
+        <Search aria-hidden="true" />
+        <input
+          name="q"
+          type="search"
+          aria-label={tr("Fənn, müəllim və ya metro")}
+          placeholder={tr("Fənn, müəllim, metro")}
+          value={term}
+          maxLength={100}
+          onChange={(event) => {
+            setTerm(event.target.value);
+            if (!event.target.value && query) submit("");
+          }}
+        />
+        <button className="button blue hero-jump">{tr("Axtar")}</button>
+      </form>
+    </section>
+  );
+}
+
+export function SchedulePreview({
   groups,
   filters,
 }: {
   groups: Group[];
   filters: Record<string, string>;
 }) {
-  const [index, setIndex] = useState(0),
-    leaf = useRef<HTMLDivElement>(null),
-    pen = useRef<HTMLDivElement>(null),
-    sheetAnim = useRef<Animation | null>(null),
-    penAnim = useRef<Animation | null>(null);
-  const touchX = useRef<number | null>(null);
-  const number = index % Math.max(groups.length, 1),
-    g = groups[number],
-    session = g && nextSession(g, filters);
-  const turn = (delta: number, keyboard: boolean) => {
-    setIndex((i) => (i + delta + groups.length) % groups.length);
-    sheetAnim.current?.cancel();
-    penAnim.current?.cancel();
-    if (keyboard || matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
-    sheetAnim.current =
-      leaf.current?.animate(
-        [
-          { transform: "rotateY(-6deg)", opacity: 0.97 },
-          { transform: "rotateY(-96deg)", opacity: 0.88, offset: 0.52 },
-          { transform: "rotateY(-178deg)", opacity: 0 },
-        ],
-        {
-          duration: 490,
-          direction: delta > 0 ? "normal" : "reverse",
-          easing: "cubic-bezier(.23,1,.32,1)",
-        },
-      ) || null;
-    penAnim.current =
-      pen.current?.animate(
-        [
-          { transform: "translate(0,0) rotate(-24deg)" },
-          { transform: "translate(-14px,-9px) rotate(-19deg)", offset: 0.4 },
-          { transform: "translate(0,0) rotate(-24deg)" },
-        ],
-        { duration: 480, easing: "ease-out" },
-      ) || null;
-  };
+  const [index, setIndex] = useState(0);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  if (groups.length < 2) return null;
+  const current = index % groups.length;
+  const group = groups[current];
+  const session = nextSession(group, filters)!;
+  const turn = (step: number) =>
+    setIndex((i) => (i + step + groups.length) % groups.length);
   return (
     <section
-      className={
-        g ? "notebook-hero studio-hero" : "notebook-hero studio-hero no-preview"
-      }
+      className="panel preview"
+      onTouchStart={(e) => {
+        const point = e.touches[0];
+        start.current = { x: point.clientX, y: point.clientY };
+      }}
+      onTouchEnd={(e) => {
+        if (!start.current) return;
+        const point = e.changedTouches[0];
+        const dx = point.clientX - start.current.x;
+        const dy = point.clientY - start.current.y;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy))
+          turn(dx < 0 ? 1 : -1);
+        start.current = null;
+      }}
     >
-      <div className="notebook-copy">
-        <div className="hero-loc">
-          <TrainFront />
-          {tr(" Bakı ")}
-          <span />
-          {tr(" Hazırlıq qrupları")}
-        </div>
-        <h1>
-          {tr("Məhəllənin ")}
-          <br />
-          <em>{tr("dərs cədvəli")}</em>
-        </h1>
-        <p>
-          {tr(
-            "Metrodan dərsə qədər. Məhəlləndə müəllim tap, qrupları tanı, ilk dərsinin vaxtını seç.",
-          )}
-        </p>
-        <div className="hero-actions">
-          <a className="hero-jump" href="#axtaris">
-            {tr("Cədvəli aç ")}
-            <span aria-hidden="true">↓</span>
-          </a>
-          {groups.length > 1 && (
-            <div className="page-controls">
-              <button
-                aria-label={tr("Əvvəlki səhifə")}
-                onClick={(e) => turn(-1, e.detail === 0)}
-              >
-                <ArrowLeft />
-              </button>
-              <span>
-                {number + 1} / {groups.length}
-              </span>
-              <button
-                aria-label={tr("Növbəti səhifə")}
-                onClick={(e) => turn(1, e.detail === 0)}
-              >
-                <ArrowRight />
-              </button>
-            </div>
-          )}
-        </div>
+      <div className="preview-head">
+        <h3>{tr("Qruplara bax")}</h3>
+        <button
+          className="iconbtn"
+          aria-label={tr("Əvvəlki səhifə")}
+          onClick={() => turn(-1)}
+        >
+          <ArrowLeft />
+        </button>
+        <small>
+          {current + 1} / {groups.length}
+        </small>
+        <button
+          className="iconbtn"
+          aria-label={tr("Növbəti səhifə")}
+          onClick={() => turn(1)}
+        >
+          <ArrowRight />
+        </button>
       </div>
-      <div
-        className="book-stage"
-        onPointerMove={(e) => {
-          if (
-            e.pointerType !== "mouse" ||
-            matchMedia("(prefers-reduced-motion: reduce)").matches
-          )
-            return;
-          const s = e.currentTarget,
-            rect = s.getBoundingClientRect();
-          s.style.setProperty(
-            "--ry",
-            ((e.clientX - rect.left) / rect.width) * 14 - 7 + "deg",
-          );
-          s.style.setProperty(
-            "--rx",
-            7 - ((e.clientY - rect.top) / rect.height) * 14 + "deg",
-          );
-        }}
-        onPointerLeave={(e) => {
-          e.currentTarget.style.removeProperty("--rx");
-          e.currentTarget.style.removeProperty("--ry");
-        }}
-        onTouchStart={(e) => {
-          touchX.current = e.touches[0].clientX;
-        }}
-        onTouchEnd={(e) => {
-          if (touchX.current !== null && groups.length > 1) {
-            const dx = e.changedTouches[0].clientX - touchX.current;
-            if (Math.abs(dx) > 60) turn(dx < 0 ? 1 : -1, false);
-          }
-          touchX.current = null;
-        }}
-      >
-        <div aria-hidden="true" className="draft-ruler" />
-        <div aria-hidden="true" className="desk-orbit" />
-        <div aria-hidden="true" className="binder-clip" />
-        <div className="book-object">
-          <div className="book-binding" />
-          <div className="book-stack" />
-          <div className="book-spread">
-            <div className="map-page">
-              <div className="map-print">
-                <div className="draft-figure" key={g?.id} aria-hidden="true">
-                  <div className="construction-circle" />
-                  <div className="construction-triangle" />
-                  <div className="compass-arm" />
-                  <i>A</i>
-                  <b>B</b>
-                  <span>C</span>
-                </div>
-              </div>
-              <div className="paper-caption">
-                <MapPin />
-                {g?.area || tr("Bakı")}
-              </div>
-            </div>
-            <div className="schedule-page">
-              <span className="ribbon" />
-              {g && session ? (
-                <>
-                  <small>
-                    {date(session.at)} · {time(session.at)}
-                  </small>
-                  <strong>{tr(g.subject)}</strong>
-                  <span>{g.person.name}</span>
-                  <b>
-                    {money(g.price)}
-                    {tr(" / ay · ")}
-                    {availability(g)}
-                  </b>
-                  <Link
-                    className="paper-link"
-                    to={"/qrup/" + g.id + "?ders=" + session.at}
-                  >
-                    {tr("Qrupa bax")}
-                  </Link>
-                </>
-              ) : (
-                <strong>{tr("Uyğun qrup yoxdur")}</strong>
-              )}
-            </div>
-            <div ref={leaf} className="turn-leaf" aria-hidden="true" />
-            <div className="book-seam" />
-          </div>
-        </div>
-        <div className="fountain-pen" ref={pen} aria-hidden="true">
-          <i />
-          <b />
-          <span />
-        </div>
+      <div aria-live="polite" aria-atomic="true">
+        <Link
+          className="schedule-page"
+          key={group.id}
+          to={"/qrup/" + group.id + "?ders=" + session.at}
+        >
+          <strong>{tr(group.subject)}</strong>
+          <span>{group.person.name}</span>
+          <small>
+            {date(session.at)} · {time(session.at)} · {group.area}
+          </small>
+        </Link>
       </div>
     </section>
   );

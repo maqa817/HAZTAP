@@ -9,6 +9,8 @@ import {
 import { useState } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
+  Search,
   Award,
   BookOpen,
   CalendarDays,
@@ -33,6 +35,7 @@ import {
   type TeacherPage,
 } from "../shared/domain";
 import { useApp } from "./context";
+import { matchesQuery } from "./notebook";
 import { Empty, Field, Link, Seat } from "./ui";
 import "./teacher.css";
 const icons = {
@@ -148,6 +151,136 @@ function Offer({ g }: { g: Group }) {
     </article>
   );
 }
+function TeacherAvatar({ p }: { p: TeacherPage }) {
+  const photo = p.entries.find((e) => e.kind === "photo");
+  return (
+    <div className="folio-avatar" aria-hidden="true">
+      {photo ? (
+        <img src={mediaPath(photo.id)} alt="" />
+      ) : (
+        p.name
+          .trim()
+          .split(/\s+/)
+          .map((n) => n[0])
+          .slice(0, 2)
+          .join("")
+      )}
+    </div>
+  );
+}
+
+export function TeacherDirectory() {
+  const a = useApp();
+  const value = a.url.searchParams.get("q") || "";
+  const setValue = (term: string) =>
+    a.go("/muellimler" + (term ? "?q=" + encodeURIComponent(term) : ""), true);
+  const byTeacher = new Map<string, Group[]>();
+  for (const group of a.state.groups) {
+    if (group.status !== "active") continue;
+    const groups = byTeacher.get(group.teacher) || [];
+    groups.push(group);
+    byTeacher.set(group.teacher, groups);
+  }
+  const people = a.state.teachers.filter((person) => {
+    const groups = byTeacher.get(person.id);
+    return (
+      groups &&
+      matchesQuery(value, [
+        person.name,
+        ...groups.flatMap((g) => [
+          g.title,
+          g.subject,
+          tr(g.subject),
+          g.area,
+          tr(g.area),
+        ]),
+      ])
+    );
+  });
+  return (
+    <section className="directory">
+      <h1>{tr("Müəllimlər")}</h1>
+      <form
+        role="search"
+        className="class-search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          document
+            .querySelector<HTMLElement>(
+              ".directory .teacher-link, .directory .empty button",
+            )
+            ?.focus();
+        }}
+      >
+        <Search aria-hidden="true" />
+        <input
+          type="search"
+          aria-label={tr("Fənn, müəllim və ya metro")}
+          placeholder={tr("Fənn, müəllim, metro")}
+          value={value}
+          maxLength={100}
+          onChange={(e) => setValue(e.target.value)}
+        />
+        <button className="button blue">{tr("Axtar")}</button>
+      </form>
+      <div className="directory-grid">
+        {people.map((person) => {
+          const groups = byTeacher.get(person.id)!;
+          const subjects = [...new Set(groups.map((g) => tr(g.subject)))];
+          const areas = [...new Set(groups.map((g) => tr(g.area)))];
+          const prices = groups.map((g) => g.price);
+          const min = Math.min(...prices),
+            max = Math.max(...prices);
+          return (
+            <article key={person.id} className="teacher-card">
+              <TeacherAvatar p={person} />
+              <div>
+                <h2>{person.name}</h2>
+                <p>{subjects.join(", ")}</p>
+              </div>
+              <p>
+                <MapPin /> {areas.join(", ")} ·{" "}
+                <strong>
+                  {money(min)}
+                  {min !== max && " – " + money(max)}
+                </strong>
+                {tr(" / ay")}
+              </p>
+              {person.intro && <p className="teacher-bio">{person.intro}</p>}
+              <Link
+                className="teacher-link"
+                aria-label={tr("Profilə keç") + " · " + person.name}
+                to={
+                  teacherPath(person.id) +
+                  "?from=teachers&" +
+                  new URLSearchParams({ q: value })
+                }
+              >
+                {tr("Profilə keç")} <ArrowRight />
+              </Link>
+            </article>
+          );
+        })}
+      </div>
+      {!people.length && (
+        <Empty
+          title={
+            value
+              ? "Müəllim tapılmadı"
+              : "Hazırda açıq qrupu olan müəllim yoxdur."
+          }
+        >
+          {value && (
+            <button className="button" onClick={() => setValue("")}>
+              {tr("Axtarışı təmizlə")}
+            </button>
+          )}
+        </Empty>
+      )}
+    </section>
+  );
+}
+
 export function Teacher({ p }: { p: TeacherPage }) {
   const a = useApp(),
     [tab, setTab] = useState("groups"),
@@ -160,8 +293,9 @@ export function Teacher({ p }: { p: TeacherPage }) {
         (x.sessions[0]?.at ?? Infinity) - (y.sessions[0]?.at ?? Infinity),
     );
   const posts = p.entries.filter((e) => !["social", "photo"].includes(e.kind)),
-    social = p.entries.filter((e) => e.kind === "social"),
-    photo = p.entries.find((e) => e.kind === "photo");
+    social = p.entries.filter((e) => e.kind === "social");
+  const directory = a.url.searchParams.get("from") === "teachers";
+  const query = a.url.searchParams.get("q");
   const url = location.origin + teacherPath(p.id),
     subjects = [...new Set(groups.map((g) => g.subject))],
     areas = [...new Set(groups.map((g) => g.area))],
@@ -170,23 +304,20 @@ export function Teacher({ p }: { p: TeacherPage }) {
     ];
   return (
     <>
-      <Link className="back" to={a.backSearch}>
+      <Link
+        className="back"
+        to={
+          directory
+            ? "/muellimler" + (query ? "?q=" + encodeURIComponent(query) : "")
+            : a.backSearch
+        }
+      >
         <ArrowLeft />
-        {tr("Dərs cədvəlinə qayıt")}
+        {tr(directory ? "Müəllimlər" : "Dərs cədvəlinə qayıt")}
       </Link>
       <section className={"folio-cover theme-" + (p.theme || "ink")}>
         <div className="folio-identity">
-          <div className="folio-avatar">
-            {photo ? (
-              <img src={mediaPath(photo.id)} alt="" />
-            ) : (
-              p.name
-                .split(/\s+/)
-                .map((n) => n[0])
-                .slice(0, 2)
-                .join("")
-            )}
-          </div>
+          <TeacherAvatar p={p} />
           <div>
             <div className="folio-label">
               {/^t[123]$/.test(p.id)
@@ -219,22 +350,24 @@ export function Teacher({ p }: { p: TeacherPage }) {
         {p.vip && <span className="vip-label">{tr("VIP müəllim")}</span>}
         <div className="folio-illustration" aria-hidden="true" />
       </section>
-      <div className="contact-strip">
-        <div>
-          <strong>{tr("Müəllimlə danış")}</strong>
-          <p>
-            {tr(
-              "Dərs barədə maraq dəvəti göndər. Müəllim qəbul edəndə yazışma açılır.",
-            )}
-          </p>
+      {(!a.state.me || a.state.me.role === "family") && (
+        <div className="contact-strip">
+          <div>
+            <strong>{tr("Müəllimlə danış")}</strong>
+            <p>
+              {tr(
+                "Dərs barədə maraq dəvəti göndər. Müəllim qəbul edəndə yazışma açılır.",
+              )}
+            </p>
+          </div>
+          <Link
+            className="button dark"
+            to={"/mesajlar?muellim=" + encodeURIComponent(p.id)}
+          >
+            {tr("Maraq dəvəti")}
+          </Link>
         </div>
-        <Link
-          className="button dark"
-          to={"/mesajlar?muellim=" + encodeURIComponent(p.id)}
-        >
-          {tr("Maraq dəvəti")}
-        </Link>
-      </div>
+      )}
       <div className="folio-bar">
         <div className="tabs" aria-label={tr("Profil bölmələri")}>
           {[
@@ -281,7 +414,7 @@ export function Teacher({ p }: { p: TeacherPage }) {
           <input value={url} readOnly onFocus={(e) => e.target.select()} />
         </Field>
       )}
-      <div className="folio-columns" data-tab={tab}>
+      <div className="folio-columns" data-tab={tab} key={tab}>
         <section>
           <h2>
             {tab === "groups"

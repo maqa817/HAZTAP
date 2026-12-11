@@ -106,6 +106,45 @@ try {
     (await p.locator(".schedule-page").innerText()).includes("Nigar Məmmədova"),
   );
   await audit("Dərs cədvəli");
+  const field = p.locator(".class-search input");
+  await field.fill("nigar memmedova");
+  await field.press("Enter");
+  await p.waitForURL("**/*q=nigar*");
+  const names = await p.locator(".listing .person").allTextContents();
+  assert.ok(
+    names.length && names.every((name) => name.includes("Nigar Məmmədova")),
+  );
+  await p.locator(".listing .profile-link").first().click();
+  await p.locator(".back").click();
+  assert.equal(await field.inputValue(), "nigar memmedova");
+  await field.clear();
+  assert.equal(
+    await field.evaluate((el) => el === document.activeElement),
+    true,
+  );
+  await p.locator(".sort select").selectOption("price");
+  const prices = (await p.locator(".listing .price b").allTextContents()).map(
+    (t) => parseFloat(t.replace(",", ".")),
+  );
+  assert.ok(prices.length > 1 && prices.every(Number.isFinite));
+  assert.deepEqual(
+    prices,
+    [...prices].sort((a, b) => a - b),
+  );
+  await click("Menyu");
+  await p.locator('.nav a[href="/muellimler"]').click();
+  await p.locator(".teacher-card").first().waitFor();
+  await audit("Müəllimlər");
+  await field.fill("zzzzzzzz");
+  await p.locator(".empty button").click();
+  await field.fill("Nigar");
+  await field.press("Enter");
+  await p.locator(".teacher-link").click();
+  await p.locator(".folio-cover h1").getByText("Nigar Məmmədova").waitFor();
+  await p.locator(".back").click();
+  assert.equal(await field.inputValue(), "Nigar");
+  await p.goto(f.url);
+  await p.locator(".listing").first().waitFor();
   await click("Filtrlər");
   await audit("Filtrlər");
   await p.getByRole("dialog").getByLabel("Aylıq büdcə (₼)").fill("1");
@@ -129,6 +168,8 @@ try {
     .nth(1)
     .getByRole("button", { name: "Müqayisə et" })
     .click();
+  assert.match(await p.locator(".compare-dock").innerText(), /\(2\)/);
+  await audit("Müqayisə");
   await click("Menyu");
   await p
     .locator(".nav")

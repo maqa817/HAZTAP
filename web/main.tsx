@@ -13,6 +13,7 @@ import {
   GitCompareArrows,
   Menu,
   NotebookTabs,
+  GraduationCap,
   X,
 } from "lucide-react";
 import "@fontsource-variable/bricolage-grotesque/index.css";
@@ -25,7 +26,7 @@ import { Gift, Mail, ShieldCheck } from "lucide-react";
 import { api, type State, type Group } from "../shared/domain";
 import { Context } from "./context";
 import { Receipt } from "./receipt";
-import { Teacher } from "./teacher";
+import { Teacher, TeacherDirectory } from "./teacher";
 import { AuthPanel } from "./auth";
 import { Discovery } from "./search";
 import { Compare, Detail } from "./group";
@@ -35,11 +36,9 @@ import "./styles.css";
 import "./journal.css";
 import "./studio.css";
 import "./mobile.css";
+import "./city.css";
 function App() {
   const [language, setLanguage] = useState(siteLanguage);
-  useEffect(() => {
-    document.title = "HAZTAP · " + tr("Dərs cədvəli");
-  }, [language]);
   const [lastRequest, setLastRequest] = useState<{
     gid: number;
     student: number;
@@ -61,17 +60,37 @@ function App() {
       ? location.pathname + location.search
       : sessionStorage.getItem("haztap-search") || "/",
   );
+  useEffect(() => {
+    if (!menu) return;
+    const dismiss = (event: PointerEvent) => {
+      if (
+        event.target instanceof Element &&
+        !event.target.closest(".nav, .menu")
+      )
+        setMenu(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [menu]);
   const rememberSearch = (s: string) => {
     sessionStorage.setItem("haztap-search", s);
     setBackSearch(s);
   };
-  const [selected, setSelected] = useState<number[]>(() => {
+  const [savedIds, setSelected] = useState<number[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem("haztap-compare") || "[]");
+      const saved: unknown = JSON.parse(
+        localStorage.getItem("haztap-compare") || "[]",
+      );
+      return Array.isArray(saved)
+        ? [...new Set(saved.filter(Number.isSafeInteger))].slice(0, 3)
+        : [];
     } catch {
       return [];
     }
   });
+  const selected = savedIds.filter((id) =>
+    state?.groups.some((g) => g.id === id && g.status === "active"),
+  );
   const sequence = useRef(0),
     locked = useRef(false);
   const reload = async () => {
@@ -90,6 +109,8 @@ function App() {
     reload();
     const pop = () => {
         setUrl(new URL(location.href));
+        if (location.pathname === "/")
+          rememberSearch(location.pathname + location.search);
         setMenu(false);
         setAccount(false);
       },
@@ -111,17 +132,24 @@ function App() {
       return () => clearTimeout(t);
     }
   }, [toast]);
-  const go = (path: string) => {
+  const go = (path: string, replace = false) => {
     const next = new URL(path, location.origin);
     if (next.pathname === "/") rememberSearch(next.pathname + next.search);
-    history.pushState({}, "", path);
+    if (replace) history.replaceState({}, "", path);
+    else history.pushState({}, "", path);
     setUrl(next);
     setMenu(false);
     if (next.pathname !== url.pathname) {
-      window.scrollTo(0, 0);
-      requestAnimationFrame(() =>
-        document.getElementById("main")?.focus({ preventScroll: true }),
-      );
+      const returningToResults =
+        next.pathname === "/" && next.searchParams.has("filter");
+      requestAnimationFrame(() => {
+        const section = document.getElementById(
+          returningToResults ? "axtaris" : "main",
+        );
+        section?.focus({ preventScroll: true });
+        if (returningToResults) section?.scrollIntoView({ block: "start" });
+        else window.scrollTo(0, 0);
+      });
     }
   };
   const perform = async (path: string, p: Record<string, unknown>) => {
@@ -209,6 +237,7 @@ function App() {
   };
   const nav = [
     ["/", "Dərs cədvəli", CalendarDays],
+    ["/muellimler", "Müəllimlər", GraduationCap],
     ["/muqayise", "Müqayisə", GitCompareArrows],
     [
       "/kabinet",
@@ -234,6 +263,14 @@ function App() {
     );
   const gid = Number(url.pathname.split("/")[2]),
     group = state?.groups.find((g) => g.id === gid);
+  const title = url.pathname.startsWith("/muellim/")
+    ? state?.teachers.find((p) => p.id === url.pathname.split("/")[2])?.name
+    : url.pathname.startsWith("/qrup/")
+      ? group?.title
+      : tr(nav.find(([path]) => path === url.pathname)?.[1] ?? "Dərs cədvəli");
+  useEffect(() => {
+    document.title = title ? title + " · HAZTAP" : "HAZTAP";
+  }, [title]);
   return (
     <Context.Provider
       value={{
@@ -251,7 +288,6 @@ function App() {
         account,
         url,
         backSearch,
-        rememberSearch,
       }}
     >
       <a className="skip" href="#main">
@@ -364,6 +400,8 @@ function App() {
           !err && <p role="status">{tr("Dərs cədvəli yüklənir…")}</p>
         ) : url.pathname === "/" ? (
           <Discovery />
+        ) : url.pathname === "/muellimler" ? (
+          <TeacherDirectory />
         ) : url.pathname === "/bonuslar" ? (
           <BonusPage key={state.me?.id} />
         ) : url.pathname === "/mesajlar" ? (

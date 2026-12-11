@@ -77,9 +77,19 @@ npm.cmd ci
 npm.cmd start
 ```
 
-Use an SDK 54-compatible Expo Go client or a development build. With platform tooling installed, run `npx expo run:android` or, on macOS with Xcode, `npx expo run:ios`. The Android emulator uses `http://10.0.2.2:4173`. The iOS simulator uses `http://127.0.0.1:4173`. Set `EXPO_PUBLIC_API_URL` to override either address.
+Use an SDK 54-compatible Expo Go client or a development build. With platform tooling installed, run `npm run android` or, on macOS with Xcode, `npx expo run:ios`. The app connects to the public HAZTAP API by default. It supports Firebase email and password sign-in, email confirmation and password recovery.
 
-For a physical phone on the same trusted Wi-Fi network, run the website server with a LAN binding in one terminal:
+To build a standalone Android testing APK on Windows, run these commands from `mobile` with Java 17 and the Android SDK installed:
+
+```powershell
+npm.cmd exec -- expo prebuild --platform android --no-install
+Set-Location android
+.\gradlew.bat :app:assembleRelease
+```
+
+The APK is written to `mobile/android/app/build/outputs/apk/release/app-release.apk` from the repository root. This local build uses the generated testing key. Google Play distribution requires an Android App Bundle and production signing.
+
+To test with a local demo server, set `EXPO_PUBLIC_API_URL` to `http://10.0.2.2:4173` for the Android emulator or `http://127.0.0.1:4173` for the iOS simulator. For a physical phone on the same trusted Wi-Fi network, start the demo server with a LAN binding in one terminal:
 
 ```powershell
 $env:HAZTAP_HOST = "0.0.0.0"
@@ -130,7 +140,7 @@ The teacher-directory composition made families open biographies to check times.
 
 All six requested skills were found. Interface Art Direction and Frontend Design informed composition and the rendered critique. Animate informed interruptible web transitions. Expo Animation informed native press feedback. Adaptive is an Android Compose skill and SwiftUI Pro is a SwiftUI skill; their resizing, large-text, screen-reader and reduced-motion review guidance informed the shared native app. First-pass review led to a single-line tablet navigation, improved small-screen art treatment and availability timestamps on results.
 
-The local demo simulates lesson payments, settlement and future attendance. Student–teacher invitations and messages persist in SQLite. Teacher point sales use an owner-configured external checkout and manual receipt reconciliation. Production web authentication uses Supabase and requires a confirmed owner UUID, configured email delivery, HTTPS and persistent storage. See the deployment guide for configuration and rollout checks.
+The local demo simulates lesson payments, settlement and future attendance. Student–teacher invitations and messages persist in SQLite. Teacher point sales use an owner-configured external checkout and manual receipt reconciliation. Production authentication uses Firebase and requires a verified administrator account, HTTPS and persistent storage. See the deployment guide for configuration and rollout checks.
 
 Technical references: [CSS 3D transforms](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Transforms/Using), [Node crypto](https://nodejs.org/api/crypto.html), [SQLite-Web](https://github.com/coleifer/sqlite-web), [Expo SDK reference](https://docs.expo.dev/versions/v54.0.0/).
 

@@ -7,9 +7,13 @@
     "start": "expo start",
     "typecheck": "tsc --noEmit",
     "bundle": "expo export --platform ios --platform android --output-dir dist",
-    "test": "node tests/runner.mjs"
+    "test": "node tests/runner.mjs",
+    "android": "expo run:android",
+    "ios": "expo run:ios"
   },
   "dependencies": {
+    "@firebase/app": "^0.16.7",
+    "@firebase/auth": "^1.13.11",
     "expo": "~54.0.38",
     "expo-document-picker": "~14.0.8",
     "expo-file-system": "~19.0.24",

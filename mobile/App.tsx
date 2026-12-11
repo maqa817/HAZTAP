@@ -20,6 +20,11 @@ import { Btn, Box, Choice, Label, Title } from "./ui";
 import { GroupForm } from "./GroupForm";
 import { TeacherScreen, NativePortfolioEditor } from "./TeacherPage";
 import { AccountForm } from "./AccountForm";
+import {
+  createFirebaseSession,
+  nativeAuthError,
+  type FirebaseConfig,
+} from "./firebase-auth";
 import * as SecureStore from "expo-secure-store";
 import {
   api,
@@ -40,11 +45,9 @@ import {
   type State,
 } from "../shared/domain";
 import { agenda, comparison, exercises } from "../shared/journal";
-const base =
-  process.env.EXPO_PUBLIC_API_URL ||
-  (Platform.OS === "android"
-    ? "http://10.0.2.2:4173"
-    : "http://127.0.0.1:4173");
+const base = (
+  process.env.EXPO_PUBLIC_API_URL || "https://haztap-production.up.railway.app"
+).replace(/\/+$/, "");
 
 type Screen = {
   name: "list" | "group" | "compare" | "desk" | "account" | "teacher";
@@ -92,6 +95,7 @@ function NativeApp() {
   const [data, setData] = useState<State | null>(null),
     [token, setToken] = useState(""),
     [ready, setReady] = useState(false),
+    [demos, setDemos] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [refreshing, setRefreshing] = useState(false);
@@ -109,35 +113,78 @@ function NativeApp() {
     sendKey = useRef(""),
     lock = useRef(false),
     generation = useRef(0),
+    firebase = useRef<Awaited<ReturnType<typeof createFirebaseSession>> | null>(
+      null,
+    ),
     scroll = useRef<ScrollView>(null);
-  const load = useCallback(async (t: string) => {
-    const n = ++generation.current;
-    try {
-      const d = await api<State>(base, "state", undefined, t);
-      if (n === generation.current) {
-        setData(d);
-        setError("");
+  const requestToken = useCallback(
+    (local: string) => firebase.current?.token() ?? Promise.resolve(local),
+    [],
+  );
+  const load = useCallback(
+    async (t: string) => {
+      const n = ++generation.current;
+      try {
+        const d = await api<State>(
+          base,
+          "state",
+          undefined,
+          await requestToken(t),
+        );
+        if (n === generation.current) {
+          setData(d);
+          setError("");
+        }
+      } catch (e) {
+        if (n !== generation.current) return;
+        if ((e as { status?: number }).status === 401 && firebase.current) {
+          setData(null);
+          setStack([{ name: "list" }, { name: "account" }]);
+          try {
+            await firebase.current.signOut();
+            const guest = await api<State>(base, "state");
+            if (n === generation.current) setData(guest);
+          } catch {
+            // The next refresh can retry loading the signed-out state.
+          }
+        }
+        if (n === generation.current) setError(nativeAuthError(e));
       }
-    } catch (e) {
-      if (n === generation.current) setError((e as Error).message);
+    },
+    [requestToken],
+  );
+  const initialize = useCallback(async () => {
+    try {
+      const config = await api<{
+        cloud: FirebaseConfig | { provider?: never } | null;
+        demo: boolean;
+      }>(base, "config");
+      if (config.cloud?.provider === "firebase") {
+        if (!base.startsWith("https://"))
+          throw Error("Firebase girişi üçün HTTPS bağlantısı tələb olunur.");
+        firebase.current = await createFirebaseSession(config.cloud, base);
+      } else if (config.cloud) {
+        throw Error("Bu server mobil giriş üçün Firebase istifadə etməlidir.");
+      } else {
+        setToken((await SecureStore.getItemAsync("haztap").catch(() => null)) || "");
+      }
+      setDemos(config.demo);
+      setReady(true);
+    } catch (error) {
+      setError(nativeAuthError(error));
     }
   }, []);
   useEffect(() => {
-    SecureStore.getItemAsync("haztap")
-      .then((v) => {
-        setToken(v || "");
-        setReady(true);
-      })
-      .catch(() => setReady(true));
-  }, []);
+    void initialize();
+  }, [initialize]);
   useEffect(() => {
     if (!ready) return;
     load(token);
     const sub = AppState.addEventListener("change", (s) => {
-      if (s === "active") load(token);
+      if (s === "active" && !lock.current) load(token);
     });
     const timer = setInterval(() => {
-      if (AppState.currentState === "active") load(token);
+      if (AppState.currentState === "active" && !lock.current) load(token);
     }, 25000);
     return () => {
       sub.remove();
@@ -194,7 +241,7 @@ function NativeApp() {
     lock.current = true;
     setBusy(true);
     try {
-      await api(base, "action", { op, ...p }, token);
+      await api(base, "action", { op, ...p }, await requestToken(token));
       await load(token);
       setMessage("Dəyişiklik yadda saxlanıldı.");
       return true;
@@ -214,16 +261,48 @@ function NativeApp() {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
+    setError("");
+    setMessage("");
     try {
-      const r = await api<{ token: string }>(
-        base,
-        path,
-        { ...p, native: true },
-        token,
-      );
-      await SecureStore.setItemAsync("haztap", r.token);
-      await load(r.token);
-      setToken(r.token);
+      if (firebase.current) {
+        const outcome = await firebase.current.submit(path, p);
+        const feedback = {
+          "recovery-sent":
+            "Hesab mövcuddursa, bərpa məktubu göndərildi. Keçidi istənilən cihazda aç.",
+          "verification-sent":
+            "E-poçtdakı keçidi istənilən cihazda aç. Təsdiqdən sonra hesabına daxil ol.",
+          "verification-required":
+            "Əvvəlcə e-poçtunu təsdiqlə. Yeni keçid üçün qeydiyyat formasına qayıt.",
+        };
+        if (outcome !== "signed-in") {
+          setMessage(feedback[outcome]);
+          return;
+        }
+        try {
+          const record = await api<State>(
+            base,
+            "state",
+            undefined,
+            await firebase.current.token(),
+          );
+          if (!record.me) throw Error("Hesaba daxil olmaq mümkün olmadı.");
+          ++generation.current;
+          setData(record);
+        } catch (error) {
+          await firebase.current.signOut();
+          throw error;
+        }
+      } else {
+        const r = await api<{ token: string }>(
+          base,
+          path,
+          { ...p, native: true },
+          token,
+        );
+        await SecureStore.setItemAsync("haztap", r.token);
+        await load(r.token);
+        setToken(r.token);
+      }
       setStack((v) =>
         v[v.length - 2]?.name === "group" && familyLogin
           ? v.slice(0, -1)
@@ -231,7 +310,7 @@ function NativeApp() {
       );
       setMessage("Hesaba daxil oldunuz.");
     } catch (e) {
-      setError((e as Error).message);
+      setError(nativeAuthError(e));
     } finally {
       lock.current = false;
       setBusy(false);
@@ -271,7 +350,8 @@ function NativeApp() {
   };
   const refresh = async () => {
     setRefreshing(true);
-    await load(token);
+    if (ready) await load(token);
+    else await initialize();
     setRefreshing(false);
   };
   const startBooking = () => {
@@ -327,30 +407,46 @@ function NativeApp() {
                 <>
                   <Scene name="planner" />
                   <Title>Hesab</Title>
-                  <AccountForm
-                    busy={busy}
-                    submit={(path, p) =>
-                      sign(
-                        path,
-                        p,
-                        (stack[stack.length - 2]?.gid || 0) >= 100000,
-                      )
-                    }
-                  />
-                  <Label>Demo hesablar</Label>
-                  {demoAccounts
-                    .filter(([id]) => id !== "operator")
-                    .map(([id, n]) => (
-                      <Btn key={id} disabled={busy} onPress={() => login(id)}>
-                        {n}
-                      </Btn>
-                    ))}
+                  {(!me || demos) && (
+                    <AccountForm
+                      busy={busy}
+                      recovery={Boolean(firebase.current)}
+                      submit={(path, p) =>
+                        sign(
+                          path,
+                          p,
+                          (stack[stack.length - 2]?.gid || 0) >= 100000,
+                        )
+                      }
+                    />
+                  )}
+                  {demos && (
+                    <>
+                      <Label>Demo hesablar</Label>
+                      {demoAccounts
+                        .filter(([id]) => id !== "operator")
+                        .map(([id, n]) => (
+                          <Btn
+                            key={id}
+                            disabled={busy}
+                            onPress={() => login(id)}
+                          >
+                            {n}
+                          </Btn>
+                        ))}
+                    </>
+                  )}
                   {me && (
                     <Btn
                       onPress={async () => {
                         try {
-                          await api(base, "logout", {}, token);
-                          await SecureStore.deleteItemAsync("haztap");
+                          if (firebase.current)
+                            await firebase.current.signOut();
+                          else {
+                            await api(base, "logout", {}, token);
+                            await SecureStore.deleteItemAsync("haztap");
+                          }
+                          ++generation.current;
                           setToken("");
                           setData(null);
                           setStack([{ name: "list" }]);
@@ -699,6 +795,7 @@ function NativeApp() {
                         b={b}
                         group={data.groups.find((g) => g.id === b.gid)}
                         family={me.role === "family"}
+                        demo={me.demo}
                         act={mutate}
                         busy={busy}
                       />
@@ -958,12 +1055,14 @@ function NativeBooking({
   b,
   group,
   family,
+  demo,
   act,
   busy,
 }: {
   b: Booking;
   group?: Group;
   family: boolean;
+  demo: boolean;
   act: Action;
   busy: boolean;
 }) {
@@ -994,7 +1093,11 @@ function NativeBooking({
         {money(b.price)} / ay · {b.lessons} dərs · {trial(b.trial)}
       </Text>
       {!!b.meeting && <Text style={s.strong}>{b.meeting}</Text>}
-      {!!b.contact && <Text style={s.body}>Demo əlaqə · {b.contact}</Text>}
+      {!!b.contact && (
+        <Text style={s.body}>
+          {demo ? "Demo əlaqə" : "Əlaqə"} · {b.contact}
+        </Text>
+      )}
       {b.status === "pending" && (
         <Text style={s.body}>Son cavab vaxtı · {when(b.expires)}</Text>
       )}
@@ -1037,29 +1140,46 @@ function NativeBooking({
         <>
           <Text style={s.body}>
             {statuses[b.attendance]} {statuses[b.enrollment] || ""}{" "}
-            {b.payment === "confirmed" ? "· Demo ödəniş təsdiqlənib" : ""}
+            {b.payment === "confirmed"
+              ? demo
+                ? "· Demo ödəniş təsdiqlənib"
+                : "· Ödəniş təsdiqlənib"
+              : ""}
           </Text>
-          {!family && b.attendance === "unknown" && (
-            <>
-              {button("İştirak edib (demo)", "attendance", {
-                value: "attended",
-                simulate: true,
-              })}
-              {button("Gəlməyib (demo)", "attendance", {
-                value: "missed",
-                simulate: true,
-              })}
-            </>
-          )}
+          {!family &&
+            b.attendance === "unknown" &&
+            (demo || b.agreedAt <= Date.now()) && (
+              <>
+                {button(
+                  demo ? "İştirak edib (demo)" : "İştirak edib",
+                  "attendance",
+                  {
+                    value: "attended",
+                    simulate: demo,
+                  },
+                )}
+                {button(demo ? "Gəlməyib (demo)" : "Gəlməyib", "attendance", {
+                  value: "missed",
+                  simulate: demo,
+                })}
+              </>
+            )}
           {!family &&
             b.second?.attendance === "unknown" &&
+            (demo || b.second.at <= Date.now()) &&
             b.attendance === "attended" &&
             b.payment === "none" &&
-            button("İkinci dərsdə iştirak edib (demo)", "attendance", {
-              value: "attended",
-              simulate: true,
-              second: true,
-            })}
+            button(
+              demo
+                ? "İkinci dərsdə iştirak edib (demo)"
+                : "İkinci dərsdə iştirak edib",
+              "attendance",
+              {
+                value: "attended",
+                simulate: demo,
+                second: true,
+              },
+            )}
           {family &&
             b.enrollment === "undecided" &&
             (b.attendance === "attended" || !b.trial) && (
@@ -1068,7 +1188,8 @@ function NativeBooking({
                 {button("Davam etmirik", "stop")}
               </>
             )}
-          {!family &&
+          {demo &&
+            !family &&
             b.enrollment === "continuing" &&
             b.payment === "none" &&
             button("İlk ayın ödənişini təsdiqlə (demo)", "pay")}

@@ -312,6 +312,9 @@ export async function api<T>(
     throw Error("Bağlantı alınmadı. İnterneti yoxlayıb yenidən cəhd edin.");
   }
   const data = await res.json();
-  if (!res.ok) throw Error(data.error || "Sorğu alınmadı.");
+  if (!res.ok)
+    throw Object.assign(Error(data.error || "Sorğu alınmadı."), {
+      status: res.status,
+    });
   return data;
 }

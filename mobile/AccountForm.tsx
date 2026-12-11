@@ -3,9 +3,11 @@ import { Text, TextInput, Pressable, View, StyleSheet } from "react-native";
 export function AccountForm({
   submit,
   busy,
+  recovery = false,
 }: {
   submit: (path: string, body: Record<string, unknown>) => Promise<void>;
   busy: boolean;
+  recovery?: boolean;
 }) {
   const [mode, setMode] = useState("login"),
     [kind, setKind] = useState("student"),
@@ -30,6 +32,12 @@ export function AccountForm({
       <View style={s.row}>
         {choice("Daxil ol", () => setMode("login"), mode === "login")}
         {choice("Qeydiyyat", () => setMode("register"), mode === "register")}
+        {recovery &&
+          choice(
+            "Şifrəni unutdum",
+            () => setMode("recovery"),
+            mode === "recovery",
+          )}
       </View>
       {mode === "register" && (
         <>
@@ -70,20 +78,30 @@ export function AccountForm({
         autoCapitalize="none"
         autoCorrect={false}
       />
-      <Text style={s.label}>
-        {mode === "login" ? "Şifrə" : "Şifrə (ən az 10 simvol)"}
-      </Text>
-      <TextInput
-        accessibilityLabel="Şifrə"
-        style={s.input}
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoComplete={mode === "login" ? "current-password" : "new-password"}
-        maxLength={200}
-      />
+      {mode !== "recovery" && (
+        <>
+          <Text style={s.label}>
+            {mode === "login" ? "Şifrə" : "Şifrə (ən az 10 simvol)"}
+          </Text>
+          <TextInput
+            accessibilityLabel="Şifrə"
+            style={s.input}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoComplete={
+              mode === "login" ? "current-password" : "new-password"
+            }
+            maxLength={200}
+          />
+        </>
+      )}
       {choice(
-        mode === "login" ? "Hesaba daxil ol" : "Hesabı yarat",
+        mode === "login"
+          ? "Hesaba daxil ol"
+          : mode === "register"
+            ? "Hesabı yarat"
+            : "Bərpa keçidi göndər",
         () => submit(mode, { kind, email, password, name, referral }),
         true,
       )}

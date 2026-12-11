@@ -211,8 +211,10 @@ export function state(db, a) {
           delete b.meeting;
         if (b.status === "confirmed")
           b.contact = db
-            .prepare("SELECT contact FROM accounts WHERE id=?")
-            .get(a.id === b.family ? b.teacher : b.family).contact;
+            .prepare(
+              "SELECT a.contact FROM accounts a LEFT JOIN logins l ON l.account=a.id WHERE a.id=? AND l.account IS NULL",
+            )
+            .get(a.id === b.family ? b.teacher : b.family)?.contact;
         if (b.status === "alternative")
           b.proposedAt = db
             .prepare("SELECT at FROM sessions WHERE id=?")

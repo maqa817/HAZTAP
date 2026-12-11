@@ -1,20 +1,93 @@
 import { t as tr } from "./i18n";
 import { useState } from "react";
-import { BookOpen, GraduationCap, UserRound } from "lucide-react";
-import { authErrorMessage, cloud, demos, firebaseAuth, firebaseSignIn, requestRecoveryEmail } from "./cloud";
-import { api, demoAccounts } from "../shared/domain";
+import {
+  ArrowLeft,
+  BookOpen,
+  GraduationCap,
+  KeyRound,
+  LogOut,
+  UserRound,
+} from "lucide-react";
+import {
+  authErrorMessage,
+  cloud,
+  demos,
+  firebaseAuth,
+  firebaseSignIn,
+  requestRecoveryEmail,
+} from "./cloud";
+import { api, demoAccounts, type State } from "../shared/domain";
 import { useApp } from "./context";
 import { Field, Modal } from "./ui";
+
+export function RecoveryForm({ initialEmail = "" }: { initialEmail?: string }) {
+  const [email, setEmail] = useState(initialEmail);
+  const [status, setStatus] = useState<"ready" | "sending" | "sent">("ready");
+  const [error, setError] = useState("");
+  if (!cloud && !firebaseAuth)
+    return <p>{tr("E-poçtla bərpa xidməti qoşulmayıb.")}</p>;
+  if (status === "sent")
+    return (
+      <p role="status" className="summary-box">
+        {tr(
+          firebaseAuth
+            ? "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Keçidi istənilən cihazda aça bilərsən."
+            : "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Məktubdakı keçidi bu brauzerdə aç.",
+        )}
+      </p>
+    );
+  return (
+    <form
+      className="recovery-form"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (status !== "ready") return;
+        setStatus("sending");
+        setError("");
+        try {
+          await requestRecoveryEmail(email);
+          setStatus("sent");
+        } catch (error) {
+          setError(authErrorMessage(error));
+          setStatus("ready");
+        }
+      }}
+    >
+      <p>{tr("Şifrəni yeniləmək üçün e-poçt ünvanını yaz.")}</p>
+      <Field label="E-poçt">
+        <input
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          maxLength={254}
+        />
+      </Field>
+      {error && (
+        <p role="alert" className="error">
+          {tr(error)}
+        </p>
+      )}
+      <button className="button blue wide" disabled={status === "sending"}>
+        {tr("Bərpa məktubunu göndər")}
+      </button>
+    </form>
+  );
+}
+
 export function AuthPanel({
   close,
   stay,
   initial,
   signin,
+  onAuthenticated,
 }: {
   close: () => void;
   stay: boolean;
   initial: "login" | "register" | "demo";
   signin: (path: string, body: Record<string, unknown>) => Promise<boolean>;
+  onAuthenticated: (state: State) => void;
 }) {
   const a = useApp(),
     [mode, setMode] = useState(initial),
@@ -28,11 +101,62 @@ export function AuthPanel({
     [feedback, setFeedback] = useState(""),
     [sending, setSending] = useState(false),
     [forgot, setForgot] = useState(false);
+  const me = a.state?.me;
+  const accountSettings = me && !me.demo;
+  const recoveryAvailable = Boolean(cloud || firebaseAuth);
+  const reset = () => {
+    setFeedback("");
+    setPassword("");
+    setForgot(true);
+  };
   const bookingLogin = stay && a.url.pathname.startsWith("/qrup/");
   const personalGroup =
     bookingLogin && Number(a.url.pathname.split("/")[2]) >= 100000;
+  if (forgot)
+    return (
+      <Modal title="Şifrəni yenilə" className="auth-dialog" close={close}>
+        <RecoveryForm initialEmail={me?.email || email} />
+        <button
+          className="button auth-back"
+          disabled={a.busy}
+          onClick={() => setForgot(false)}
+        >
+          <ArrowLeft />
+          {tr(accountSettings ? "Hesab ayarlarına qayıt" : "Girişə qayıt")}
+        </button>
+      </Modal>
+    );
+  if (accountSettings && !bookingLogin)
+    return (
+      <Modal title="Hesab ayarları" className="auth-dialog" close={close}>
+        <div className="account-identity">
+          <UserRound aria-hidden="true" />
+          <div>
+            <strong>{me.name}</strong>
+            {me.email && <span>{me.email}</span>}
+          </div>
+        </div>
+        <div className="account-actions">
+          {recoveryAvailable && (
+            <button className="button" disabled={a.busy} onClick={reset}>
+              <KeyRound />
+              {tr("Şifrəni yenilə")}
+            </button>
+          )}
+          <button
+            className="button account-logout"
+            disabled={a.busy}
+            onClick={a.logout}
+          >
+            <LogOut />
+            {tr("Hesabdan çıx")}
+          </button>
+        </div>
+      </Modal>
+    );
   return (
     <Modal
+      className="auth-dialog"
       title={
         mode === "demo"
           ? tr("Demo hesab seçin")
@@ -55,7 +179,7 @@ export function AuthPanel({
             onClick={() => {
               setMode(m as typeof mode);
               setFeedback("");
-              setForgot(false);
+              setPassword("");
             }}
             key={m}
           >
@@ -125,25 +249,24 @@ export function AuthPanel({
             try {
               const code =
                 kind === "student" ? referral.trim().toUpperCase() : "";
-              if (forgot) {
-                await requestRecoveryEmail(email);
-                setFeedback(
-                  "Hesab mövcuddursa, şifrəni yeniləmək üçün e-poçtunu yoxla.",
-                );
-              } else if (firebaseAuth) {
+              if (firebaseAuth) {
                 const registering = mode === "register";
-                if (registering && code) await api("", "check-referral", { code });
-                const signedIn = await firebaseSignIn(email.trim(), password,
-                  registering ? { name, kind, referral: code } : undefined);
-                if (!signedIn) {
-                  setFeedback(registering
-                    ? "E-poçtdakı keçidi istənilən cihazda aç. Təsdiqdən sonra hesabına daxil ol."
-                    : "Əvvəlcə e-poçtunu təsdiqlə. Yeni keçid üçün qeydiyyat formasını eyni e-poçt və şifrə ilə doldur.");
+                if (registering && code)
+                  await api("", "check-referral", { code });
+                const state = await firebaseSignIn(
+                  email.trim(),
+                  password,
+                  registering ? { name, kind, referral: code } : undefined,
+                );
+                if (!state) {
+                  setFeedback(
+                    registering
+                      ? "E-poçtdakı keçidi istənilən cihazda aç. Təsdiqdən sonra hesabına daxil ol."
+                      : "Əvvəlcə e-poçtunu təsdiqlə. Yeni keçid üçün qeydiyyat formasını eyni e-poçt və şifrə ilə doldur.",
+                  );
                   return;
                 }
-                await a.reload();
-                close();
-                if (!stay) a.go(a.url.pathname === "/admin" ? "/admin" : "/kabinet");
+                onAuthenticated(state);
               } else if (!cloud) {
                 await signin(mode, {
                   email,
@@ -173,11 +296,15 @@ export function AuthPanel({
                   );
                   return;
                 }
-                await api("", "state");
-                await a.reload();
-                close();
-                if (!stay)
-                  a.go(a.url.pathname === "/admin" ? "/admin" : "/kabinet");
+                try {
+                  const state = await api<State>("", "state");
+                  if (!state.me)
+                    throw Error("Hesaba daxil olmaq mümkün olmadı.");
+                  onAuthenticated(state);
+                } catch (error) {
+                  await cloud.auth.signOut({ scope: "local" });
+                  throw error;
+                }
               }
             } catch (err) {
               setFeedback(authErrorMessage(err));
@@ -244,45 +371,43 @@ export function AuthPanel({
               maxLength={254}
             />
           </Field>
-          {!forgot && (
-            <Field
-              label={mode === "register" ? "Şifrə (ən az 10 simvol)" : "Şifrə"}
+          <Field
+            label={mode === "register" ? "Şifrə (ən az 10 simvol)" : "Şifrə"}
+          >
+            <input
+              type="password"
+              autoComplete={
+                mode === "register" ? "new-password" : "current-password"
+              }
+              minLength={mode === "register" ? 10 : 1}
+              required
+              maxLength={200}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </Field>
+          {mode === "login" && recoveryAvailable && (
+            <button
+              className="auth-forgot"
+              type="button"
+              disabled={sending}
+              onClick={reset}
             >
-              <input
-                type="password"
-                autoComplete={
-                  mode === "register" ? "new-password" : "current-password"
-                }
-                minLength={mode === "register" ? 10 : 1}
-                required
-                maxLength={200}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </Field>
+              {tr("Şifrəni unutdum")}
+            </button>
           )}
           <button className="button blue wide" disabled={a.busy || sending}>
-            {forgot
-              ? tr("Bərpa məktubunu göndər")
-              : mode === "register"
-                ? tr("Hesabı yarat")
-                : tr("Hesaba daxil ol")}
+            {mode === "register" ? tr("Hesabı yarat") : tr("Hesaba daxil ol")}
           </button>
         </form>
       )}
-      {mode === "login" && (
+      {me && (
         <button
-          className="textbtn"
-          onClick={() => {
-            setFeedback("");
-            setForgot(!forgot);
-          }}
+          className="button auth-back account-logout"
+          disabled={a.busy}
+          onClick={a.logout}
         >
-          {forgot ? tr("Girişə qayıt") : tr("Şifrəni unutdum")}
-        </button>
-      )}
-      {a.state?.me && (
-        <button className="textbtn" onClick={a.logout}>
+          <LogOut />
           {tr("Hesabdan çıx")}
         </button>
       )}

@@ -124,10 +124,6 @@ function App() {
       );
     }
   };
-  useEffect(() => {
-    if (state?.me)
-      void api("", "visit", { page: url.pathname }).catch(() => {});
-  }, [state?.me?.id, url.pathname]);
   const perform = async (path: string, p: Record<string, unknown>) => {
     if (locked.current) return false;
     locked.current = true;
@@ -166,25 +162,27 @@ function App() {
     return ok;
   };
   const logout = async () => {
-    if (cloud || firebaseAuth) {
-      try {
-        if (firebaseAuth) await firebaseAuth.signOut();
-        else {
-          const { error } = await cloud!.auth.signOut();
-          if (error) throw error;
-        }
-      } catch (error) {
-        setErr((error as Error).message);
-        return;
-      }
+    if (locked.current) return;
+    locked.current = true;
+    setBusy(true);
+    setErr("");
+    try {
+      if (firebaseAuth) await firebaseAuth.signOut();
+      else if (cloud) {
+        const { error } = await cloud.auth.signOut();
+        if (error) throw error;
+      } else await api("", "logout", {});
+      setLastRequest(null);
+      setToast("");
+      setState(null);
+      setAccount(false);
+      go("/");
       await reload();
-      setAccount(false);
-      go("/");
-      return;
-    }
-    if (await perform("logout", {})) {
-      setAccount(false);
-      go("/");
+    } catch (error) {
+      setErr((error as Error).message);
+    } finally {
+      locked.current = false;
+      setBusy(false);
     }
   };
   const toggle = (g: Group) => {
@@ -432,6 +430,13 @@ function App() {
           close={() => setAccount(false)}
           stay={stay}
           initial={initialAuth}
+          onAuthenticated={(next) => {
+            sequence.current++;
+            setState(next);
+            setErr("");
+            setAccount(false);
+            if (!stay && url.pathname !== "/admin") go("/kabinet");
+          }}
           signin={async (path, p) => {
             const ok = await perform(path, p);
             if (ok) {

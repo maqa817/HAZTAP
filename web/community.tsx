@@ -21,7 +21,8 @@ import { api, money } from "../shared/domain";
 import { useApp } from "./context";
 import { Field, Link } from "./ui";
 import { Desk } from "./desk";
-import { authErrorMessage, cloud, firebaseAuth, requestRecoveryEmail } from "./cloud";
+import { cloud } from "./cloud";
+import { RecoveryForm } from "./auth";
 
 type Product = {
   id: number;
@@ -163,10 +164,10 @@ function Gate({ admin = false }: { admin?: boolean }) {
   );
 }
 export function PasswordPage() {
-  const [phase, setPhase] = useState<
-    "checking" | "missing" | "ready" | "sent" | "done"
-  >("checking");
-  const [email, setEmail] = useState("");
+  const a = useApp();
+  const [phase, setPhase] = useState<"checking" | "missing" | "ready" | "done">(
+    "checking",
+  );
   const [password, setPassword] = useState(""),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
@@ -177,64 +178,17 @@ export function PasswordPage() {
     }
     const { data } = cloud.auth.onAuthStateChange((_event, session) => {
       setPhase((current) =>
-        current === "done" || current === "sent"
-          ? current
-          : session
-            ? "ready"
-            : "missing",
+        current === "done" ? current : session ? "ready" : "missing",
       );
     });
     return () => data.subscription.unsubscribe();
   }, []);
   return (
-    <section className="studio-panel">
+    <section className="studio-panel password-panel">
       <h1>{tr("Şifrəni yenilə")}</h1>
       {phase === "checking" && <p role="status">{tr("Keçid yoxlanılır…")}</p>}
-      {phase === "missing" &&
-        (cloud || firebaseAuth ? (
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if ((!cloud && !firebaseAuth) || busy) return;
-              setBusy(true);
-              setMessage("");
-              try {
-                await requestRecoveryEmail(email);
-                setPhase("sent");
-              } catch (error) {
-                setMessage(authErrorMessage(error));
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <p>
-              {tr(
-                firebaseAuth ? "Şifrəni yeniləmək üçün e-poçt ünvanını yaz." : "Bu brauzerdə şifrəni yeniləmək üçün aktiv sessiya yoxdur. Yeni keçid istə və e-poçtdakı son məktubu bu brauzerdə aç.",
-              )}
-            </p>
-            <Field label="E-poçt">
-              <input
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </Field>
-            <button className="button blue" disabled={busy}>
-              {tr("Yeni bərpa keçidi istə")}
-            </button>
-          </form>
-        ) : (
-          <p>{tr("E-poçtla bərpa xidməti qoşulmayıb.")}</p>
-        ))}
-      {phase === "sent" && (
-        <p role="status">
-          {tr(
-            firebaseAuth ? "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Keçidi istənilən cihazda aça bilərsən." : "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Məktubdakı keçidi bu brauzerdə aç.",
-          )}
-        </p>
+      {phase === "missing" && (
+        <RecoveryForm initialEmail={a.state?.me?.email} />
       )}
       {phase === "ready" && (
         <form
@@ -265,7 +219,11 @@ export function PasswordPage() {
               setMessage(
                 "Şifrə dəyişdirildi. Yeni şifrə ilə giriş edə bilərsən.",
               );
-              await cloud.auth.signOut({ scope: "local" });
+              const { error: signOutError } = await cloud.auth.signOut({
+                scope: "local",
+              });
+              if (signOutError) throw signOutError;
+              await a.reload();
             } catch (e) {
               setMessage((e as Error).message);
             } finally {
@@ -284,18 +242,22 @@ export function PasswordPage() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </Field>
-          <button className="button blue" disabled={busy}>
+          <button className="button blue wide" disabled={busy}>
             {tr("Şifrəni saxla")}
           </button>
         </form>
       )}
-      <p role="status">{tr(message)}</p>
-      {phase === "done" && (
-        <Link className="button blue" to="/kabinet">
-          {tr("Kabinetə keç")}
+      {message && <p role="status">{tr(message)}</p>}
+      <div className="actions">
+        {phase === "done" && (
+          <Link className="button blue" to="/kabinet">
+            {tr("Kabinetə keç")}
+          </Link>
+        )}
+        <Link className="button" to="/">
+          {tr("Cədvələ qayıt")}
         </Link>
-      )}
-      <Link to="/">{tr("Cədvələ qayıt")}</Link>
+      </div>
     </section>
   );
 }

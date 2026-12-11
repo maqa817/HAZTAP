@@ -22,10 +22,12 @@ export function Modal({
   title,
   close,
   children,
+  className,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
+  className?: string;
 }) {
   const app = useApp();
   const ref = useRef<HTMLDialogElement>(null);
@@ -42,6 +44,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
+      className={className}
       aria-labelledby={id}
       onCancel={(e) => {
         e.preventDefault();

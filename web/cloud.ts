@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Auth } from "@firebase/auth";
-import { api, setWebTokenProvider } from "../shared/domain";
+import { api, setWebTokenProvider, type State } from "../shared/domain";
 export let cloud: SupabaseClient | null = null;
 export let firebaseAuth: Auth | null = null;
 export let demos = false;
@@ -56,17 +56,29 @@ export async function requestRecoveryEmail(address: string) {
   if (error) throw error;
 }
 
-export async function firebaseSignIn(email: string, password: string, profile?: {
-  name: string; kind: "student" | "teacher"; referral: string;
-}) {
+export async function firebaseSignIn(
+  email: string,
+  password: string,
+  profile?: {
+    name: string;
+    kind: "student" | "teacher";
+    referral: string;
+  },
+) {
   const auth = firebaseAuth!;
-  const { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut } = await import("@firebase/auth");
+  const {
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    sendEmailVerification,
+    signOut,
+  } = await import("@firebase/auth");
   let user;
   if (profile) {
     try {
       ({ user } = await createUserWithEmailAndPassword(auth, email, password));
     } catch (error) {
-      if ((error as { code?: string }).code !== "auth/email-already-in-use") throw error;
+      if ((error as { code?: string }).code !== "auth/email-already-in-use")
+        throw error;
       ({ user } = await signInWithEmailAndPassword(auth, email, password));
     }
   } else {
@@ -77,11 +89,11 @@ export async function firebaseSignIn(email: string, password: string, profile?: 
     if (!user.emailVerified) {
       if (profile) await sendEmailVerification(user);
       await signOut(auth);
-      return false;
+      return null;
     }
-    await user.getIdToken(true);
-    await api("", "state");
-    return true;
+    const state = await api<State>("", "state");
+    if (!state.me) throw Error("Hesaba daxil olmaq mümkün olmadı.");
+    return state;
   } catch (error) {
     await signOut(auth);
     throw error;

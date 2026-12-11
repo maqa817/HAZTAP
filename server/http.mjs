@@ -249,28 +249,6 @@ export function application(
         await stageFirebaseProfile(personalDb, cloud, token, p);
         return json(200, { ok: true });
       }
-      if (path === "/api/visit") {
-        if (!a) fail("Hesaba daxil olun.", 401);
-        const route = String(p.page || "");
-        if (
-          !/^\/(?:|kabinet|bonuslar|mesajlar|muqayise|admin|qrup\/[0-9]+|muellim\/[a-zA-Z0-9-]+)$/.test(
-            route,
-          )
-        )
-          fail("Səhifə uyğun deyil.");
-        const recent = db
-          .prepare(
-            "SELECT at,reference FROM events WHERE actor=? AND event='visit' ORDER BY id DESC LIMIT 1",
-          )
-          .get(a.id);
-        if (
-          !recent ||
-          (now() - recent.at > 1500 &&
-            (recent.reference !== route || now() - recent.at > 60000))
-        )
-          audit(db, a.id, "visit", route);
-        return json(200, { ok: true });
-      }
       if (path === "/api/check-referral") {
         referral(personalDb || demoDb, p.code);
         return json(200, { ok: true });

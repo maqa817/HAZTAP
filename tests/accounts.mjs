@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+import { chromium, devices } from "playwright";
 import { fixture } from "./harness.mjs";
 const f = await fixture(),
   b = await chromium.launch(
@@ -78,7 +79,16 @@ try {
   const teacherState = await p.evaluate(
     async () => await (await fetch("/api/state")).json(),
   );
-  assert.equal(teacherState.bookings[0].contact, "student@example.invalid");
+  assert.equal(teacherState.bookings[0].meeting, "Private example room");
+  assert.ok(!JSON.stringify(teacherState).includes("student@example.invalid"));
+  assert.equal(teacherState.me.email, "teacher@example.invalid");
+  assert.equal(
+    f.personalDb
+      .prepare("SELECT email FROM logins WHERE email=?")
+      .get("student@example.invalid")?.email,
+    "student@example.invalid",
+  );
+  assert.equal((await f.request("visit", { page: "/kabinet" })).status, 404);
   assert.equal(teacherState.me.demo, false);
   const demoOp = await f.login("operator");
   const demoState = await f.read(demoOp);
@@ -110,6 +120,139 @@ try {
   );
   console.log(
     "PASS teacher registration, profile, listing creation, public share, student registration and private profile persistence, password sign-in and demo isolation.",
+  );
+
+  const context = await b.newContext({
+    ...devices["iPhone 13"],
+    deviceScaleFactor: 1,
+    bypassCSP: true,
+  });
+  const phone = await context.newPage();
+  const email = "firebase-test@example.invalid";
+  const uid = "firebase-browser-fixture";
+  const now = Math.floor(Date.now() / 1000);
+  const token =
+    [
+      { alg: "RS256" },
+      { iat: now, exp: now + 3600, sub: uid, email, email_verified: true },
+    ]
+      .map((value) => Buffer.from(JSON.stringify(value)).toString("base64url"))
+      .join(".") + ".fixture";
+  const guest = await f.read();
+  const mail = [];
+  const visits = [];
+  let privateReads = 0;
+  await phone.route("**/api/config", (route) =>
+    route.fulfill({
+      json: {
+        demo: false,
+        cloud: {
+          provider: "firebase",
+          projectId: uid,
+          apiKey: "fixture",
+          authDomain: uid + ".firebaseapp.com",
+        },
+      },
+    }),
+  );
+  await phone.route("**/api/state", (route) => {
+    if (!route.request().headers().authorization)
+      return route.fulfill({ json: guest });
+    privateReads++;
+    return route.fulfill({
+      json: {
+        ...guest,
+        me: {
+          id: uid,
+          name: "Test account",
+          email,
+          demo: false,
+          role: "family",
+          kind: "student",
+        },
+      },
+    });
+  });
+  // All identity and mail calls stay in the fixture.
+  await phone.route(
+    /^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com\//,
+    (route) => {
+      const endpoint = new URL(route.request().url()).pathname
+        .split("/")
+        .at(-1);
+      switch (endpoint) {
+        case "accounts:signInWithPassword":
+          return route.fulfill({
+            json: {
+              localId: uid,
+              email,
+              idToken: token,
+              refreshToken: "fixture",
+              expiresIn: "3600",
+            },
+          });
+        case "accounts:lookup":
+          return route.fulfill({
+            json: { users: [{ localId: uid, email, emailVerified: true }] },
+          });
+        case "accounts:sendOobCode":
+          mail.push(route.request().postDataJSON().requestType);
+          return route.fulfill({ json: { email } });
+        case "recaptchaConfig":
+          return route.fulfill({ json: {} });
+        default:
+          return route.abort();
+      }
+    },
+  );
+  phone.on("request", (request) => {
+    if (request.url().endsWith("/api/visit")) visits.push(request.url());
+  });
+  await phone.goto(f.url);
+  const sheet = phone.getByRole("dialog");
+  const tap = (name) => sheet.getByRole("button", { name, exact: true }).tap();
+  await phone.locator(".account").tap();
+  await tap("Şifrəni unutdum");
+  assert.deepEqual(mail, []);
+  await tap("Girişə qayıt");
+  await sheet.getByLabel("E-poçt").fill(email);
+  await sheet.getByLabel("Şifrə", { exact: true }).fill("test-only-passphrase");
+  await tap("Hesaba daxil ol");
+  await phone.waitForURL("**/kabinet");
+  assert.equal(privateReads, 1);
+  assert.deepEqual(mail, []);
+  await phone.locator(".account").tap();
+  await sheet.getByText(email, { exact: true }).waitFor();
+  await phone.screenshot({ path: ".test-output/haztap-mobile-account.png" });
+  await tap("Şifrəni yenilə");
+  assert.equal(await sheet.getByLabel("E-poçt").inputValue(), email);
+  assert.deepEqual(mail, []);
+  const audit = await new AxeBuilder({ page: phone })
+    .include("dialog")
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
+  assert.deepEqual(
+    audit.violations.map((violation) => violation.id),
+    [],
+  );
+  await phone.screenshot({
+    path: ".test-output/haztap-mobile-password-reset.png",
+  });
+  await tap("Bərpa məktubunu göndər");
+  await sheet
+    .getByRole("status")
+    .getByText(/bərpa məktubu göndərildi/)
+    .waitFor();
+  await tap("Hesab ayarlarına qayıt");
+  await tap("Hesabdan çıx");
+  await phone.waitForURL(f.url + "/");
+  await phone.reload();
+  await phone.locator(".filterbar").waitFor();
+  assert.equal(await phone.locator(".signup").isVisible(), true);
+  assert.deepEqual(mail, ["PASSWORD_RESET"]);
+  assert.deepEqual(visits, []);
+  console.log(
+    "PASS no automatic Firebase emails, explicit password recovery, mobile account settings, and sign-out.",
   );
 } finally {
   await b.close();

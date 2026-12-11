@@ -586,6 +586,65 @@ body {
   color: #485461;
   line-height: 1.4;
 }
+.account-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #edf1fa;
+}
+.account-identity > svg {
+  width: 26px;
+  height: 26px;
+  color: var(--blue);
+}
+.account-identity > div {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.account-identity span {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.account-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.account-actions .button,
+.auth-dialog .auth-back,
+.auth-dialog .wide {
+  min-height: 48px;
+}
+.button.account-logout {
+  color: #92352d;
+  background: #fff4f0;
+  border-color: #e9c6bf;
+}
+.auth-dialog .auth-back {
+  width: 100%;
+  margin-top: 10px;
+}
+.auth-forgot {
+  display: block;
+  min-height: 44px;
+  margin: -8px 0 6px auto;
+  padding: 4px;
+  color: var(--blue);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+.password-panel {
+  max-width: 520px;
+  margin-inline: auto;
+}
+.password-panel .actions {
+  margin-top: 12px;
+}
 .draft-ruler {
   transform: rotate(10deg) rotateX(16deg);
   box-shadow:

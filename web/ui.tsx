@@ -3,12 +3,21 @@ import {
   useEffect,
   useRef,
   useId,
+  useSyncExternalStore,
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
 import { X, MapPin } from "lucide-react";
 import { useApp } from "./context";
 import { type Group } from "../shared/domain";
+const phoneLayout = window.matchMedia("(max-width: 740px)");
+function watchLayout(update: () => void) {
+  phoneLayout.addEventListener("change", update);
+  return () => phoneLayout.removeEventListener("change", update);
+}
+export function usePhoneLayout() {
+  return useSyncExternalStore(watchLayout, () => phoneLayout.matches);
+}
 export function Mark() {
   return (
     <svg aria-hidden="true" viewBox="0 0 38 38" width="34" height="34">

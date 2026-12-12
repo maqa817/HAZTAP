@@ -1,4 +1,11 @@
-import { availability, schedule, trial, t as tr, gradeLabel } from "./i18n";
+import {
+  availability,
+  schedule,
+  trial,
+  t as tr,
+  gradeLabel,
+  siteLanguage,
+} from "./i18n";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -36,7 +43,7 @@ import {
   SessionPicker,
   subjectArt,
 } from "./illustrations";
-import { Empty, Field, Link, Seat } from "./ui";
+import { Empty, Field, Link, Seat, usePhoneLayout } from "./ui";
 import "./teacher.css";
 const icons = {
   achievement: Trophy,
@@ -254,12 +261,15 @@ export function TeacherDirectory() {
                 <p>{subjects.join(", ")}</p>
               </div>
               <p>
-                <MapPin /> {areas.join(", ")} ·{" "}
-                <strong>
-                  {money(min)}
-                  {min !== max && " – " + money(max)}
-                </strong>
-                {tr(" / ay")}
+                <MapPin /> {areas.join(", ")}
+                <span className="fee-divider"> · </span>
+                <span className="teacher-fee">
+                  <strong>
+                    {money(min)}
+                    {min !== max && " – " + money(max)}
+                  </strong>
+                  {tr(" / ay")}
+                </span>
               </p>
               <div className="teacher-facts">
                 <span>
@@ -331,19 +341,48 @@ export function Teacher({ p }: { p: TeacherPage }) {
     languages = [
       ...new Set([...(p.sectors || []), ...groups.map((g) => g.language)]),
     ];
+  const phone = usePhoneLayout();
+  const shareButton = (
+    <button
+      aria-label={tr("Profili paylaş")}
+      title={tr("Profili paylaş")}
+      className="button profile-share"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(url);
+          a.notice("Profilin keçidi kopyalandı.");
+        } catch {
+          setCopy(true);
+        }
+      }}
+    >
+      <Share2 />
+      <span>{tr("Profili paylaş")}</span>
+    </button>
+  );
+  const backLink = (
+    <Link
+      className="back"
+      to={
+        directory
+          ? "/muellimler" + (query ? "?q=" + encodeURIComponent(query) : "")
+          : a.backSearch
+      }
+    >
+      <ArrowLeft />
+      {tr(directory ? "Müəllimlər" : "Dərs cədvəlinə qayıt")}
+    </Link>
+  );
   return (
     <>
-      <Link
-        className="back"
-        to={
-          directory
-            ? "/muellimler" + (query ? "?q=" + encodeURIComponent(query) : "")
-            : a.backSearch
-        }
-      >
-        <ArrowLeft />
-        {tr(directory ? "Müəllimlər" : "Dərs cədvəlinə qayıt")}
-      </Link>
+      {phone ? (
+        <div className="profile-tools">
+          {backLink}
+          {shareButton}
+        </div>
+      ) : (
+        backLink
+      )}
       <section className={"folio-cover theme-" + (p.theme || "ink")}>
         <div className="folio-identity">
           <TeacherAvatar p={p} />
@@ -418,25 +457,10 @@ export function Teacher({ p }: { p: TeacherPage }) {
             aria-current={tab === "about" ? "page" : undefined}
             onClick={() => setTab("about")}
           >
-            {tr("Haqqında")}
+            {phone && siteLanguage === "ru" ? "О себе" : tr("Haqqında")}
           </button>
         </div>
-        <button
-          aria-label={tr("Profili paylaş")}
-          title={tr("Profili paylaş")}
-          className="button profile-share"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(url);
-              a.notice("Profilin keçidi kopyalandı.");
-            } catch {
-              setCopy(true);
-            }
-          }}
-        >
-          <Share2 />
-          <span>{tr("Profili paylaş")}</span>
-        </button>
+        {!phone && shareButton}
       </div>
       {copy && (
         <Field label="Profilin keçidi">

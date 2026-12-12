@@ -55,6 +55,14 @@ try {
     [320, 568],
   ]) {
     await p.setViewportSize({ width, height });
+    const phone = width <= 740;
+    await p.locator(phone ? ".filterbar .sort" : ".results .sort").waitFor();
+    assert.equal(await p.locator(".filterbar .sort").count(), phone ? 1 : 0);
+    assert.equal(await p.locator(".filterbar .quick").count(), phone ? 0 : 3);
+    if (phone) {
+      const card = await p.locator(".listing").first().boundingBox();
+      assert.ok(card.width >= width - 1);
+    }
     await p.evaluate(() => document.fonts.ready);
     assert.equal(
       await p.evaluate(
@@ -158,6 +166,14 @@ try {
   assert.equal(await field.inputValue(), "Nigar");
   await p.goto(f.url);
   await p.locator(".listing").first().waitFor();
+  await click("Filtrlər");
+  await click("Sınaq dərsi ilə");
+  await p.locator(".extra-filters summary").click();
+  await p.getByRole("dialog").getByLabel("Dərs günü").selectOption("3");
+  await click("Nəticələri göstər");
+  assert.equal(new URL(p.url()).searchParams.get("trial"), "1");
+  assert.equal(new URL(p.url()).searchParams.get("day"), "3");
+  await p.locator(".chips .clear-filters").click();
   await click("Filtrlər");
   await audit("Filtrlər");
   await p.getByRole("dialog").getByLabel("Aylıq büdcə (₼)").fill("1");

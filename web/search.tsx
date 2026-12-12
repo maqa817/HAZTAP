@@ -29,7 +29,7 @@ import { metroStations } from "../shared/metro";
 import { ClassSearch, matchesQuery, SchedulePreview } from "./notebook";
 import { ClassDays, Illustration, Notebook, subjectArt } from "./illustrations";
 import { useApp } from "./context";
-import { Area, Empty, Field, Link, Modal, Seat } from "./ui";
+import { Area, Empty, Field, Link, Modal, Seat, usePhoneLayout } from "./ui";
 const labels: Record<string, string> = {
   grade: "Sinif",
   subject: "Fənn",
@@ -207,6 +207,7 @@ export function Listing({
   );
 }
 export function Discovery() {
+  const phone = usePhoneLayout();
   const a = useApp(),
     f = readFilters(a.url);
   const [highlight, setHighlight] = useState("");
@@ -240,7 +241,7 @@ export function Discovery() {
   const one = (k: string, v: string) => set(updateFilter(f, k, v));
   function selectFromSidebar(key: string, value: string) {
     one(key, f[key] === value ? "" : value);
-    if (window.matchMedia("(max-width:740px)").matches) {
+    if (phone) {
       requestAnimationFrame(() => {
         const results = document.getElementById("ders-qruplari");
         results?.focus({ preventScroll: true });
@@ -311,6 +312,96 @@ export function Discovery() {
     (k) =>
       !["q", "sort", "grade", "subject", "area", "date"].includes(k) && f[k],
   ).length;
+  const filterCount = phone
+    ? active.filter(([key]) => key !== "q").length
+    : advanced;
+  const sortControl = (
+    <label className="sort">
+      <select
+        aria-label={tr("Sıralama")}
+        value={f.sort || "next"}
+        onChange={(e) => one("sort", e.target.value)}
+      >
+        <option value="next">
+          {tr(phone && siteLanguage !== "az" ? "Vaxta görə" : "Ən yaxın dərs")}
+        </option>
+        <option value="recent">
+          {tr(phone && siteLanguage !== "az" ? "Ən yeni" : "Son yenilənmə")}
+        </option>
+        <option value="price">
+          {tr(phone && siteLanguage !== "az" ? "Qiymətə görə" : "Ən ucuz")}
+        </option>
+      </select>
+      <ChevronDown />
+    </label>
+  );
+  const current = phone ? draft : f;
+  const shortcuts = (
+    <div className="quick-goals" role="group" aria-label={tr("Tez seçim")}>
+      {(
+        [
+          ["after", "16:00", "Saat 16:00-dan sonra", Clock3],
+          ["trial", "1", "Sınaq dərsi ilə", Ticket],
+          ["open", "1", "Yeri olan qruplar", CheckCircle2],
+        ] as const
+      ).map(([key, value, label, Icon]) => (
+        <button
+          type="button"
+          key={key}
+          aria-pressed={current[key] === value}
+          onClick={() => {
+            const next = current[key] === value ? "" : value;
+            if (phone) setDraft({ ...draft, [key]: next });
+            else one(key, next);
+          }}
+        >
+          <Icon aria-hidden="true" />
+          {tr(label)}
+        </button>
+      ))}
+    </div>
+  );
+  const draftSelect = (k: keyof Group & string) => (
+    <Select
+      key={k}
+      name={k}
+      options={options(k, draft)}
+      values={draft}
+      set={(key, value) => setDraft(updateFilter(draft, key, value))}
+    />
+  );
+  const extraFields = more && (
+    <>
+      {(["language", "format", "kind", "level", "goal"] as const).map(
+        draftSelect,
+      )}
+      <Select
+        name="day"
+        options={["1", "2", "3", "4", "5", "6", "0"]}
+        values={draft}
+        set={(k, v) => setDraft({ ...draft, [k]: v })}
+      />
+    </>
+  );
+  const budget = (
+    <Field label={labels.budget}>
+      <input
+        type="number"
+        min="0"
+        value={draft.budget || ""}
+        onChange={(e) => setDraft({ ...draft, budget: e.target.value })}
+      />
+    </Field>
+  );
+  const after = (
+    <Field label={labels.after}>
+      <input
+        type="time"
+        value={draft.after || ""}
+        onChange={(e) => setDraft({ ...draft, after: e.target.value })}
+      />
+    </Field>
+  );
   const now = Date.now(),
     week = Array.from({ length: 7 }, (_, i) => local(now + i * 86400000));
   return (
@@ -322,32 +413,33 @@ export function Discovery() {
         aria-label={tr("Axtarış filtrləri")}
         tabIndex={-1}
       >
-        {(["grade", "subject", "area"] as const).map((key, i) => {
-          const Icon = [GraduationCap, BookOpen, MapPin][i];
-          return (
-            <label className="quick" key={key}>
-              <Icon />
-              <span>
-                <small>{tr(labels[key])}</small>
-                <select
-                  aria-label={tr(labels[key])}
-                  value={f[key] || ""}
-                  onChange={(e) => one(key, e.target.value)}
-                >
-                  <option value="">
-                    {key === "area" ? tr("Bütün ərazilər") : tr("Hamısı")}
-                  </option>
-                  {options(key).map((v) => (
-                    <option value={v} key={v}>
-                      {tr(formatFilter(key, v))}
+        {!phone &&
+          (["grade", "subject", "area"] as const).map((key, i) => {
+            const Icon = [GraduationCap, BookOpen, MapPin][i];
+            return (
+              <label className="quick" key={key}>
+                <Icon />
+                <span>
+                  <small>{tr(labels[key])}</small>
+                  <select
+                    aria-label={tr(labels[key])}
+                    value={f[key] || ""}
+                    onChange={(e) => one(key, e.target.value)}
+                  >
+                    <option value="">
+                      {key === "area" ? tr("Bütün ərazilər") : tr("Hamısı")}
                     </option>
-                  ))}
-                </select>
-              </span>
-              <ChevronDown className="down" />
-            </label>
-          );
-        })}
+                    {options(key).map((v) => (
+                      <option value={v} key={v}>
+                        {tr(formatFilter(key, v))}
+                      </option>
+                    ))}
+                  </select>
+                </span>
+                <ChevronDown className="down" />
+              </label>
+            );
+          })}
         <button
           className="button more-filters"
           onClick={() => {
@@ -357,27 +449,11 @@ export function Discovery() {
         >
           <SlidersHorizontal />
           {tr("Filtrlər")}
-          {advanced ? " (" + advanced + ")" : ""}
+          {filterCount ? " (" + filterCount + ")" : ""}
         </button>
+        {phone && sortControl}
       </section>
-      <div className="quick-goals" role="group" aria-label={tr("Tez seçim")}>
-        {(
-          [
-            ["after", "16:00", "Saat 16:00-dan sonra", Clock3],
-            ["trial", "1", "Sınaq dərsi ilə", Ticket],
-            ["open", "1", "Yeri olan qruplar", CheckCircle2],
-          ] as const
-        ).map(([key, value, label, Icon]) => (
-          <button
-            key={key}
-            aria-pressed={f[key] === value}
-            onClick={() => one(key, f[key] === value ? "" : value)}
-          >
-            <Icon aria-hidden="true" />
-            {tr(label)}
-          </button>
-        ))}
-      </div>
+      {!phone && shortcuts}
       <div className="discovery">
         <section className="results" id="ders-qruplari" tabIndex={-1}>
           <div className="section-head">
@@ -386,18 +462,7 @@ export function Discovery() {
               {tr("Dərs qrupları ")}
               <small key={groups.length}>{groups.length}</small>
             </h2>
-            <label className="sort">
-              <select
-                aria-label={tr("Sıralama")}
-                value={f.sort || "next"}
-                onChange={(e) => one("sort", e.target.value)}
-              >
-                <option value="next">{tr("Ən yaxın dərs")}</option>
-                <option value="recent">{tr("Son yenilənmə")}</option>
-                <option value="price">{tr("Ən ucuz")}</option>
-              </select>
-              <ChevronDown />
-            </label>
+            {!phone && sortControl}
           </div>
           <div className="chips">
             {active.map(([k, v]) => (
@@ -513,7 +578,11 @@ export function Discovery() {
         </aside>
       </div>
       {more && (
-        <Modal title={tr("Dərs filtrləri")} close={() => setMore(false)}>
+        <Modal
+          className="filter-dialog"
+          title={tr("Dərs filtrləri")}
+          close={() => setMore(false)}
+        >
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -522,64 +591,38 @@ export function Discovery() {
             }}
           >
             <div className="formgrid">
-              {(
-                [
-                  "grade",
-                  "subject",
-                  "area",
-                  "language",
-                  "format",
-                  "kind",
-                  "level",
-                  "goal",
-                ] as const
-              ).map((k) => (
-                <Select
-                  key={k}
-                  name={k}
-                  options={options(k, draft)}
-                  values={draft}
-                  set={(k, v) => setDraft(updateFilter(draft, k, v))}
-                />
-              ))}
-              <Select
-                name="day"
-                options={["1", "2", "3", "4", "5", "6", "0"]}
-                values={draft}
-                set={(k, v) => setDraft({ ...draft, [k]: v })}
-              />
-              <Field label={labels.budget}>
-                <input
-                  type="number"
-                  min="0"
-                  value={draft.budget || ""}
-                  onChange={(e) =>
-                    setDraft({ ...draft, budget: e.target.value })
-                  }
-                />
-              </Field>
-              <Field label={labels.after}>
-                <input
-                  type="time"
-                  value={draft.after || ""}
-                  onChange={(e) =>
-                    setDraft({ ...draft, after: e.target.value })
-                  }
-                />
-              </Field>
+              {(["grade", "subject", "area"] as const).map(draftSelect)}
+              {phone ? (
+                <>
+                  {budget}
+                  <details className="extra-filters">
+                    <summary>{tr("Əlavə filtrlər")}</summary>
+                    {extraFields}
+                    {after}
+                  </details>
+                  {shortcuts}
+                </>
+              ) : (
+                <>
+                  {extraFields}
+                  {budget}
+                  {after}
+                </>
+              )}
             </div>
-            {["trial", "open"].map((k) => (
-              <label className="check" key={k}>
-                <input
-                  type="checkbox"
-                  checked={!!draft[k]}
-                  onChange={(e) =>
-                    setDraft({ ...draft, [k]: e.target.checked ? "1" : "" })
-                  }
-                />
-                {tr(labels[k])}
-              </label>
-            ))}
+            {!phone &&
+              ["trial", "open"].map((k) => (
+                <label className="check" key={k}>
+                  <input
+                    type="checkbox"
+                    checked={!!draft[k]}
+                    onChange={(e) =>
+                      setDraft({ ...draft, [k]: e.target.checked ? "1" : "" })
+                    }
+                  />
+                  {tr(labels[k])}
+                </label>
+              ))}
             <div className="actions">
               <button className="button blue">{tr("Nəticələri göstər")}</button>
               <button

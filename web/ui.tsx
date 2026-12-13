@@ -32,7 +32,11 @@ export function Modal({
   close,
   children,
   className,
+  dismissOnBackdrop = true,
+  decoration,
 }: {
+  dismissOnBackdrop?: boolean;
+  decoration?: ReactNode;
   title: string;
   close: () => void;
   children: ReactNode;
@@ -60,12 +64,13 @@ export function Modal({
         close();
       }}
       onClick={(e) => {
-        if (e.target === ref.current) close();
+        if (dismissOnBackdrop && e.target === ref.current) close();
       }}
     >
       <div className="sheet">
         <div className="section-head">
           <h2 id={id}>{tr(title)}</h2>
+          {decoration}
           <button aria-label={tr("Bağla")} className="iconbtn" onClick={close}>
             <X />
           </button>

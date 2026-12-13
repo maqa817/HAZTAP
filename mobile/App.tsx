@@ -164,7 +164,9 @@ function NativeApp() {
       } else if (config.cloud) {
         throw Error("Bu server mobil giriş üçün Firebase istifadə etməlidir.");
       } else {
-        setToken((await SecureStore.getItemAsync("haztap").catch(() => null)) || "");
+        setToken(
+          (await SecureStore.getItemAsync("haztap").catch(() => null)) || "",
+        );
       }
       setDemos(config.demo);
       setReady(true);
@@ -264,16 +266,10 @@ function NativeApp() {
     try {
       if (firebase.current) {
         const outcome = await firebase.current.submit(path, p);
-        const feedback = {
-          "recovery-sent":
+        if (outcome === "recovery-sent") {
+          setMessage(
             "Hesab mövcuddursa, bərpa məktubu göndərildi. Keçidi istənilən cihazda aç.",
-          "verification-sent":
-            "E-poçtdakı keçidi istənilən cihazda aç. Təsdiqdən sonra hesabına daxil ol.",
-          "verification-required":
-            "Əvvəlcə e-poçtunu təsdiqlə. Yeni keçid üçün qeydiyyat formasına qayıt.",
-        };
-        if (outcome !== "signed-in") {
-          setMessage(feedback[outcome]);
+          );
           return;
         }
         try {

@@ -120,20 +120,6 @@ footer.shell {
   margin: 9px 0 0;
   color: inherit;
 }
-.account-note::before {
-  background-image: repeating-linear-gradient(
-    140deg,
-    #b9c5f0 0 16px,
-    #253978 17px 18px
-  );
-}
-.account-teacher::before {
-  background-image: repeating-radial-gradient(
-    circle at 55% 95%,
-    #e6baa1 0 11px,
-    #9a4827 12px 13px
-  );
-}
 .chapter .profile-link {
   color: #213b82;
 }
@@ -149,8 +135,7 @@ footer.shell {
   min-height: 34px;
 }
 .agenda-note,
-.warmup,
-.account-note {
+.warmup {
   background: #e7efdf;
   border: 1px solid #bdcfb7;
   border-radius: 7px;
@@ -216,30 +201,6 @@ footer.shell {
   border-left: 4px solid #b55c34;
   border-bottom: 1px dashed #ae976d;
   background: #fcf1d4;
-}
-.account-note {
-  position: relative;
-  overflow: hidden;
-  padding: 14px 14px 14px 92px;
-  min-height: 72px;
-  margin: 12px 0;
-  background: #f5e9ce;
-  border-color: #dcd1af;
-  display: flex;
-  align-items: center;
-}
-.account-note p {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-.account-note::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 77px;
-  background-position: center;
-  background-size: cover;
 }
 .folio-cover {
   background: #204b50;

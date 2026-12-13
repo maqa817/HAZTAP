@@ -38,6 +38,7 @@ import "./studio.css";
 import "./mobile.css";
 import "./city.css";
 import "./edition.css";
+import "./auth.css";
 function App() {
   const [language, setLanguage] = useState(siteLanguage);
   const [lastRequest, setLastRequest] = useState<{

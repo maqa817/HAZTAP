@@ -1,14 +1,14 @@
 # HAZTAP deployment
 
-The web client supports Firebase Authentication for verified email registration, sign-in and password recovery. The Node service owns the marketplace database. Points, vouchers, conversations, moderation and bookings are stored in SQLite on a persistent volume. The local preview uses separate databases for real local accounts and fictional demo accounts.
+The web client supports Firebase Authentication for email/password registration, sign-in and password recovery. The Node service owns the marketplace database. Points, vouchers, conversations, moderation and bookings are stored in SQLite on a persistent volume. The local preview uses separate databases for real local accounts and fictional demo accounts.
 
 ## Firebase Authentication
 
-1. Create a Firebase Spark project and register a Web app. Enable **Authentication → Sign-in method → Email/Password**. Keep the default Firebase email action handler for verification and password recovery.
+1. Create a Firebase Spark project and register a Web app. Enable **Authentication → Sign-in method → Email/Password**. Keep the default Firebase email action handler for password recovery. Sign-up and login do not send email. Only an explicit password reset request sends a one-time link. Treat email addresses as unverified and use the project and UID for identity.
 2. Copy the Web app's `projectId` and `apiKey` into `HAZTAP_FIREBASE_PROJECT_ID` and `HAZTAP_FIREBASE_API_KEY`. Set `HAZTAP_FIREBASE_AUTH_DOMAIN` if the Web app uses an auth domain other than `<projectId>.firebaseapp.com`.
 3. Create the owner account, verify its email and set `HAZTAP_FIREBASE_ADMIN_UID` to its Firebase UID. The owner can sign in without a student or teacher registration. A new Firebase identity cannot take over an existing SQLite login with the same email. Use a different owner email or explicitly migrate that login before cutover.
 4. Set `HAZTAP_ACCOUNTS_DB` to the persistent SQLite file and restart. A complete Firebase configuration selects Firebase in preference to the legacy Supabase configuration. Back up the database before switching providers.
-5. Test student and teacher registration, verify the email on another device, then sign in. Test password reset and owner access at `/admin`. For localhost testing, add `localhost` and `127.0.0.1` to Firebase Authentication's authorized domains as needed.
+5. Test student and teacher registration, check immediate access and reload the page to check session persistence. Test password reset and owner access at `/admin`. For localhost testing, add `localhost` and `127.0.0.1` to Firebase Authentication's authorized domains as needed.
 
 ## Legacy Supabase configuration
 
@@ -37,6 +37,6 @@ On Railway, mount a service volume at `/data` and set `RAILWAY_RUN_UID=0`. The c
 
 Visit `/admin` with the owner account. Add an exam product and unused, authorized voucher codes. Only available inventory can be redeemed. Configure point packs with a price in AZN and a hosted merchant checkout URL. Match each receipt, amount, and currency against the merchant statement before approving. The admin controls all prices and the referral credit rate. A paid provider account or subscription is never created by the app.
 
-Before opening registration publicly, verify confirmation and password reset using different mailboxes, receipt reconciliation, an actual exam voucher, and a database backup restore. Confirm that guest search works, another user cannot read a private thread, and only the configured owner can access administration. Production starts with the personal data store and disables demo sign-in, simulated attendance and demo payments. A verified email is required before the application opens a new student profile or awards referral points.
+Before opening registration publicly, test direct sign-up and password reset using different mailboxes, receipt reconciliation, an actual exam voucher, and a database backup restore. Confirm that guest search works, another user cannot read a private thread, and only the configured owner can access administration. Production starts with the personal data store and disables demo sign-in, simulated attendance and demo payments. Registration and referral points no longer require mailbox ownership. Consider this when reviewing referrals.
 
 [Supabase email delivery](https://supabase.com/docs/guides/auth/auth-smtp) · [Password recovery](https://supabase.com/docs/reference/javascript/auth-resetpasswordforemail)

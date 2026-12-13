@@ -77,7 +77,7 @@ npm.cmd ci
 npm.cmd start
 ```
 
-Use an SDK 54-compatible Expo Go client or a development build. With platform tooling installed, run `npm run android` or, on macOS with Xcode, `npx expo run:ios`. The app connects to the public HAZTAP API by default. It supports Firebase email and password sign-in, email confirmation and password recovery.
+Use an SDK 54-compatible Expo Go client or a development build. With platform tooling installed, run `npm run android` or, on macOS with Xcode, `npx expo run:ios`. The app connects to the public HAZTAP API by default. It supports Firebase email and password sign-in, immediate registration and password recovery on request.
 
 To build a standalone Android testing APK on Windows, run these commands from `mobile` with Java 17 and the Android SDK installed:
 

@@ -85,7 +85,7 @@ async function firebaseUser(config, token) {
   if (!account || account.localId !== identity.uid || account.disabled ||
     account.email !== identity.email || Number(account.validSince || 0) > identity.auth_time)
     fail("Sessiyanı yeniləmək üçün yenidən daxil olun.", 401);
-  return { ...identity, email_verified: identity.email_verified === true && account.emailVerified === true };
+  return identity;
 }
 
 export async function stageFirebaseProfile(db, config, token, input) {
@@ -109,9 +109,9 @@ export async function verifiedAccount(db, config, token) {
   const user = firebase ? {
     id: `${config.projectId}:${identity.uid}`,
     email: identity.email,
-    email_confirmed_at: identity.email_verified === true,
   } : await supabaseUser(config, token);
-  if (!user.id || !user.email || !user.email_confirmed_at)
+  if (!user.id || !user.email) fail("E-poçtla giriş tələb olunur.", 403);
+  if (!firebase && !user.email_confirmed_at)
     fail("E-poçtunuzu təsdiqləyin.", 403);
   return tx(db, () => {
     const known = db

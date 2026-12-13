@@ -51,8 +51,6 @@ export async function createFirebaseSession(
         },
       );
   await firebase.authStateReady();
-  if (firebase.currentUser && !firebase.currentUser.emailVerified)
-    await sdk.signOut(firebase);
 
   return {
     token: async () => (await firebase.currentUser?.getIdToken()) || "",
@@ -117,12 +115,6 @@ export async function createFirebaseSession(
             password,
           ));
         }
-        if (!user.emailVerified) {
-          if (registering) await sdk.sendEmailVerification(user);
-          await sdk.signOut(firebase);
-          return registering ? "verification-sent" : "verification-required";
-        }
-        await user.getIdToken(true);
         return "signed-in";
       } catch (error) {
         if (firebase.currentUser) await sdk.signOut(firebase);

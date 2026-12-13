@@ -25,7 +25,9 @@ try {
       })
       .fill(name);
     await d.getByLabel("E-poçt").fill(email);
-    await d.getByLabel(/Şifrə/).fill("test-only-passphrase");
+    await d
+      .getByLabel("Şifrə (ən az 10 simvol)", { exact: true })
+      .fill("test-only-passphrase");
     await d.getByRole("button", { name: "Hesabı yarat" }).click();
     await d
       .getByRole("button", { name: "Hesabı yarat" })
@@ -134,12 +136,18 @@ try {
   const token =
     [
       { alg: "RS256" },
-      { iat: now, exp: now + 3600, sub: uid, email, email_verified: true },
+      { iat: now, exp: now + 3600, sub: uid, email, email_verified: false },
     ]
       .map((value) => Buffer.from(JSON.stringify(value)).toString("base64url"))
       .join(".") + ".fixture";
   const guest = await f.read();
   const mail = [];
+  const profiles = [];
+  const resets = [];
+  await phone.route("**/api/firebase-profile", (route) => {
+    profiles.push(route.request().postDataJSON());
+    return route.fulfill({ json: { ok: true } });
+  });
   const visits = [];
   let privateReads = 0;
   await phone.route("**/api/config", (route) =>
@@ -181,6 +189,19 @@ try {
         .split("/")
         .at(-1);
       switch (endpoint) {
+        case "accounts:resetPassword": {
+          const { oobCode, newPassword } = route.request().postDataJSON();
+          if (oobCode !== "test-reset")
+            return route.fulfill({
+              status: 400,
+              json: { error: { message: "INVALID_OOB_CODE" } },
+            });
+          if (newPassword) resets.push(oobCode);
+          return route.fulfill({
+            json: { requestType: "PASSWORD_RESET", email },
+          });
+        }
+        case "accounts:signUp":
         case "accounts:signInWithPassword":
           return route.fulfill({
             json: {
@@ -193,7 +214,7 @@ try {
           });
         case "accounts:lookup":
           return route.fulfill({
-            json: { users: [{ localId: uid, email, emailVerified: true }] },
+            json: { users: [{ localId: uid, email, emailVerified: false }] },
           });
         case "accounts:sendOobCode":
           mail.push(route.request().postDataJSON().requestType);
@@ -211,6 +232,41 @@ try {
   await phone.goto(f.url);
   const sheet = phone.getByRole("dialog");
   const tap = (name) => sheet.getByRole("button", { name, exact: true }).tap();
+  await phone.locator(".account").tap();
+  await phone.screenshot({
+    path: ".test-output/login.png",
+    animations: "disabled",
+  });
+  await sheet.getByLabel("E-poçt").fill(email);
+  await phone.touchscreen.tap(8, 8);
+  await phone.evaluate(() => window.dispatchEvent(new Event("focus")));
+  assert.equal(await sheet.getByLabel("E-poçt").inputValue(), email);
+  await tap("Şifrəni göstər");
+  assert.equal(
+    await sheet.getByLabel("Şifrə", { exact: true }).getAttribute("type"),
+    "text",
+  );
+  await tap("Şifrəni gizlət");
+  await tap("Qeydiyyat");
+  await phone.screenshot({
+    path: ".test-output/register.png",
+    animations: "disabled",
+  });
+  await sheet.getByLabel("Ad və ya ləqəb").fill("Test student");
+  await sheet
+    .getByLabel("Şifrə (ən az 10 simvol)", { exact: true })
+    .fill("test-only-passphrase");
+  await tap("Hesabı yarat");
+  await phone.waitForURL("**/kabinet");
+  assert.deepEqual(profiles, [
+    { name: "Test student", kind: "student", referral: "" },
+  ]);
+  assert.deepEqual(mail, []);
+  await phone.reload();
+  await phone.locator(".account.signed-in").tap();
+  await tap("Hesabdan çıx");
+  await phone.waitForURL(f.url + "/");
+  privateReads = 0;
   await phone.locator(".account").tap();
   await tap("Şifrəni unutdum");
   assert.deepEqual(mail, []);
@@ -250,6 +306,26 @@ try {
   await phone.locator(".filterbar").waitFor();
   assert.equal(await phone.locator(".signup").isVisible(), true);
   assert.deepEqual(mail, ["PASSWORD_RESET"]);
+  await phone.locator(".account").tap();
+  await tap("Şifrəni unutdum");
+  await sheet.getByLabel("E-poçt").fill(email);
+  await tap("Bərpa məktubunu göndər");
+  await sheet.locator("summary").tap();
+  const codeField = sheet.getByLabel("Bərpa kodu və ya keçid");
+  await codeField.fill("old-code");
+  await sheet
+    .getByLabel("Şifrə (ən az 10 simvol)", { exact: true })
+    .fill("new-test-only-passphrase");
+  await tap("Şifrəni yenilə");
+  await sheet.getByRole("alert").waitFor();
+  assert.deepEqual(resets, []);
+  await codeField.fill(
+    "https://fixture.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=test-reset",
+  );
+  await tap("Şifrəni yenilə");
+  await sheet.getByText(/Şifrə dəyişdirildi/).waitFor();
+  assert.deepEqual(resets, ["test-reset"]);
+  assert.deepEqual(mail, ["PASSWORD_RESET", "PASSWORD_RESET"]);
   assert.deepEqual(visits, []);
   console.log(
     "PASS no automatic Firebase emails, explicit password recovery, mobile account settings, and sign-out.",

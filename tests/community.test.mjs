@@ -195,3 +195,67 @@ test("confirmed Supabase identity provisions once and operator privilege follows
   mock.mock.mockImplementation(async () => new Response(null, { status: 401 }));
   await assert.rejects(verify(), (e) => e.status === 401);
 });
+
+test("Firebase registration needs a valid active UID but no email verification", async (t) => {
+  const { initializeApp, deleteApp } = await import("firebase-admin/app");
+  const { getAuth } = await import("firebase-admin/auth");
+  const { verifiedAccount, stageFirebaseProfile } =
+    await import("../server/cloud-auth.mjs");
+  const config = {
+    provider: "firebase",
+    projectId: "fixture-local",
+    apiKey: "fixture",
+  };
+  const app = initializeApp(
+    { projectId: config.projectId },
+    "haztap-" + config.projectId,
+  );
+  t.after(() => deleteApp(app));
+  const f = await fixture();
+  t.after(f.close);
+  const account = {
+    localId: "student-test",
+    email: "student@example.invalid",
+    emailVerified: false,
+    validSince: "10",
+  };
+  const identity = {
+    uid: account.localId,
+    email: account.email,
+    email_verified: false,
+    auth_time: 20,
+  };
+  const auth = getAuth(app);
+  t.mock.method(auth, "verifyIdToken", async (token) => {
+    if (token !== "fixture-token") throw Error("bad token");
+    return identity;
+  });
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ users: [account] }),
+  );
+  const args = [f.personalDb, config, "fixture-token"];
+  const verify = () => verifiedAccount(...args);
+  await assert.rejects(verifiedAccount(f.personalDb, config, "invalid"), {
+    status: 401,
+  });
+  await assert.rejects(
+    stageFirebaseProfile(...args, { name: "Test", kind: "owner" }),
+    { status: 400 },
+  );
+  await stageFirebaseProfile(...args, { name: "Test", kind: "student" });
+  const registered = await verify();
+  assert.equal(registered.role, "family");
+  assert.equal(registered.name, "Test");
+  assert.equal((await verify()).id, registered.id);
+  account.disabled = true;
+  await assert.rejects(verify(), { status: 401 });
+  account.disabled = false;
+  account.validSince = "30";
+  await assert.rejects(verify(), { status: 401 });
+  account.validSince = "10";
+  account.localId = "other";
+  await assert.rejects(verify(), { status: 401 });
+  identity.uid = account.localId;
+  await stageFirebaseProfile(...args, { name: "Other", kind: "teacher" });
+  await assert.rejects(verify(), { status: 409 });
+});

@@ -11,6 +11,10 @@ let lastRecovery: { email: string; until: number; message: string } | undefined;
 export function authErrorMessage(error: unknown, fallback?: string) {
   const details = error as { code?: string; status?: number; message?: string } | null;
   switch (details?.code) {
+    case "auth/network-request-failed":
+      return "Bağlantı alınmadı. İnterneti yoxlayıb yenidən cəhd et.";
+    case "auth/invalid-email":
+      return "E-poçt ünvanını yoxla.";
     case "auth/invalid-credential":
     case "auth/user-not-found":
     case "auth/wrong-password":
@@ -56,6 +60,31 @@ export async function requestRecoveryEmail(address: string) {
   if (error) throw error;
 }
 
+export async function resetWithCode(email: string, input: string, password: string) {
+  const auth = firebaseAuth!;
+  const { verifyPasswordResetCode, confirmPasswordReset } = await import("@firebase/auth");
+  const invalid = "Bərpa kodu yanlışdır və ya vaxtı bitib. E-poçtu və son məktubdakı keçidi yoxla.";
+  let code = input.trim();
+  if (URL.canParse(code)) {
+    const link = new URL(code);
+    if (link.protocol !== "https:" || link.searchParams.get("mode") !== "resetPassword")
+      throw Error(invalid);
+    code = link.searchParams.get("oobCode") || "";
+  }
+  if (!code) throw Error(invalid);
+  try {
+    const target = await verifyPasswordResetCode(auth, code);
+    if (target.toLowerCase() !== email.trim().toLowerCase()) throw Error(invalid);
+    await confirmPasswordReset(auth, code, password);
+  } catch (error) {
+    const reason = (error as { code?: string }).code;
+    if (reason === "auth/network-request-failed" || reason === "auth/too-many-requests") throw error;
+    if (reason === "auth/weak-password" || reason === "auth/password-does-not-meet-requirements")
+      throw Error("Daha güclü şifrə seç.");
+    throw Error(invalid);
+  }
+}
+
 export async function firebaseSignIn(
   email: string,
   password: string,
@@ -69,28 +98,22 @@ export async function firebaseSignIn(
   const {
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
-    sendEmailVerification,
     signOut,
   } = await import("@firebase/auth");
-  let user;
   if (profile) {
+    if (!profile.name.trim()) throw Error("Adını yaz.");
     try {
-      ({ user } = await createUserWithEmailAndPassword(auth, email, password));
+      await createUserWithEmailAndPassword(auth, email, password);
     } catch (error) {
       if ((error as { code?: string }).code !== "auth/email-already-in-use")
         throw error;
-      ({ user } = await signInWithEmailAndPassword(auth, email, password));
+      await signInWithEmailAndPassword(auth, email, password);
     }
   } else {
-    ({ user } = await signInWithEmailAndPassword(auth, email, password));
+    await signInWithEmailAndPassword(auth, email, password);
   }
   try {
     if (profile) await api("", "firebase-profile", profile);
-    if (!user.emailVerified) {
-      if (profile) await sendEmailVerification(user);
-      await signOut(auth);
-      return null;
-    }
     const state = await api<State>("", "state");
     if (!state.me) throw Error("Hesaba daxil olmaq mümkün olmadı.");
     return state;
@@ -109,7 +132,7 @@ export async function initCloud() {
   demos = cfg.demo;
   if (!cfg.cloud) return;
   if (cfg.cloud.provider === "firebase") {
-    const [{ initializeApp }, { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, signOut }] = await Promise.all([
+    const [{ initializeApp }, { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence }] = await Promise.all([
       import("@firebase/app"), import("@firebase/auth"),
     ]);
     const { projectId, apiKey, authDomain } = cfg.cloud;
@@ -117,7 +140,6 @@ export async function initCloud() {
       persistence: [indexedDBLocalPersistence, browserLocalPersistence],
     });
     await auth.authStateReady();
-    if (auth.currentUser && !auth.currentUser.emailVerified) await signOut(auth);
     firebaseAuth = auth;
     setWebTokenProvider(async () => auth.currentUser?.getIdToken());
     return;

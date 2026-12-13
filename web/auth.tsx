@@ -2,6 +2,10 @@ import { t as tr } from "./i18n";
 import { useState } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  LockKeyhole,
   BookOpen,
   GraduationCap,
   KeyRound,
@@ -15,12 +19,106 @@ import {
   firebaseAuth,
   firebaseSignIn,
   requestRecoveryEmail,
+  resetWithCode,
 } from "./cloud";
 import { api, demoAccounts, type State } from "../shared/domain";
 import { useApp } from "./context";
 import { Field, Modal } from "./ui";
+import { Illustration } from "./illustrations";
+
+function PasswordField({
+  fresh,
+  value,
+  change,
+}: {
+  fresh: boolean;
+  value: string;
+  change: (value: string) => void;
+}) {
+  const [visible, show] = useState(false);
+  return (
+    <div className="password-entry">
+      <Field label={fresh ? "Şifrə (ən az 10 simvol)" : "Şifrə"}>
+        <input
+          type={visible ? "text" : "password"}
+          autoComplete={fresh ? "new-password" : "current-password"}
+          minLength={fresh ? 10 : 1}
+          required
+          maxLength={200}
+          value={value}
+          onChange={(e) => change(e.target.value)}
+        />
+      </Field>
+      <button
+        type="button"
+        aria-label={tr(visible ? "Şifrəni gizlət" : "Şifrəni göstər")}
+        onClick={() => show(!visible)}
+      >
+        {visible ? <EyeOff /> : <Eye />}
+      </button>
+    </div>
+  );
+}
+
+function ResetByCode({ email }: { email: string }) {
+  const [input, setInput] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState<"ready" | "busy" | "done">("ready");
+  if (status === "done")
+    return (
+      <p role="status">
+        {tr("Şifrə dəyişdirildi. Yeni şifrə ilə giriş edə bilərsən.")}
+      </p>
+    );
+  return (
+    <details className="reset-code">
+      <summary>{tr("Kodu və ya keçidi burada daxil et")}</summary>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (status !== "ready") return;
+          setStatus("busy");
+          setError("");
+          try {
+            await resetWithCode(email, input, password);
+            setInput("");
+            setPassword("");
+            setStatus("done");
+          } catch (err) {
+            setError(authErrorMessage(err));
+            setStatus("ready");
+          }
+        }}
+      >
+        <Field label="Bərpa kodu və ya keçid">
+          <input
+            type="text"
+            autoComplete="one-time-code"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            maxLength={4096}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
+        </Field>
+        <PasswordField fresh value={password} change={setPassword} />
+        {error && (
+          <p className="error" role="alert">
+            {tr(error)}
+          </p>
+        )}
+        <button className="button blue wide" disabled={status === "busy"}>
+          {tr("Şifrəni yenilə")}
+        </button>
+      </form>
+    </details>
+  );
+}
 
 export function RecoveryForm({ initialEmail = "" }: { initialEmail?: string }) {
+  const { state } = useApp();
   const [email, setEmail] = useState(initialEmail);
   const [status, setStatus] = useState<"ready" | "sending" | "sent">("ready");
   const [error, setError] = useState("");
@@ -28,13 +126,16 @@ export function RecoveryForm({ initialEmail = "" }: { initialEmail?: string }) {
     return <p>{tr("E-poçtla bərpa xidməti qoşulmayıb.")}</p>;
   if (status === "sent")
     return (
-      <p role="status" className="summary-box">
-        {tr(
-          firebaseAuth
-            ? "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Keçidi istənilən cihazda aça bilərsən."
-            : "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Məktubdakı keçidi bu brauzerdə aç.",
-        )}
-      </p>
+      <>
+        <p role="status" className="summary-box">
+          {tr(
+            firebaseAuth
+              ? "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Keçidi istənilən cihazda aça bilərsən."
+              : "Bu e-poçtla hesab varsa, bərpa məktubu göndərildi. Məktubdakı keçidi bu brauzerdə aç.",
+          )}
+        </p>
+        {firebaseAuth && !state?.me && <ResetByCode email={email} />}
+      </>
     );
   return (
     <form
@@ -59,6 +160,7 @@ export function RecoveryForm({ initialEmail = "" }: { initialEmail?: string }) {
           type="email"
           autoComplete="email"
           value={email}
+          disabled={status === "sending"}
           onChange={(e) => setEmail(e.target.value)}
           required
           maxLength={254}
@@ -98,6 +200,7 @@ export function AuthPanel({
     [referral, setReferral] = useState(
       new URL(location.href).searchParams.get("ref") || "",
     ),
+    [showReferral, setShowReferral] = useState(Boolean(referral)),
     [feedback, setFeedback] = useState(""),
     [sending, setSending] = useState(false),
     [forgot, setForgot] = useState(false);
@@ -114,7 +217,12 @@ export function AuthPanel({
     bookingLogin && Number(a.url.pathname.split("/")[2]) >= 100000;
   if (forgot)
     return (
-      <Modal title="Şifrəni yenilə" className="auth-dialog" close={close}>
+      <Modal
+        dismissOnBackdrop={false}
+        title="Şifrəni yenilə"
+        className="auth-dialog"
+        close={close}
+      >
         <RecoveryForm initialEmail={me?.email || email} />
         <button
           className="button auth-back"
@@ -128,7 +236,12 @@ export function AuthPanel({
     );
   if (accountSettings && !bookingLogin)
     return (
-      <Modal title="Hesab ayarları" className="auth-dialog" close={close}>
+      <Modal
+        dismissOnBackdrop={false}
+        title="Hesab ayarları"
+        className="auth-dialog"
+        close={close}
+      >
         <div className="account-identity">
           <UserRound aria-hidden="true" />
           <div>
@@ -156,6 +269,10 @@ export function AuthPanel({
     );
   return (
     <Modal
+      dismissOnBackdrop={false}
+      decoration={
+        <Illustration name={mode === "register" ? "teacher" : "literature"} />
+      }
       className="auth-dialog"
       title={
         mode === "demo"
@@ -164,7 +281,9 @@ export function AuthPanel({
             ? tr("Hesab yaradın")
             : tr("Hesaba daxil olun")
       }
-      close={close}
+      close={() => {
+        if (!sending && !a.busy) close();
+      }}
     >
       <div className="auth-tabs">
         {(
@@ -175,8 +294,10 @@ export function AuthPanel({
           ] as const
         ).map(([m, n]) => (
           <button
+            disabled={sending || a.busy}
             aria-pressed={m === mode}
             onClick={() => {
+              if (m === mode) return;
               setMode(m as typeof mode);
               setFeedback("");
               setPassword("");
@@ -187,40 +308,6 @@ export function AuthPanel({
           </button>
         ))}
       </div>
-      <div
-        className={
-          "account-note " +
-          (mode === "register" && kind === "teacher" ? "account-teacher" : "")
-        }
-      >
-        <p>
-          {mode === "register"
-            ? kind === "teacher"
-              ? tr(
-                  "Profilində tədris üsulunu paylaş, qrup aç və ilk şagirdlərin sorğularını qəbul et.",
-                )
-              : tr(
-                  "Dərs vaxtını seç, sınağa yazıl və müəllimin cavabını kabinetində gör.",
-                )
-            : mode === "demo"
-              ? tr(
-                  "HAZTAP-ı ailənin, müəllimin və ya operatorun gözü ilə kəşf et.",
-                )
-              : tr("Dərs cədvəlin və sorğuların öz kabinetindədir.")}
-        </p>
-      </div>
-      {feedback && (
-        <p role="status" className="summary-box">
-          {tr(feedback)}
-        </p>
-      )}
-      {mode !== "demo" && (
-        <p className="auth-privacy">
-          {tr(
-            "Kabinetdə etdiyin əməliyyatlar qeyd olunur. Administrator maraq dəvətlərini və platformadakı yazışmaları görə bilir.",
-          )}
-        </p>
-      )}
       {mode === "demo" ? (
         <>
           <p>
@@ -258,14 +345,6 @@ export function AuthPanel({
                   password,
                   registering ? { name, kind, referral: code } : undefined,
                 );
-                if (!state) {
-                  setFeedback(
-                    registering
-                      ? "E-poçtdakı keçidi istənilən cihazda aç. Təsdiqdən sonra hesabına daxil ol."
-                      : "Əvvəlcə e-poçtunu təsdiqlə. Yeni keçid üçün qeydiyyat formasını eyni e-poçt və şifrə ilə doldur.",
-                  );
-                  return;
-                }
                 onAuthenticated(state);
               } else if (!cloud) {
                 await signin(mode, {
@@ -343,49 +422,31 @@ export function AuthPanel({
               >
                 <input
                   autoComplete="name"
+                  pattern=".*\S.*"
                   maxLength={80}
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
               </Field>
-              {kind === "student" && (
-                <Field label="Dəvət kodu (istəyə görə)">
-                  <input
-                    value={referral}
-                    maxLength={60}
-                    onChange={(e) => setReferral(e.target.value)}
-                    placeholder="HAZ-…"
-                  />
-                </Field>
-              )}
             </>
           )}
           <Field label="E-poçt">
             <input
               type="email"
-              autoComplete="email"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
               maxLength={254}
             />
           </Field>
-          <Field
-            label={mode === "register" ? "Şifrə (ən az 10 simvol)" : "Şifrə"}
-          >
-            <input
-              type="password"
-              autoComplete={
-                mode === "register" ? "new-password" : "current-password"
-              }
-              minLength={mode === "register" ? 10 : 1}
-              required
-              maxLength={200}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </Field>
+          <PasswordField
+            key={mode}
+            fresh={mode === "register"}
+            value={password}
+            change={setPassword}
+          />
           {mode === "login" && recoveryAvailable && (
             <button
               className="auth-forgot"
@@ -396,9 +457,41 @@ export function AuthPanel({
               {tr("Şifrəni unutdum")}
             </button>
           )}
+          {mode === "register" &&
+            kind === "student" &&
+            (showReferral ? (
+              <Field label="Dəvət kodu (istəyə görə)">
+                <input
+                  value={referral}
+                  maxLength={60}
+                  onChange={(e) => setReferral(e.target.value)}
+                  placeholder="HAZ-…"
+                />
+              </Field>
+            ) : (
+              <button
+                type="button"
+                className="show-referral"
+                onClick={() => setShowReferral(true)}
+              >
+                + {tr("Dəvət kodu (istəyə görə)")}
+              </button>
+            ))}
+          {feedback && (
+            <p role="alert" className="error">
+              {tr(feedback)}
+            </p>
+          )}
           <button className="button blue wide" disabled={a.busy || sending}>
             {mode === "register" ? tr("Hesabı yarat") : tr("Hesaba daxil ol")}
+            <ArrowRight aria-hidden="true" />
           </button>
+          <p className="auth-privacy">
+            <LockKeyhole aria-hidden="true" />
+            {tr(
+              "Kabinetdə etdiyin əməliyyatlar qeyd olunur. Administrator maraq dəvətlərini və platformadakı yazışmaları görə bilir.",
+            )}
+          </p>
         </form>
       )}
       {me && (

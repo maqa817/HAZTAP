@@ -7,17 +7,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import {
-  ArrowUpRight,
-  Coins,
-  Crown,
-  Gift,
-  Mail,
-  Paintbrush,
-  Ticket,
-  ShieldCheck,
-  Copy,
-} from "lucide-react";
+import { Mail, ShieldCheck } from "lucide-react";
 import { api, money } from "../shared/domain";
 import { useApp } from "./context";
 import { Field, Link } from "./ui";
@@ -25,7 +15,9 @@ import { Desk } from "./desk";
 import { cloud } from "./cloud";
 import { RecoveryForm } from "./auth";
 
-type Product = {
+import { BonusWallet, BonusExamples } from "./bonus";
+
+export type Product = {
   id: number;
   kind: string;
   title: string;
@@ -55,7 +47,10 @@ type Chat = {
     at: number;
   }[];
 };
-type Wallet = {
+export type Wallet = {
+  plan: { subject: string; completed: number } | null;
+  goal: number | null;
+  invited: number;
   points: number;
   referralPoints: number;
   catalog: Product[];
@@ -277,212 +272,33 @@ export function BonusPage() {
   const a = useApp(),
     me = a.state.me,
     u = useActions(),
-    { data: w, error } = useData<Wallet>(me ? "community" : "", u.version);
-  const keys = useRef<Record<number, string>>({}),
-    [receipt, setReceipt] = useState<Record<number, string>>({});
-  if (!me) return <Gate />;
-  if (!w) return <p role="status">{tr(error) || tr("Balans yüklənir…")}</p>;
-  const teacher = me.role === "teacher";
-  return (
-    <>
-      <div className="studio-mast">
-        <div>
-          <Coins />
-          <h1>{tr("Bonuslar")}</h1>
-          <p>{teacher ? tr("Profil emalatxanası") : tr("Sınaq imtahanları")}</p>
-        </div>
-        <Illustration name="award" />
-        <div className="point-counter">
-          <strong>{w.points}</strong>
-          <span>{tr("bonus xalı")}</span>
-        </div>
-      </div>
-      <Issue text={u.error} />
-      <section className="ref-card">
-        <div>
-          <h2>{tr("Dəvət kodun")}</h2>
-          <p>
-            {tr("Şagird qeydiyyatda kodunu istifadə edəndə ")}
-            {w.referralPoints}
-            {tr(" xal qazanırsan.")}
-          </p>
-        </div>
-        <div>
-          <code>{me.code}</code>
-          <button
-            className="iconbtn"
-            aria-label={tr("Dəvət kodunu kopyala")}
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(me.code);
-                a.notice("Dəvət kodu kopyalandı.");
-              } catch {
-                a.notice(me.code);
-              }
-            }}
-          >
-            <Copy />
-          </button>
-        </div>
-      </section>
-      <div className="reward-grid">
-        {w.catalog.map((s) => {
-          const Icon =
-              s.kind === "exam"
-                ? Ticket
-                : s.kind === "vip"
-                  ? Crown
-                  : s.kind === "pack"
-                    ? Coins
-                    : Paintbrush,
-            owned = s.kind === "theme" && w.rewards.some((r) => r.sku === s.id);
-          return (
-            <article
-              key={s.id}
-              className={"reward-card reward-" + (s.variant || s.kind)}
-            >
-              <div className="reward-object" aria-hidden="true">
-                <Icon />
-              </div>
-              <h2>{s.title}</h2>
-              <p>
-                {s.kind === "pack"
-                  ? money(s.price) + " · " + s.cost + " xal"
-                  : s.cost + " xal"}
-                {s.kind === "exam" && " · " + s.stock + tr(" kod mövcuddur")}
-              </p>
-              {s.kind === "vip" && (
-                <p>
-                  {tr(
-                    "Axtarış filtrlərinə uyğun qrupların VIP nişanı ilə önə çıxır.",
-                  )}
-                  {w.style &&
-                    w.style.vipUntil > Date.now() &&
-                    tr(" Bitmə vaxtı: ") + when(w.style.vipUntil)}
-                </p>
-              )}
-              {s.kind === "pack" ? (
-                <>
-                  <a href={s.link} target="_blank" rel="noreferrer">
-                    {tr("Ödəniş səhifəsi ")}
-                    <ArrowUpRight />
-                  </a>
-                  <form
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      if (
-                        await u.run("topup", {
-                          sku: s.id,
-                          evidence: receipt[s.id],
-                        })
-                      )
-                        setReceipt({ ...receipt, [s.id]: "" });
-                    }}
-                  >
-                    <Field label="Ödəniş qəbzinin nömrəsi">
-                      <input
-                        required
-                        maxLength={120}
-                        value={receipt[s.id] || ""}
-                        onChange={(e) =>
-                          setReceipt({ ...receipt, [s.id]: e.target.value })
-                        }
-                      />
-                    </Field>
-                    <button disabled={u.busy} className="button">
-                      {tr("Yoxlamaya göndər")}
-                    </button>
-                  </form>
-                </>
-              ) : owned ? (
-                <button
-                  className="button"
-                  disabled={u.busy || w.style?.theme === s.variant}
-                  onClick={() => u.run("theme", { theme: s.variant })}
-                >
-                  {w.style?.theme === s.variant
-                    ? tr("Profilində aktivdir")
-                    : tr("Temanı tətbiq et")}
-                </button>
-              ) : (
-                <button
-                  className="button dark"
-                  disabled={
-                    u.busy ||
-                    w.points < s.cost ||
-                    (s.kind === "exam" && !s.stock)
-                  }
-                  onClick={async () => {
-                    const key = (keys.current[s.id] ||= crypto.randomUUID());
-                    if (await u.run("redeem", { sku: s.id, key }))
-                      delete keys.current[s.id];
-                  }}
-                >
-                  {s.kind === "exam" && !s.stock
-                    ? tr("Kodlar gözlənilir")
-                    : w.points < s.cost
-                      ? tr("Xal çatmır")
-                      : s.kind === "exam"
-                        ? tr("İmtahan kodunu al")
-                        : tr("Aktivləşdir")}
-                </button>
-              )}
-            </article>
-          );
-        })}
-      </div>
-      {teacher && !w.catalog.some((s) => s.kind === "pack") && (
-        <p>{tr("Satış üçün xal paketi hələ əlavə edilməyib.")}</p>
-      )}
-      {teacher && w.style?.theme && w.style.theme !== "ink" && (
-        <button
-          className="textbtn"
-          onClick={() => u.run("theme", { theme: "ink" })}
-        >
-          {tr("Standart temaya qayıt")}
-        </button>
-      )}
-      {!!w.rewards.filter((r) => r.code).length && (
-        <section className="studio-panel">
-          <h2>{tr("İmtahan kodlarım")}</h2>
-          {w.rewards
-            .filter((r) => r.code)
-            .map((r) => (
-              <p key={r.id}>
-                {r.title} · <code>{r.code}</code>
-              </p>
-            ))}
-        </section>
-      )}
+    { data: w, error } = useData<Wallet>(
+      me && me.role !== "operator" && a.url.searchParams.get("numune") !== "1"
+        ? "community"
+        : "",
+      u.version,
+      60000,
+    );
+  const samples = a.state.teachers.filter((p) => p.sample);
+  if (a.url.searchParams.get("numune") === "1")
+    return <BonusExamples people={samples} />;
+  if (!me)
+    return (
+      <>
+        <Gate />
+        {samples.length > 0 && <BonusExamples people={samples} />}
+      </>
+    );
+  if (me.role === "operator")
+    return (
       <section className="studio-panel">
-        <h2>{tr("Xal tarixçəsi")}</h2>
-        {w.ledger.length ? (
-          w.ledger.map((l, i) => (
-            <div className="ledger-line" key={i}>
-              <span>
-                {l.reason}
-                <small>{when(l.at)}</small>
-              </span>
-              <b>
-                {l.delta > 0 ? "+" : ""}
-                {l.delta}
-              </b>
-            </div>
-          ))
-        ) : (
-          <p>{tr("İlk xalın dəvət qəbul ediləndə burada görünəcək.")}</p>
-        )}
-        {w.payments.map((p) => (
-          <p key={p.id}>
-            {tr("Qəbz № ")}
-            {p.id} · {p.points}
-            {tr(" xal · ")}
-            {money(p.price)} · {tr(status(p.status))}
-          </p>
-        ))}
+        <h1>{tr("Bonuslar")}</h1>
+        <Link to="/admin">{tr("İdarəetmə mərkəzi")}</Link>
+        {samples.length > 0 && <BonusExamples people={samples} />}
       </section>
-    </>
-  );
+    );
+  if (!w) return <p role="status">{tr(error) || tr("Balans yüklənir…")}</p>;
+  return <BonusWallet w={w} u={u} hasSamples={samples.length > 0} />;
 }
 function Conversation({ id, admin = false }: { id: number; admin?: boolean }) {
   const a = useApp(),
@@ -633,7 +449,9 @@ export function Inbox() {
               {mismatch
                 ? tr("Demo və şəxsi hesablar ayrı işləyir.")
                 : me.role === "family"
-                  ? tr("Müəllim dəvəti qəbul etdikdən sonra mesaj yaza bilərsən.")
+                  ? tr(
+                      "Müəllim dəvəti qəbul etdikdən sonra mesaj yaza bilərsən.",
+                    )
                   : tr("Dəvəti şagird hesabı göndərir.")}
             </p>
           </div>

@@ -1,3 +1,4 @@
+import { isSample } from "./bonus-samples.mjs";
 import { audit, DAY, insert, now } from "./db.mjs";
 
 function requireThat(ok, message, status = 400) {
@@ -35,7 +36,7 @@ export function referral(db, raw) {
       "SELECT a.id FROM accounts a LEFT JOIN logins l ON l.account=a.id WHERE a.code=? AND a.role!='operator' AND coalesce(l.kind,'student')!='guardian' AND NOT EXISTS(SELECT 1 FROM restrictions WHERE account=a.id)",
     )
     .get(code);
-  requireThat(ref, "Dəvət kodu tapılmadı.");
+  requireThat(ref && !isSample(ref.id), "Dəvət kodu tapılmadı.");
   return ref.id;
 }
 export function rewardRegistration(db, account, ref) {
@@ -68,6 +69,7 @@ export function decorate(db, state, a) {
   );
   for (const teacher of state.teachers) {
     const s = styles.get(teacher.id);
+    if (isSample(teacher.id)) teacher.sample = true;
     teacher.theme = s?.theme || "ink";
     teacher.vip = !!s && s.vipUntil > now();
     const contact =
@@ -104,6 +106,9 @@ export function community(db, a) {
         : "('')";
   return {
     points: balance(db, a.id),
+    plan: role === "family" ? db.prepare("SELECT subject,completed FROM study_plans WHERE account=?").get(a.id) || null : null,
+    goal: db.prepare("SELECT sku FROM bonus_goals WHERE account=?").get(a.id)?.sku ?? null,
+    invited: db.prepare("SELECT count(*) n FROM accounts WHERE referrer=?").get(a.id).n,
     referralPoints: db
       .prepare("SELECT referralPoints FROM community_settings")
       .get().referralPoints,
@@ -212,9 +217,21 @@ export function communityAction(db, a, op, p) {
       .prepare("SELECT * FROM shop WHERE id=? AND active=1")
       .get(integer(p.sku, 1, 100000000));
   let ref = "";
-  if (op === "invite") {
+  if (op === "studyPlan") {
+    allow(student);
+    db.prepare("INSERT INTO study_plans(account,subject,completed) VALUES(?,?,?) ON CONFLICT(account) DO UPDATE SET subject=excluded.subject,completed=excluded.completed")
+      .run(a.id,field(p.subject,60),integer(p.completed,0,127));
+    ref=a.id;
+  } else if (op === "goal") {
+    const s = item();
+    requireThat(s, "Mükafat mövcud deyil.");
+    allow((s.kind === "exam" && student) || (["vip", "theme"].includes(s.kind) && teacher));
+    db.prepare("INSERT INTO bonus_goals(account,sku) VALUES(?,?) ON CONFLICT(account) DO UPDATE SET sku=excluded.sku").run(a.id,s.id);
+    ref=s.id;
+  } else if (op === "invite") {
     allow(student);
     const id = field(p.teacher, 80);
+    allow(!isSample(id));
     requireThat(
       db
         .prepare(
@@ -316,6 +333,7 @@ export function communityAction(db, a, op, p) {
       requireThat(prior.sku === s.id, "Sorğu uyğun gəlmir.");
       return {};
     }
+    if (p.cost !== undefined) requireThat(p.cost === s.cost, "Qiymət dəyişib. Səhifəni yenilə.", 409);
     if (s.kind === "theme")
       requireThat(
         !db
@@ -349,6 +367,7 @@ export function communityAction(db, a, op, p) {
       req: key,
     });
     credit(db, a.id, -s.cost, s.title, "reward:" + ref);
+    db.prepare("DELETE FROM bonus_goals WHERE account=? AND sku=?").run(a.id,s.id);
     if (voucher)
       db.prepare("UPDATE vouchers SET redeemed=? WHERE id=?").run(
         ref,

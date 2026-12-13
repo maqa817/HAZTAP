@@ -323,3 +323,88 @@ test("Firebase registration needs a valid active UID but no email verification",
   });
   await assert.rejects(verify(), { status: 409 });
 });
+
+test("bonus goals and plans are private, costs checked, VIP extends and themes are reusable", async (t) => {
+  const f = await fixture();
+  t.after(f.close);
+  const teacher = await f.login("t1"),
+    student = await f.login("family"),
+    admin = await f.login("operator");
+  const wallet = async (token) =>
+    (await f.request("community", null, token)).data;
+  const act = (token, op, p) =>
+    f.request("community-action", { op, ...p }, token);
+  assert.equal((await act(student, "goal", { sku: 3 })).status, 403);
+  assert.equal((await act(teacher, "goal", { sku: 4 })).status, 403);
+  assert.equal((await act(student, "goal", { sku: 4 })).status, 200);
+  assert.equal(
+    (await act(student, "studyPlan", { subject: "Faiz", completed: 5 })).status,
+    200,
+  );
+  assert.equal(
+    (await act(student, "studyPlan", { subject: "Faiz", completed: 128 }))
+      .status,
+    400,
+  );
+  assert.equal(
+    (await act(teacher, "studyPlan", { subject: "Faiz", completed: 0 })).status,
+    403,
+  );
+  assert.deepEqual((await wallet(student)).plan, {
+    subject: "Faiz",
+    completed: 5,
+  });
+  assert.equal((await wallet(student)).goal, 4);
+  assert.equal((await wallet(teacher)).plan, null);
+  assert.equal((await wallet(teacher)).goal, null);
+  const amount = (await wallet(teacher)).points;
+  assert.equal(
+    (
+      await act(admin, "adjust", {
+        account: "t1",
+        delta: 400,
+        reason: "Test credit",
+        key: "bonus-coverage",
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await act(teacher, "redeem", { sku: 3, cost: 1, key: "stale" })).status,
+    409,
+  );
+  assert.equal((await wallet(teacher)).points, amount + 400);
+  assert.equal((await act(teacher, "goal", { sku: 3 })).status, 200);
+  for (const key of ["first", "first"])
+    assert.equal(
+      (await act(teacher, "redeem", { sku: 3, cost: 100, key })).status,
+      200,
+    );
+  const first = await wallet(teacher);
+  assert.equal(first.goal, null);
+  assert.equal(first.points, amount + 300);
+  await act(teacher, "redeem", { sku: 3, cost: 100, key: "second" });
+  assert.equal(
+    (await wallet(teacher)).style.vipUntil,
+    first.style.vipUntil + 7 * 86400000,
+  );
+  for (const variant of ["cobalt", "copper", "pine", "violet"]) {
+    const item = first.catalog.find((s) => s.variant === variant);
+    assert.equal(
+      (
+        await act(teacher, "redeem", {
+          sku: item.id,
+          cost: item.cost,
+          key: variant,
+        })
+      ).status,
+      200,
+    );
+    assert.equal((await wallet(teacher)).style.theme, variant);
+  }
+  for (const theme of ["ink", "pine", "violet"]) {
+    assert.equal((await act(teacher, "theme", { theme })).status, 200);
+    assert.equal((await wallet(teacher)).style.theme, theme);
+  }
+  assert.equal((await wallet(teacher)).points, amount);
+});

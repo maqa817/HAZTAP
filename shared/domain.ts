@@ -1,5 +1,6 @@
 export type Role = "family" | "teacher" | "operator";
 export type Person = {
+  sample?: boolean;
   sectors?: string[];
   theme?: string;
   vip?: boolean;

@@ -186,22 +186,24 @@ export function TeacherDirectory() {
     groups.push(group);
     byTeacher.set(group.teacher, groups);
   }
-  const people = a.state.teachers.filter((person) => {
-    const groups = byTeacher.get(person.id);
-    return (
-      groups &&
-      matchesQuery(value, [
-        person.name,
-        ...groups.flatMap((g) => [
-          g.title,
-          g.subject,
-          tr(g.subject),
-          g.area,
-          tr(g.area),
-        ]),
-      ])
-    );
-  });
+  const people = a.state.teachers
+    .filter((person) => {
+      const groups = byTeacher.get(person.id);
+      return (
+        groups &&
+        matchesQuery(value, [
+          person.name,
+          ...groups.flatMap((g) => [
+            g.title,
+            g.subject,
+            tr(g.subject),
+            g.area,
+            tr(g.area),
+          ]),
+        ])
+      );
+    })
+    .sort((a, b) => Number(Boolean(b.vip)) - Number(Boolean(a.vip)));
   return (
     <section className="directory">
       <div className="directory-hero">
@@ -233,6 +235,11 @@ export function TeacherDirectory() {
         </div>
         <Illustration name="teacher" />
       </div>
+      {a.state.teachers.some((p) => p.sample) && (
+        <Link className="sample-access" to="/bonuslar?numune=1">
+          {tr("VIP və tema nümunələri")} <ArrowRight />
+        </Link>
+      )}
       <div className="directory-grid">
         {people.map((person) => {
           const groups = byTeacher.get(person.id)!;
@@ -252,7 +259,10 @@ export function TeacherDirectory() {
             max = Math.max(...prices);
           return (
             <article key={person.id} className="teacher-card" data-art={cover}>
-              <div className="teacher-banner">
+              <div className={"teacher-banner theme-" + person.theme}>
+                {person.vip && (
+                  <span className="vip-label">{tr("VIP müəllim")}</span>
+                )}
                 <TeacherAvatar p={person} />
                 <Illustration name={cover} />
               </div>
@@ -322,7 +332,7 @@ export function TeacherDirectory() {
 
 export function Teacher({ p }: { p: TeacherPage }) {
   const a = useApp(),
-    [tab, setTab] = useState("groups"),
+    [tab, setTab] = useState(p.sample ? "posts" : "groups"),
     [copy, setCopy] = useState(false);
   const groups = a.state.groups
     .filter((g) => g.teacher === p.id && g.status === "active")
@@ -388,7 +398,7 @@ export function Teacher({ p }: { p: TeacherPage }) {
           <TeacherAvatar p={p} />
           <div>
             <div className="folio-label">
-              {/^t[123]$/.test(p.id)
+              {p.sample || /^t[123]$/.test(p.id)
                 ? tr("Nümunə müəllim profili")
                 : tr("Müəllim profili")}
             </div>
@@ -418,7 +428,13 @@ export function Teacher({ p }: { p: TeacherPage }) {
         {p.vip && <span className="vip-label">{tr("VIP müəllim")}</span>}
         <Illustration name={subjectArt(subjects[0] || "")} />
       </section>
-      {(!a.state.me || a.state.me.role === "family") && (
+      {p.sample && (
+        <Link className="sample-access" to="/bonuslar?numune=1">
+          <ArrowLeft />
+          {tr("VIP və tema nümunələri")}
+        </Link>
+      )}
+      {!p.sample && (!a.state.me || a.state.me.role === "family") && (
         <div className="contact-strip">
           <div>
             <strong>{tr("Müəllimlə danış")}</strong>

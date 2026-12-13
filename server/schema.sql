@@ -37,5 +37,9 @@ CREATE TABLE IF NOT EXISTS community_settings(id INTEGER PRIMARY KEY CHECK(id=1)
 INSERT OR IGNORE INTO community_settings VALUES(1,25);
 INSERT OR IGNORE INTO shop(id,kind,title,cost,variant) VALUES(1,'theme','Kobalt studiyası',50,'cobalt'),(2,'theme','Mis emalatxanası',50,'copper'),(3,'vip','7 günlük VIP yerləşdirmə',100,'7'),(4,'exam','DİM sınaq imtahanı',100,''),(5,'exam','Güvən sınaq imtahanı',100,'');
 CREATE TABLE IF NOT EXISTS interest_context(thread INTEGER PRIMARY KEY REFERENCES conversations,gid INTEGER NOT NULL REFERENCES groups);
+CREATE TABLE IF NOT EXISTS study_plans(account TEXT PRIMARY KEY REFERENCES accounts ON DELETE CASCADE, subject TEXT NOT NULL, completed INTEGER NOT NULL CHECK (completed BETWEEN 0 AND 127));
+CREATE TABLE IF NOT EXISTS bonus_goals(account TEXT PRIMARY KEY REFERENCES accounts ON DELETE CASCADE, sku INTEGER NOT NULL REFERENCES shop);
+INSERT INTO shop(kind,title,cost,variant) SELECT 'theme','Şam meşəsi',50,'pine' WHERE NOT EXISTS(SELECT 1 FROM shop WHERE kind='theme' AND variant='pine');
+INSERT INTO shop(kind,title,cost,variant) SELECT 'theme','Bənövşə',50,'violet' WHERE NOT EXISTS(SELECT 1 FROM shop WHERE kind='theme' AND variant='violet');
 PRAGMA user_version=6;
 

@@ -52,11 +52,49 @@ try {
     .getByRole("cell", { name: "12", exact: true })
     .waitFor();
   await learner.goto(f.url + "/bonuslar");
+  await learner.locator(".study-plan summary").click();
+  await learner.getByLabel("Fənn və ya mövzu").fill("Kəsrlər");
+  await learner.locator(".study-body input[type=checkbox]").first().check();
+  await learner.getByRole("button", { name: "Planı saxla" }).click();
+  await learner
+    .getByRole("button", { name: "Planı saxla" })
+    .evaluate((el) => el.blur());
+  await learner.locator(".study-body button.blue:disabled").waitFor();
+  await learner
+    .getByRole("button", { name: "Hədəf seç · Güvən sınaq imtahanı" })
+    .click();
+  await learner.locator(".goal h2").getByText("Güvən sınaq imtahanı").waitFor();
+  await learner.reload();
+  await learner.locator(".goal h2").getByText("Güvən sınaq imtahanı").waitFor();
+  await learner.locator(".study-plan summary").click();
+  assert.equal(
+    await learner.getByLabel("Fənn və ya mövzu").inputValue(),
+    "Kəsrlər",
+  );
+  assert.ok(
+    await learner
+      .locator(".study-body input[type=checkbox]")
+      .first()
+      .isChecked(),
+  );
   const reward = learner
     .locator("article")
     .filter({ hasText: "Sınaq yoxlaması" });
   await reward.getByRole("button", { name: "İmtahan kodunu al" }).click();
+  await learner
+    .getByRole("dialog")
+    .getByRole("button", { name: "Təsdiqlə", exact: true })
+    .click();
   await learner.getByText("UI-EXAM-CODE").waitFor();
+  await teacher.goto(f.url + "/bonuslar");
+  await teacher.getByRole("button", { name: "Hədəf seç · Şam meşəsi" }).click();
+  await teacher.locator(".goal h2").getByText("Şam meşəsi").waitFor();
+  for (const page of [teacher, learner])
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
   await learner.goto(f.url + "/mesajlar?muellim=t1&qrup=1");
   await learner.getByRole("button", { name: "Maraq dəvəti göndər" }).click();
   await teacher.goto(f.url + "/mesajlar");

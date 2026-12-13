@@ -1,3 +1,4 @@
+import { isSample } from "./bonus-samples.mjs";
 import { randomUUID } from "node:crypto";
 import curriculum from "../shared/curriculum.json" with { type: "json" };
 import { matchesMediaType, teachers, updatePortfolio } from "./portfolio.mjs";
@@ -481,6 +482,7 @@ export function command(db, a, op, p) {
       return {};
     }
     if (op === "saveGroup") {
+      owns(!isSample(a.id));
       const old = p.gid ? group(db, p.gid) : null;
       owns((teacher && (!old || old.teacher === a.id)) || (operator && !!old));
       const days = [...new Set(short(p.days).split(","))].sort();

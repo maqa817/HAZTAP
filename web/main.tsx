@@ -40,6 +40,7 @@ import "./mobile.css";
 import "./city.css";
 import "./edition.css";
 import "./auth.css";
+import "./bonus.css";
 function App() {
   const [language, setLanguage] = useState(siteLanguage);
   const [lastRequest, setLastRequest] = useState<{
@@ -95,6 +96,10 @@ function App() {
   };
   useEffect(() => {
     reload();
+    if (/^HAZ-[A-Z0-9-]{1,56}$/i.test(new URLSearchParams(location.search).get("ref") || "") && !firebaseAuth?.currentUser && !cloud) {
+      setInitialAuth("register");
+      setAccount(true);
+    }
     const pop = () => {
         setUrl(new URL(location.href));
         if (location.pathname === "/")

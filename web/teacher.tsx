@@ -374,13 +374,21 @@ export function Teacher({ p }: { p: TeacherPage }) {
     <Link
       className="back"
       to={
-        directory
-          ? "/muellimler" + (query ? "?q=" + encodeURIComponent(query) : "")
-          : a.backSearch
+        p.sample
+          ? "/bonuslar?numune=1"
+          : directory
+            ? "/muellimler" + (query ? "?q=" + encodeURIComponent(query) : "")
+            : a.backSearch
       }
     >
       <ArrowLeft />
-      {tr(directory ? "Müəllimlər" : "Dərs cədvəlinə qayıt")}
+      {tr(
+        p.sample
+          ? "VIP və tema nümunələri"
+          : directory
+            ? "Müəllimlər"
+            : "Dərs cədvəlinə qayıt",
+      )}
     </Link>
   );
   return (
@@ -428,12 +436,6 @@ export function Teacher({ p }: { p: TeacherPage }) {
         {p.vip && <span className="vip-label">{tr("VIP müəllim")}</span>}
         <Illustration name={subjectArt(subjects[0] || "")} />
       </section>
-      {p.sample && (
-        <Link className="sample-access" to="/bonuslar?numune=1">
-          <ArrowLeft />
-          {tr("VIP və tema nümunələri")}
-        </Link>
-      )}
       {!p.sample && (!a.state.me || a.state.me.role === "family") && (
         <div className="contact-strip">
           <div>

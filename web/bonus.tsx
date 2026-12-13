@@ -271,6 +271,32 @@ export function BonusWallet({
             <span>
               <Target />
               {tr("Hədəfim")}
+              {catalog.filter((s) => !owned(s)).length > 1 && (
+                <select
+                  className="goal-select"
+                  aria-label={tr("Hədəf seç")}
+                  disabled={u.busy}
+                  value=""
+                  onChange={(e) =>
+                    u.run("goal", { sku: Number(e.target.value) })
+                  }
+                >
+                  <option disabled value="">
+                    {tr("Hədəf seç")}
+                  </option>
+                  {catalog
+                    .filter((s) => !owned(s))
+                    .map((s) => (
+                      <option
+                        key={s.id}
+                        value={s.id}
+                        disabled={goal.id === s.id}
+                      >
+                        {tr(s.title)}
+                      </option>
+                    ))}
+                </select>
+              )}
             </span>
             <h2>{tr(goal.title)}</h2>
             {goal.kind === "exam" && !goal.stock && (

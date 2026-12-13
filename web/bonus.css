@@ -556,3 +556,27 @@
     appearance: auto;
   }
 }
+
+.goal-select {
+  max-width: 54%;
+  min-width: 0;
+  margin-left: auto;
+  border: 1px solid #bccbdc;
+  background: white;
+  color: var(--blue);
+  border-radius: 8px;
+  padding: 6px;
+  min-height: 44px;
+  font-size: 0.88rem;
+  text-overflow: ellipsis;
+}
+.goal > span {
+  min-width: 0;
+}
+.goal {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.goal h2 {
+  overflow-wrap: anywhere;
+}

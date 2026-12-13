@@ -19,7 +19,8 @@ ENV NODE_ENV=production HAZTAP_HOST=0.0.0.0 PORT=4173 HAZTAP_ACCOUNTS_DB=/data/a
 COPY --from=build /app/dist ./dist
 COPY --from=runtime-deps /app/node_modules ./node_modules
 COPY server ./server
-COPY shared/curriculum.json ./shared/curriculum.json
+COPY shared/curriculum.json shared/terms.json ./shared/
+RUN node --input-type=module -e "import './server/http.mjs'"
 RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 4173

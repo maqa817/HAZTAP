@@ -9,6 +9,8 @@ export function database(path = process.env.HAZTAP_DB || "data/haztap.sqlite") {
   if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
   db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
+  if (!db.prepare("PRAGMA table_info(pending_firebase_profiles)").all().some(c => c.name === "termsVersion"))
+    db.exec("ALTER TABLE pending_firebase_profiles ADD COLUMN termsVersion TEXT");
   return db;
 }
 export function tx(db, work) {

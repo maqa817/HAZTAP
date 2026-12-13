@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Text, TextInput, Pressable, View, StyleSheet } from "react-native";
+import terms from "../shared/terms.json";
 export function AccountForm({
   submit,
   busy,
@@ -10,18 +11,25 @@ export function AccountForm({
   recovery?: boolean;
 }) {
   const [mode, setMode] = useState("login"),
+    [accepted, setAccepted] = useState(false),
+    [readingTerms, setReadingTerms] = useState(false),
     [kind, setKind] = useState("student"),
     [name, setName] = useState(""),
     [referral, setReferral] = useState(""),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState("");
-  const choice = (label: string, onPress: () => void, active = false) => (
+  const choice = (
+    label: string,
+    onPress: () => void,
+    active = false,
+    disabled = busy,
+  ) => (
     <Pressable
       key={label}
       accessibilityRole="button"
-      accessibilityState={{ selected: active, disabled: busy }}
-      disabled={busy}
-      style={[s.button, active && s.primary]}
+      accessibilityState={{ selected: active, disabled }}
+      disabled={disabled}
+      style={[s.button, active && s.primary, disabled && { opacity: 0.5 }]}
       onPress={onPress}
     >
       <Text style={active ? s.white : s.text}>{label}</Text>
@@ -57,9 +65,9 @@ export function AccountForm({
               onChangeText={setReferral}
             />
           )}
-          <Text style={s.label}>Ad və ya ləqəb</Text>
+          <Text style={s.label}>Ad</Text>
           <TextInput
-            accessibilityLabel="Ad və ya ləqəb"
+            accessibilityLabel="Ad"
             style={s.input}
             value={name}
             onChangeText={setName}
@@ -80,9 +88,7 @@ export function AccountForm({
       />
       {mode !== "recovery" && (
         <>
-          <Text style={s.label}>
-            {mode === "login" ? "Şifrə" : "Şifrə (ən az 10 simvol)"}
-          </Text>
+          <Text style={s.label}>Şifrə</Text>
           <TextInput
             accessibilityLabel="Şifrə"
             style={s.input}
@@ -96,14 +102,61 @@ export function AccountForm({
           />
         </>
       )}
+      {mode === "register" && (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: readingTerms }}
+            onPress={() => setReadingTerms(!readingTerms)}
+            style={s.termsButton}
+          >
+            <Text style={s.link}>
+              {readingTerms ? "Şərtləri gizlət" : "İstifadə şərtlərini oxu"}
+            </Text>
+          </Pressable>
+          {readingTerms && (
+            <>
+              <Text style={s.text}>{terms.version}</Text>
+              {terms.az.map(([heading, body]) => (
+                <View key={heading}>
+                  <Text style={s.label}>{heading}</Text>
+                  <Text style={s.text}>{body}</Text>
+                </View>
+              ))}
+            </>
+          )}
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityLabel="İstifadə şərtlərini qəbul edirəm"
+            accessibilityState={{ checked: accepted }}
+            onPress={() => setAccepted(!accepted)}
+            disabled={busy}
+            style={s.termsButton}
+          >
+            <Text style={s.label}>
+              {accepted ? "☑" : "☐"} İstifadə şərtlərini qəbul edirəm
+            </Text>
+          </Pressable>
+        </>
+      )}
       {choice(
         mode === "login"
           ? "Hesaba daxil ol"
           : mode === "register"
             ? "Hesabı yarat"
             : "Bərpa keçidi göndər",
-        () => submit(mode, { kind, email, password, name, referral }),
+        () =>
+          submit(mode, {
+            kind,
+            email,
+            password,
+            name,
+            referral,
+            termsVersion:
+              mode === "register" && accepted ? terms.version : undefined,
+          }),
         true,
+        busy || (mode === "register" && !accepted),
       )}
     </View>
   );
@@ -116,6 +169,12 @@ const s = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     borderColor: "#cbd3df",
+  },
+  termsButton: { minHeight: 44, justifyContent: "center" },
+  link: {
+    color: "#1b4786",
+    fontWeight: "600",
+    textDecorationLine: "underline",
   },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   button: {

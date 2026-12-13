@@ -248,7 +248,7 @@ export function PasswordPage() {
               required
               autoComplete="new-password"
               type="password"
-              minLength={10}
+              minLength={8}
               maxLength={200}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -504,10 +504,7 @@ function Conversation({ id, admin = false }: { id: number; admin?: boolean }) {
         {t.learnerName} ↔ {t.teacherName}
       </h2>
       {t.groupTitle && <p>{t.groupTitle}</p>}
-      <p>
-        {tr(status(t.status))}
-        {tr(" · Administrator dəvətləri və yazışmaları görə bilir.")}
-      </p>
+      <p>{tr(status(t.status))}</p>
       <Issue text={u.error} />
       {t.status === "pending" && a.state.me?.id === t.teacher && (
         <div className="actions">
@@ -636,9 +633,7 @@ export function Inbox() {
               {mismatch
                 ? tr("Demo və şəxsi hesablar ayrı işləyir.")
                 : me.role === "family"
-                  ? tr(
-                      "Müəllim dəvəti qəbul etdikdən sonra mesaj yaza bilərsən. Administrator yazışmaları görə bilir.",
-                    )
+                  ? tr("Müəllim dəvəti qəbul etdikdən sonra mesaj yaza bilərsən.")
                   : tr("Dəvəti şagird hesabı göndərir.")}
             </p>
           </div>

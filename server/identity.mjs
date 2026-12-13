@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { insert, audit, tx } from "./db.mjs";
 import { referral, rewardRegistration } from "./community.mjs";
 import { fail } from "./service.mjs";
+import { requireTerms } from "./terms.mjs";
 const derive = promisify(scrypt);
 const key = (p, s) =>
   derive(p, s, 64, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
@@ -17,6 +18,7 @@ export async function register(db, p, owner = false) {
   const kind = owner ? "owner" : p.kind;
   if (!["student", "teacher", ...(owner ? ["owner"] : [])].includes(kind))
     fail("Hesab növünü seçin.");
+  if (!owner) requireTerms(p.termsVersion);
   const email = cleanEmail(p.email),
     name = String(p.name || "").trim();
   if (
@@ -28,10 +30,10 @@ export async function register(db, p, owner = false) {
     fail("Adınızı və e-poçt ünvanınızı yoxlayın.");
   if (
     typeof p.password !== "string" ||
-    p.password.length < 10 ||
+    p.password.length < 8 ||
     p.password.length > 200
   )
-    fail("Şifrə 10–200 simvoldan ibarət olmalıdır.");
+    fail("Şifrə 8–200 simvoldan ibarət olmalıdır.");
   const salt = randomBytes(16).toString("hex"),
     hash = (await key(p.password, salt)).toString("hex");
   return tx(db, () => {
@@ -78,6 +80,7 @@ export async function register(db, p, owner = false) {
     if (kind === "student")
       rewardRegistration(db, id, referral(db, p.referral));
     audit(db, id, "register", kind);
+    if (!owner) audit(db, id, "acceptTerms", p.termsVersion);
     return id;
   });
 }

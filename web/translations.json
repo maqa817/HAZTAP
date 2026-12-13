@@ -239,24 +239,20 @@
     "Explore HAZTAP as a family, teacher or operator.",
     "Посмотрите, как HAZTAP работает для семьи, преподавателя или оператора."
   ],
-  "Kabinetdə etdiyin əməliyyatlar qeyd olunur. Administrator maraq dəvətlərini və platformadakı yazışmaları görə bilir.": [
-    "Dashboard activity is logged. Administrators can view chat requests and conversations on the platform.",
-    "Действия в кабинете записываются. Администратор видит запросы на общение и переписку на платформе."
-  ],
+  "İstifadə şərtləri": ["Terms of Use", "Условия использования"],
+  "İstifadə şərtlərini qəbul edirəm": ["I accept the Terms of Use", "Я принимаю условия использования"],
+  "Şərtləri oxu": ["Read terms", "Читать условия"],
+  "Qeydiyyata qayıt": ["Back to sign-up", "Вернуться к регистрации"],
+  "Qeydiyyat üçün istifadə şərtlərini qəbul et.": ["Accept the Terms of Use to sign up.", "Для регистрации примите условия использования."],
   "Hesab növü": ["Account type", "Тип аккаунта"],
   "Şagird": ["Student", "Ученик"],
   "Müəllim": ["Teacher", "Преподаватель"],
-  "Ad və ya ləqəb": ["Name or nickname", "Имя или псевдоним"],
   "Ad və soyad": ["Full name", "Имя и фамилия"],
   "Dəvət kodu (istəyə görə)": [
     "Referral code (optional)",
     "Реферальный код (необязательно)"
   ],
   "E-poçt": ["Email", "Электронная почта"],
-  "Şifrə (ən az 10 simvol)": [
-    "Password (at least 10 characters)",
-    "Пароль (не менее 10 символов)"
-  ],
   "Şifrə": ["Password", "Пароль"],
   "Bərpa məktubunu göndər": [
     "Send recovery email",
@@ -564,10 +560,6 @@
   "Qəbz №": ["Receipt no.", "Квитанция №"],
   "xal ·": ["points ·", "баллов ·"],
   "Yazışma yüklənir…": ["Loading conversation…", "Загружаем переписку…"],
-  "· Administrator dəvətləri və yazışmaları görə bilir.": [
-    "· Administrators can read requests and conversations.",
-    "· Администратор видит приглашения и переписку."
-  ],
   "Dəvəti qəbul et": ["Accept request", "Принять приглашение"],
   "Dəvəti rədd et": ["Decline request", "Отклонить приглашение"],
   "Əvvəlki mesajlar": ["Earlier messages", "Предыдущие сообщения"],
@@ -583,9 +575,9 @@
     "Demo and personal accounts operate separately.",
     "Демоаккаунты и личные аккаунты работают раздельно."
   ],
-  "Müəllim dəvəti qəbul etdikdən sonra mesaj yaza bilərsən. Administrator yazışmaları görə bilir.": [
-    "You can message the teacher once they accept. Administrators can read conversations.",
-    "После принятия приглашения вы сможете написать преподавателю. Администратор видит переписку."
+  "Müəllim dəvəti qəbul etdikdən sonra mesaj yaza bilərsən.": [
+    "You can message the teacher once they accept.",
+    "После принятия приглашения вы сможете написать преподавателю."
   ],
   "Dəvəti şagird hesabı göndərir.": [
     "Send a request from a student account.",
@@ -813,9 +805,9 @@
     "Save student profile",
     "Сохранить профиль ученика"
   ],
-  "Şagirdin adı və ya ləqəbi": [
-    "Student name or nickname",
-    "Имя или псевдоним ученика"
+  "Şagirdin adı": [
+    "Student name",
+    "Имя ученика"
   ],
   "Şagird əlavə et": ["Add student", "Добавить ученика"],
   "Dəvət kodunuz": ["Your referral code", "Ваш реферальный код"],

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { tx, audit, insert } from "./db.mjs";
 import { referral, rewardRegistration } from "./community.mjs";
 import { fail } from "./service.mjs";
+import { requireTerms } from "./terms.mjs";
 export function cloudConfig() {
   const { HAZTAP_FIREBASE_PROJECT_ID: projectId, HAZTAP_FIREBASE_API_KEY: apiKey, HAZTAP_FIREBASE_AUTH_DOMAIN: authDomain } = process.env;
   if (projectId || apiKey || authDomain) {
@@ -89,6 +90,7 @@ async function firebaseUser(config, token) {
 }
 
 export async function stageFirebaseProfile(db, config, token, input) {
+  requireTerms(input.termsVersion);
   const user = await firebaseUser(config, token);
   if (!user.email) fail("E-poçtla qeydiyyat tələb olunur.", 403);
   const uid = `${config.projectId}:${user.uid}`;
@@ -98,8 +100,9 @@ export async function stageFirebaseProfile(db, config, token, input) {
   tx(db, () => {
     if (db.prepare("SELECT 1 FROM external_users WHERE uid=?").get(uid)) return;
     if (code && input.kind === "student") referral(db, code);
-    db.prepare("INSERT OR IGNORE INTO pending_firebase_profiles (uid,name,kind,referral) VALUES (?,?,?,?)")
-      .run(uid, name, input.kind, input.kind === "student" ? code : "");
+    db.prepare(`INSERT INTO pending_firebase_profiles (uid,name,kind,referral,termsVersion) VALUES (?,?,?,?,?)
+      ON CONFLICT(uid) DO UPDATE SET termsVersion=excluded.termsVersion`)
+      .run(uid, name, input.kind, input.kind === "student" ? code : "", input.termsVersion);
   });
 }
 
@@ -134,13 +137,14 @@ export async function verifiedAccount(db, config, token) {
         fail("Administrator girişi bağlıdır.", 403);
       return known;
     }
-    const meta = (firebase ? db.prepare("SELECT name,kind,referral FROM pending_firebase_profiles WHERE uid=?").get(user.id) : user.user_metadata) || {},
+    const meta = (firebase ? db.prepare("SELECT name,kind,referral,termsVersion FROM pending_firebase_profiles WHERE uid=?").get(user.id) : user.user_metadata) || {},
       kind = owner ? "owner" : meta.kind;
     if (
       !["owner", "student", "teacher"].includes(kind) ||
       (!owner && kind === "owner")
     )
       fail("Şagird və ya müəllim hesabı seçin.");
+    if (!owner) requireTerms(meta.termsVersion);
     const id = firebase ? "firebase-" + randomBytes(16).toString("hex") : user.id,
       role = owner ? "operator" : kind === "teacher" ? "teacher" : "family";
     const name =
@@ -189,6 +193,7 @@ export async function verifiedAccount(db, config, token) {
       rewardRegistration(db, id, ref);
     }
     audit(db, id, "register", kind);
+    if (!owner) audit(db, id, "acceptTerms", meta.termsVersion);
     if (firebase) db.prepare("DELETE FROM pending_firebase_profiles WHERE uid=?").run(user.id);
     return db.prepare("SELECT * FROM accounts WHERE id=?").get(id);
   });

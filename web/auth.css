@@ -139,20 +139,89 @@ dialog.auth-dialog {
   font-size: 1rem;
   gap: 10px;
 }
-.auth-dialog .auth-privacy {
+.terms-consent {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 0.8rem;
-  line-height: 1.5;
-  color: var(--muted);
-  margin: 18px 0 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 10px;
+  font-size: 0.91rem;
+  margin: 0 0 14px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
 }
-.auth-privacy svg {
-  width: 15px;
-  height: 15px;
-  margin-top: 2px;
+.terms-consent label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.terms-consent input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--blue);
   flex: none;
+  margin: 0;
+}
+.terms-consent button {
+  font-weight: 650;
+  min-height: 44px;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--blue);
+}
+.terms-dialog {
+  width: min(600px, 100%);
+  overscroll-behavior: contain;
+}
+.terms-dialog .sheet > .section-head {
+  position: sticky;
+  top: 0;
+  padding: 10px 0;
+  background: white;
+  margin-bottom: 4px;
+}
+.terms-dialog .sheet {
+  padding-top: 0;
+}
+.terms-page {
+  max-width: 700px;
+  margin: 24px auto;
+  padding: clamp(18px, 4vw, 40px);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.terms-page h1 {
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+  margin-bottom: 8px;
+}
+.terms-text time {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.terms-text section {
+  margin-block: 22px;
+}
+.terms-text h3 {
+  font-size: 1.12rem;
+  margin: 0 0 5px;
+}
+.terms-text p {
+  margin: 0;
+  line-height: 1.6;
+}
+footer.shell {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+footer.shell > a {
+  font-size: 0.91rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 .reset-code summary {
   color: var(--blue);

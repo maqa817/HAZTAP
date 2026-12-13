@@ -1,8 +1,41 @@
+import terms from "../shared/terms.json" with { type: "json" };
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fixture } from "./harness.mjs";
 import { register } from "../server/identity.mjs";
 import { search } from "../shared/domain.ts";
+test("registration rejects seven characters and accepts eight", async (t) => {
+  const f = await fixture();
+  t.after(f.close);
+  const profile = {
+    kind: "student",
+    name: "Test",
+    email: "length@example.invalid",
+    termsVersion: terms.version,
+  };
+  await assert.rejects(
+    register(f.personalDb, { ...profile, password: "Try123!" }),
+    { status: 400 },
+  );
+  for (const termsVersion of [undefined, false, true, "outdated"]) {
+    const result = await f.request("register", {
+      ...profile,
+      password: "Try1234!",
+      termsVersion,
+    });
+    assert.equal(result.status, 400);
+  }
+  const id = await register(f.personalDb, { ...profile, password: "Try1234!" });
+  assert.equal(
+    f.personalDb
+      .prepare(
+        "SELECT reference FROM events WHERE actor=? AND event='acceptTerms'",
+      )
+      .get(id).reference,
+    terms.version,
+  );
+});
+
 test("registration referrals, role shops, stock, cash reconciliation, themes and VIP", async (t) => {
   const f = await fixture();
   t.after(f.close);
@@ -11,6 +44,7 @@ test("registration referrals, role shops, stock, cash reconciliation, themes and
       name,
       kind,
       email: name + "@test.example",
+      termsVersion: terms.version,
       password: "ten-characters",
       referral,
       native: true,
@@ -157,6 +191,7 @@ test("confirmed Supabase identity provisions once and operator privilege follows
   const tutorId = await register(f.personalDb, {
     kind: "teacher",
     email: "refer@test.example",
+    termsVersion: terms.version,
     name: "Tutor",
     password: "ten-characters",
   });
@@ -171,7 +206,12 @@ test("confirmed Supabase identity provisions once and operator privilege follows
     id: "test-user",
     email: "student@test.example",
     email_confirmed_at: null,
-    user_metadata: { kind: "student", name: "Student", referral: code },
+    user_metadata: {
+      kind: "student",
+      name: "Student",
+      referral: code,
+      termsVersion: terms.version,
+    },
   };
   const mock = t.mock.method(globalThis, "fetch", async (url, options) => {
     assert.equal(url, config.url + "/auth/v1/user");
@@ -239,13 +279,33 @@ test("Firebase registration needs a valid active UID but no email verification",
     status: 401,
   });
   await assert.rejects(
-    stageFirebaseProfile(...args, { name: "Test", kind: "owner" }),
+    stageFirebaseProfile(...args, {
+      name: "Test",
+      kind: "owner",
+      termsVersion: terms.version,
+    }),
     { status: 400 },
   );
-  await stageFirebaseProfile(...args, { name: "Test", kind: "student" });
+  await assert.rejects(
+    stageFirebaseProfile(...args, { name: "Test", kind: "student" }),
+    { status: 400 },
+  );
+  await stageFirebaseProfile(...args, {
+    name: "Test",
+    kind: "student",
+    termsVersion: terms.version,
+  });
   const registered = await verify();
   assert.equal(registered.role, "family");
   assert.equal(registered.name, "Test");
+  assert.equal(
+    f.personalDb
+      .prepare(
+        "SELECT reference FROM events WHERE actor=? AND event='acceptTerms'",
+      )
+      .get(registered.id).reference,
+    terms.version,
+  );
   assert.equal((await verify()).id, registered.id);
   account.disabled = true;
   await assert.rejects(verify(), { status: 401 });
@@ -256,6 +316,10 @@ test("Firebase registration needs a valid active UID but no email verification",
   account.localId = "other";
   await assert.rejects(verify(), { status: 401 });
   identity.uid = account.localId;
-  await stageFirebaseProfile(...args, { name: "Other", kind: "teacher" });
+  await stageFirebaseProfile(...args, {
+    name: "Other",
+    kind: "teacher",
+    termsVersion: terms.version,
+  });
   await assert.rejects(verify(), { status: 409 });
 });

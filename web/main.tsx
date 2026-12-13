@@ -28,6 +28,7 @@ import { Context } from "./context";
 import { Receipt } from "./receipt";
 import { Teacher, TeacherDirectory } from "./teacher";
 import { AuthPanel } from "./auth";
+import { TermsPage } from "./terms";
 import { Discovery } from "./search";
 import { Detail } from "./group";
 import { Desk } from "./desk";
@@ -243,7 +244,7 @@ function App() {
     );
   const gid = Number(url.pathname.split("/")[2]),
     group = state?.groups.find((g) => g.id === gid);
-  const title = url.pathname.startsWith("/muellim/")
+  const title = url.pathname === "/istifade-sertleri" ? tr("İstifadə şərtləri") : url.pathname.startsWith("/muellim/")
     ? state?.teachers.find((p) => p.id === url.pathname.split("/")[2])?.name
     : url.pathname.startsWith("/qrup/")
       ? group?.title
@@ -369,7 +370,9 @@ function App() {
             {tr(err)} <button onClick={reload}>{tr("Yenidən yoxla")}</button>
           </div>
         )}
-        {url.pathname === "/sifre-yenile" ? (
+        {url.pathname === "/istifade-sertleri" ? (
+          <TermsPage />
+        ) : url.pathname === "/sifre-yenile" ? (
           <PasswordPage />
         ) : !state ? (
           !err && <p role="status">{tr("Dərs cədvəli yüklənir…")}</p>
@@ -441,6 +444,7 @@ function App() {
           <Mark />
           HAZTAP
         </span>
+        <Link to="/istifade-sertleri">{tr("İstifadə şərtləri")}</Link>
         <small>
           {demos
             ? tr("Demo qruplarında uydurma profillər göstərilir.")

@@ -744,7 +744,7 @@ function NativeApp() {
                           onChangeText={setName}
                           maxLength={40}
                           accessibilityLabel="Şagirdin adı"
-                          placeholder="Ad və ya ləqəb"
+                          placeholder="Ad"
                         />
                         <Btn
                           disabled={!name.trim() || busy}
@@ -845,7 +845,7 @@ function NativeProfile({
     <Box>
       <Label>Şagird profili</Label>
       <TextInput
-        accessibilityLabel="Ad və ya ləqəb"
+        accessibilityLabel="Ad"
         style={s.input}
         value={name}
         onChangeText={setName}

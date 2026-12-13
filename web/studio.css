@@ -291,11 +291,6 @@ body {
   }
 }
 
-.auth-privacy {
-  font-size: 0.82rem;
-  color: #485461;
-  line-height: 1.4;
-}
 .account-identity {
   display: flex;
   align-items: center;

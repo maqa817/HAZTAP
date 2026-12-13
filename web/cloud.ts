@@ -92,6 +92,7 @@ export async function firebaseSignIn(
     name: string;
     kind: "student" | "teacher";
     referral: string;
+    termsVersion?: string;
   },
 ) {
   const auth = firebaseAuth!;

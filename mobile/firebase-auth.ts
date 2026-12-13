@@ -1,6 +1,7 @@
 import type { Persistence, ReactNativeAsyncStorage } from "@firebase/auth";
 import * as SecureStore from "expo-secure-store";
 import { api } from "../shared/domain";
+import terms from "../shared/terms.json";
 
 export type FirebaseConfig = {
   provider: "firebase";
@@ -78,8 +79,10 @@ export async function createFirebaseSession(
             : "";
       if (!password) throw Error("Şifrəni yaz.");
       if (registering) {
-        if (!name || password.length < 10)
-          throw Error("Ad və ən az 10 simvolluq şifrə yaz.");
+        if (fields.termsVersion !== terms.version)
+          throw Error("Qeydiyyat üçün istifadə şərtlərini qəbul et.");
+        if (!name || password.length < 8)
+          throw Error("Ad və ən az 8 simvolluq şifrə yaz.");
         if (referral) await api(base, "check-referral", { code: referral });
       }
       try {
@@ -105,7 +108,7 @@ export async function createFirebaseSession(
           await api(
             base,
             "firebase-profile",
-            { name, kind: fields.kind, referral },
+            { name, kind: fields.kind, referral, termsVersion: fields.termsVersion },
             await user.getIdToken(),
           );
         } else {

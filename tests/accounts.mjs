@@ -1,3 +1,4 @@
+import terms from "../shared/terms.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, devices } from "playwright";
@@ -20,14 +21,20 @@ try {
     await d.getByRole("button", { name: "Qeydiyyat", exact: true }).click();
     await d.getByLabel(kind, { exact: true }).check();
     await d
-      .getByLabel(kind === "Şagird" ? "Ad və ya ləqəb" : "Ad və soyad", {
+      .getByLabel(kind === "Şagird" ? "Ad" : "Ad və soyad", {
         exact: true,
       })
       .fill(name);
     await d.getByLabel("E-poçt").fill(email);
+    const password = d.getByLabel("Şifrə", { exact: true });
+    assert.equal(await password.getAttribute("minlength"), "8");
+    await password.fill("Try1234!");
+    const submit = d.getByRole("button", { name: "Hesabı yarat" });
+    assert.equal(await submit.isDisabled(), true);
     await d
-      .getByLabel("Şifrə (ən az 10 simvol)", { exact: true })
-      .fill("test-only-passphrase");
+      .getByRole("checkbox", { name: "İstifadə şərtlərini qəbul edirəm" })
+      .check();
+    assert.equal(await submit.isEnabled(), true);
     await d.getByRole("button", { name: "Hesabı yarat" }).click();
     await d
       .getByRole("button", { name: "Hesabı yarat" })
@@ -71,9 +78,7 @@ try {
   await p.locator(".account").click();
   const dialog = p.getByRole("dialog");
   await dialog.getByLabel("E-poçt").fill("teacher@example.invalid");
-  await dialog
-    .getByLabel("Şifrə", { exact: true })
-    .fill("test-only-passphrase");
+  await dialog.getByLabel("Şifrə", { exact: true }).fill("Try1234!");
   await click("Hesaba daxil ol");
   await p.getByText("Riyaziyyat hazırlığı · Pilot şagird").waitFor();
   await click("Sorğunu qəbul et");
@@ -106,7 +111,7 @@ try {
         kind: "owner",
         email: "owner@example.invalid",
         name: "owner",
-        password: "test-only-passphrase",
+        password: "Try1234!",
       })
     ).status,
     400,
@@ -252,14 +257,41 @@ try {
     path: ".test-output/register.png",
     animations: "disabled",
   });
-  await sheet.getByLabel("Ad və ya ləqəb").fill("Test student");
-  await sheet
-    .getByLabel("Şifrə (ən az 10 simvol)", { exact: true })
-    .fill("test-only-passphrase");
+  await sheet.getByLabel("Ad", { exact: true }).fill("Test student");
+  await sheet.getByLabel("Şifrə", { exact: true }).fill("Try1234!");
+  const accept = sheet.getByRole("checkbox", {
+    name: "İstifadə şərtlərini qəbul edirəm",
+  });
+  const create = sheet.getByRole("button", { name: "Hesabı yarat" });
+  assert.equal(await accept.isChecked(), false);
+  assert.equal(await create.isDisabled(), true);
+  assert.equal(await sheet.getByText(/Administrator/).count(), 0);
+  await tap("Şərtləri oxu");
+  const conditions = phone.getByRole("dialog", { name: "İstifadə şərtləri" });
+  await conditions.getByText(/Administrator maraq dəvətlərini/).waitFor();
+  await phone.keyboard.press("Escape");
+  await conditions.waitFor({ state: "hidden" });
+  await tap("Şərtləri oxu");
+  await conditions.getByRole("button", { name: "Qeydiyyata qayıt" }).tap();
+  assert.equal(
+    await sheet.getByLabel("Ad", { exact: true }).inputValue(),
+    "Test student",
+  );
+  assert.equal(await accept.isChecked(), false);
+  await accept.check();
+  assert.equal(await create.isEnabled(), true);
+  await accept.uncheck();
+  assert.equal(await create.isDisabled(), true);
+  await accept.check();
   await tap("Hesabı yarat");
   await phone.waitForURL("**/kabinet");
   assert.deepEqual(profiles, [
-    { name: "Test student", kind: "student", referral: "" },
+    {
+      name: "Test student",
+      kind: "student",
+      referral: "",
+      termsVersion: terms.version,
+    },
   ]);
   assert.deepEqual(mail, []);
   await phone.reload();
@@ -272,7 +304,7 @@ try {
   assert.deepEqual(mail, []);
   await tap("Girişə qayıt");
   await sheet.getByLabel("E-poçt").fill(email);
-  await sheet.getByLabel("Şifrə", { exact: true }).fill("test-only-passphrase");
+  await sheet.getByLabel("Şifrə", { exact: true }).fill("Try1234!");
   await tap("Hesaba daxil ol");
   await phone.waitForURL("**/kabinet");
   assert.equal(privateReads, 1);
@@ -313,9 +345,7 @@ try {
   await sheet.locator("summary").tap();
   const codeField = sheet.getByLabel("Bərpa kodu və ya keçid");
   await codeField.fill("old-code");
-  await sheet
-    .getByLabel("Şifrə (ən az 10 simvol)", { exact: true })
-    .fill("new-test-only-passphrase");
+  await sheet.getByLabel("Şifrə", { exact: true }).fill("New1234!");
   await tap("Şifrəni yenilə");
   await sheet.getByRole("alert").waitFor();
   assert.deepEqual(resets, []);

@@ -1,0 +1,69 @@
+{
+  "version": "2026-12-13",
+  "az": [
+    [
+      "Hesab və giriş",
+      "HAZTAP-da dərs axtara, qrup yarada və sınaq dərsinə müraciət edə bilərsən. Öz e-poçt ünvanından istifadə et. Şifrəni və bərpa keçidini heç kimlə paylaşma."
+    ],
+    [
+      "Yazışmalar və məxfilik",
+      "Administrator maraq dəvətlərini və platformadakı yazışmaları görə bilir. Kabinetdə etdiyin əməliyyatlar qeyd olunur. Mesajlarda şifrə, bank kartı məlumatları və digər həssas məlumatlar göndərmə."
+    ],
+    [
+      "Profil və elanlar",
+      "Müəllim profilində və dərs elanlarında yayımladığın məlumatlar saytın ziyarətçilərinə görünür. Məlumatları düzgün və aktual saxla. Başqalarının şəxsi məlumatlarını onların icazəsi olmadan paylaşma."
+    ],
+    [
+      "Dərsə müraciət",
+      "Müraciət göndərməzdən əvvəl dərsin vaxtını, qiymətini və formatını yoxla. Yerinin təsdiqləndiyini kabinetdə yoxla. İştirak edə bilmirsənsə, müəllimə vaxtında xəbər ver."
+    ],
+    [
+      "Ünsiyyət qaydaları",
+      "Digər istifadəçilərlə hörmətlə danış. Təhqir, təqib, spam, saxta elanlar və başqasının adından hesab açmaq qadağandır."
+    ]
+  ],
+  "en": [
+    [
+      "Account and sign-in",
+      "Use HAZTAP to find lessons, create groups and request trial classes. Use your own email address. Keep your password and reset link private."
+    ],
+    [
+      "Messages and privacy",
+      "Administrators can view contact requests and conversations on the platform. Dashboard activity is logged. Do not send passwords, payment card details or other sensitive information in messages."
+    ],
+    [
+      "Profiles and listings",
+      "Visitors can see information you publish on your teacher profile and in class listings. Keep it accurate and up to date. Ask permission before sharing anyone else’s personal information."
+    ],
+    [
+      "Class requests",
+      "Check the time, price and format before requesting a class. Check your dashboard for confirmation of your place. Let the teacher know in advance if you cannot attend."
+    ],
+    [
+      "Conduct",
+      "Treat other users with respect. Abuse, harassment, spam, fake listings and impersonation are prohibited."
+    ]
+  ],
+  "ru": [
+    [
+      "Аккаунт и вход",
+      "На HAZTAP можно найти занятия, создать группу и записаться на пробный урок. Используйте свой адрес электронной почты. Никому не передавайте пароль и ссылку для его сброса."
+    ],
+    [
+      "Переписка и конфиденциальность",
+      "Администратор может видеть приглашения и переписку на платформе. Действия в кабинете записываются. Не отправляйте в сообщениях пароли, данные банковских карт и другую конфиденциальную информацию."
+    ],
+    [
+      "Профиль и объявления",
+      "Посетители сайта видят сведения, опубликованные в профиле преподавателя и объявлениях о занятиях. Обновляйте их и указывайте достоверные данные. Не делитесь чужими личными данными без разрешения."
+    ],
+    [
+      "Заявки на занятия",
+      "Перед отправкой заявки проверьте время, цену и формат занятия. Убедитесь в кабинете, что место подтверждено. Если вы не сможете прийти, предупредите преподавателя заранее."
+    ],
+    [
+      "Общение",
+      "Уважайте других пользователей. Запрещены оскорбления, травля, спам, ложные объявления и регистрация от чужого имени."
+    ]
+  ]
+}

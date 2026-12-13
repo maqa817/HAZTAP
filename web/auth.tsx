@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  LockKeyhole,
   BookOpen,
   GraduationCap,
   KeyRound,
@@ -25,6 +24,8 @@ import { api, demoAccounts, type State } from "../shared/domain";
 import { useApp } from "./context";
 import { Field, Modal } from "./ui";
 import { Illustration } from "./illustrations";
+import { TermsText } from "./terms";
+import terms from "../shared/terms.json";
 
 function PasswordField({
   fresh,
@@ -38,11 +39,11 @@ function PasswordField({
   const [visible, show] = useState(false);
   return (
     <div className="password-entry">
-      <Field label={fresh ? "Şifrə (ən az 10 simvol)" : "Şifrə"}>
+      <Field label="Şifrə">
         <input
           type={visible ? "text" : "password"}
           autoComplete={fresh ? "new-password" : "current-password"}
-          minLength={fresh ? 10 : 1}
+          minLength={fresh ? 8 : 1}
           required
           maxLength={200}
           value={value}
@@ -193,6 +194,8 @@ export function AuthPanel({
 }) {
   const a = useApp(),
     [mode, setMode] = useState(initial),
+    [accepted, setAccepted] = useState(false),
+    [readingTerms, setReadingTerms] = useState(false),
     [kind, setKind] = useState<"student" | "teacher">("student"),
     [email, setEmail] = useState(""),
     [name, setName] = useState(""),
@@ -267,7 +270,7 @@ export function AuthPanel({
         </div>
       </Modal>
     );
-  return (
+  const accountForm = (
     <Modal
       dismissOnBackdrop={false}
       decoration={
@@ -299,6 +302,7 @@ export function AuthPanel({
             onClick={() => {
               if (m === mode) return;
               setMode(m as typeof mode);
+              setAccepted(false);
               setFeedback("");
               setPassword("");
             }}
@@ -330,29 +334,33 @@ export function AuthPanel({
         <form
           onSubmit={async (e) => {
             e.preventDefault();
-            if (sending) return;
+            if (sending || (mode === "register" && !accepted)) return;
             setFeedback("");
             setSending(true);
             try {
               const code =
                 kind === "student" ? referral.trim().toUpperCase() : "";
+              const registering = mode === "register";
+              const profile = {
+                name,
+                kind,
+                referral: code,
+                termsVersion: accepted ? terms.version : undefined,
+              };
               if (firebaseAuth) {
-                const registering = mode === "register";
                 if (registering && code)
                   await api("", "check-referral", { code });
                 const state = await firebaseSignIn(
                   email.trim(),
                   password,
-                  registering ? { name, kind, referral: code } : undefined,
+                  registering ? profile : undefined,
                 );
                 onAuthenticated(state);
               } else if (!cloud) {
                 await signin(mode, {
                   email,
                   password,
-                  name,
-                  kind,
-                  referral: code,
+                  ...(registering ? profile : {}),
                 });
               } else {
                 if (mode === "register" && code)
@@ -363,7 +371,7 @@ export function AuthPanel({
                         email,
                         password,
                         options: {
-                          data: { name, kind, referral: code },
+                          data: profile,
                           emailRedirectTo: location.origin + "/kabinet",
                         },
                       })
@@ -417,9 +425,7 @@ export function AuthPanel({
                   </label>
                 ))}
               </fieldset>
-              <Field
-                label={kind === "student" ? "Ad və ya ləqəb" : "Ad və soyad"}
-              >
+              <Field label={kind === "student" ? "Ad" : "Ad və soyad"}>
                 <input
                   autoComplete="name"
                   pattern=".*\S.*"
@@ -477,21 +483,35 @@ export function AuthPanel({
                 + {tr("Dəvət kodu (istəyə görə)")}
               </button>
             ))}
+          {mode === "register" && (
+            <div className="terms-consent">
+              <label>
+                <input
+                  type="checkbox"
+                  required
+                  checked={accepted}
+                  disabled={sending}
+                  onChange={(e) => setAccepted(e.target.checked)}
+                />
+                <span>{tr("İstifadə şərtlərini qəbul edirəm")}</span>
+              </label>
+              <button type="button" onClick={() => setReadingTerms(true)}>
+                {tr("Şərtləri oxu")}
+              </button>
+            </div>
+          )}
           {feedback && (
             <p role="alert" className="error">
               {tr(feedback)}
             </p>
           )}
-          <button className="button blue wide" disabled={a.busy || sending}>
+          <button
+            className="button blue wide"
+            disabled={a.busy || sending || (mode === "register" && !accepted)}
+          >
             {mode === "register" ? tr("Hesabı yarat") : tr("Hesaba daxil ol")}
             <ArrowRight aria-hidden="true" />
           </button>
-          <p className="auth-privacy">
-            <LockKeyhole aria-hidden="true" />
-            {tr(
-              "Kabinetdə etdiyin əməliyyatlar qeyd olunur. Administrator maraq dəvətlərini və platformadakı yazışmaları görə bilir.",
-            )}
-          </p>
         </form>
       )}
       {me && (
@@ -505,5 +525,25 @@ export function AuthPanel({
         </button>
       )}
     </Modal>
+  );
+  return (
+    <>
+      {accountForm}
+      {readingTerms && (
+        <Modal
+          title="İstifadə şərtləri"
+          close={() => setReadingTerms(false)}
+          className="terms-dialog"
+        >
+          <TermsText />
+          <button
+            className="button blue wide"
+            onClick={() => setReadingTerms(false)}
+          >
+            {tr("Qeydiyyata qayıt")}
+          </button>
+        </Modal>
+      )}
+    </>
   );
 }

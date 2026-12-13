@@ -1032,7 +1032,7 @@ export function Desk() {
                     });
                   }}
                 >
-                  <Field label="Ad və ya ləqəb">
+                  <Field label="Ad">
                     <input
                       name="name"
                       required
@@ -1091,7 +1091,7 @@ export function Desk() {
                 if (await a.act("student", { name: student })) setStudent("");
               }}
             >
-              <Field label="Şagirdin adı və ya ləqəbi">
+              <Field label="Şagirdin adı">
                 <input
                   value={student}
                   onChange={(e) => setStudent(e.target.value)}

@@ -1,3 +1,4 @@
+import {Nearby} from "./nearby";
 import {
   availability,
   schedule,
@@ -9,6 +10,7 @@ import {
 import { useState } from "react";
 import {
   ArrowLeft,
+  School,
   ArrowRight,
   Search,
   Award,
@@ -193,6 +195,7 @@ export function TeacherDirectory() {
         groups &&
         matchesQuery(value, [
           person.name,
+          person.workplace||"",
           ...groups.flatMap((g) => [
             g.title,
             g.subject,
@@ -232,9 +235,11 @@ export function TeacherDirectory() {
             />
             <button className="button blue">{tr("Axtar")}</button>
           </form>
+          {!a.state.me&&<button className="join-tutor" onClick={()=>a.account(false,true)}>{tr("Müəllim kimi qeydiyyat")} <ArrowRight/></button>}
         </div>
         <Illustration name="teacher" />
       </div>
+      <Nearby groups={people.flatMap(p=>byTeacher.get(p.id) || [])} expanded/>
       {a.state.teachers.some((p) => p.sample) && (
         <Link className="sample-access" to="/bonuslar?numune=1">
           {tr("VIP və tema nümunələri")} <ArrowRight />
@@ -268,6 +273,7 @@ export function TeacherDirectory() {
               </div>
               <div>
                 <h2>{person.name}</h2>
+                {person.workplace&&<p className="workplace"><School/>{person.workplace}</p>}
                 <p>{subjects.join(", ")}</p>
               </div>
               <p>
@@ -411,6 +417,7 @@ export function Teacher({ p }: { p: TeacherPage }) {
                 : tr("Müəllim profili")}
             </div>
             <h1>{p.name}</h1>
+            {p.workplace&&<p className="workplace"><School/>{p.workplace}</p>}
             <div className="folio-meta">
               {subjects.length > 0 && (
                 <span>

@@ -117,6 +117,13 @@ export async function verifiedAccount(db, config, token) {
   if (!firebase && !user.email_confirmed_at)
     fail("E-poçtunuzu təsdiqləyin.", 403);
   return tx(db, () => {
+    // One event per verified Firebase sign-in, including native clients and token refreshes.
+    function recordLogin(account) {
+      if (Number.isSafeInteger(identity?.auth_time)) {
+        const at = identity.auth_time * 1000;
+        db.prepare("INSERT INTO events(actor,event,reference,at) SELECT ?,'login','Firebase',? WHERE NOT EXISTS (SELECT 1 FROM events WHERE actor=? AND event='login' AND at=?)").run(account, at, account, at);
+      }
+    }
     const known = db
       .prepare(
         "SELECT a.* FROM external_users e JOIN accounts a ON a.id=e.account WHERE uid=?",
@@ -135,6 +142,7 @@ export async function verifiedAccount(db, config, token) {
         known.role = "operator";
       } else if (known.role === "operator" && !owner)
         fail("Administrator girişi bağlıdır.", 403);
+      recordLogin(known.id);
       return known;
     }
     const meta = (firebase ? db.prepare("SELECT name,kind,referral,termsVersion FROM pending_firebase_profiles WHERE uid=?").get(user.id) : user.user_metadata) || {},
@@ -182,6 +190,7 @@ export async function verifiedAccount(db, config, token) {
         credential: "none",
         document: "",
       });
+    if (kind === "teacher") insert(db,"teacher_checks",{teacher:id,updated:Date.now()});
     if (kind === "student") {
       insert(db, "students", { family: id, name });
       let ref = null;
@@ -193,6 +202,7 @@ export async function verifiedAccount(db, config, token) {
       rewardRegistration(db, id, ref);
     }
     audit(db, id, "register", kind);
+    recordLogin(id);
     if (!owner) audit(db, id, "acceptTerms", meta.termsVersion);
     if (firebase) db.prepare("DELETE FROM pending_firebase_profiles WHERE uid=?").run(user.id);
     return db.prepare("SELECT * FROM accounts WHERE id=?").get(id);

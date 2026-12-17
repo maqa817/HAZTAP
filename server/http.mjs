@@ -1,3 +1,6 @@
+import {linkRouter} from "./router-link.mjs";
+import { activity,timeline,exportActivity } from "./activity.mjs";
+import { reviews,decide,checkAI,operator } from "./review.mjs";
 import http from "node:http";
 import { createHash, randomBytes } from "node:crypto";
 import { readFile, realpath, stat } from "node:fs/promises";
@@ -54,13 +57,13 @@ export function application(
     : cloud ? ` ${cloud.url}` : "";
   const csp = [
     "default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:", "font-src 'self'", `connect-src 'self'${connect}`,
+    "img-src 'self' data: https://tile.openstreetmap.org", "font-src 'self'", `connect-src 'self'${connect}`,
     "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'",
   ].join("; ");
   const cookieFlags = "; HttpOnly; SameSite=Strict; Path=/" + (production ? "; Secure" : "");
   return http.createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) => {
     res.setHeader("Content-Security-Policy", csp);
-    res.setHeader("Referrer-Policy", "same-origin");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("X-Content-Type-Options", "nosniff");
     if (production) res.setHeader("Strict-Transport-Security", "max-age=31536000");
@@ -99,7 +102,7 @@ export function application(
         res.writeHead(200, {
           "content-type": mime[extname(file)] || "application/octet-stream",
           "x-content-type-options": "nosniff",
-          "referrer-policy": "same-origin",
+          "referrer-policy": "strict-origin-when-cross-origin",
         });
         return res.end(req.method === "HEAD" ? undefined : await readFile(realFile));
       }
@@ -128,6 +131,15 @@ export function application(
         db.prepare("SELECT 1 FROM restrictions WHERE account=?").get(a.id)
       )
         fail("Hesab administrator tərəfindən dayandırılıb.", 403);
+      if(req.method==="GET"&&path==="/api/teacher-checks")return json(200,reviews(db,a,parsed.searchParams));
+      if(req.method==="GET"&&path==="/api/timeline")return json(200,timeline(db,a,parsed.searchParams));
+      if(req.method==="GET"&&path==="/api/activity-export"){
+        operator(a);
+        throttle("export:"+a.id,8);
+        const text=exportActivity(db,a,parsed.searchParams.get("account")||"");
+        res.writeHead(200,{"content-type":"text/plain; charset=utf-8","content-disposition":"attachment; filename=haztap-activity.txt","cache-control":"no-store"});
+        return res.end(text);
+      }
       if (req.method === "GET" && path === "/api/community")
         return json(200, community(db, a));
       if (req.method === "GET" && path === "/api/thread")
@@ -172,9 +184,9 @@ export function application(
         const lookupMedia = (d) =>
           d
             ?.prepare(
-              "SELECT p.bytes,p.mime FROM portfolio p WHERE p.id=? AND p.bytes IS NOT NULL AND (? OR NOT EXISTS (SELECT 1 FROM restrictions r WHERE r.account=p.teacher))",
+              "SELECT p.bytes,p.mime FROM portfolio p WHERE p.id=? AND p.bytes IS NOT NULL AND (? OR (NOT EXISTS (SELECT 1 FROM restrictions r WHERE r.account=p.teacher) AND (p.teacher=? OR NOT EXISTS(SELECT 1 FROM teacher_checks c WHERE c.teacher=p.teacher AND c.status!='approved'))))",
             )
-            .get(id, +(a?.role === "operator" && db === d));
+            .get(id, +(a?.role === "operator" && db === d),db===d?a?.id||"": "");
         const media = (demo && lookupMedia(demoDb)) || lookupMedia(personalDb);
         if (!media || !["image/png", "image/jpeg", "application/pdf"].includes(media.mime))
           fail("Fayl tapılmadı.", 404);
@@ -221,7 +233,7 @@ export function application(
         return json(404, { error: "Səhifə tapılmadı." });
       if (req.headers.origin) {
         const origin = URL.parse(req.headers.origin);
-        if (!origin || origin.host !== req.headers.host ||
+        if (!origin || (origin.host !== req.headers.host && origin.origin !== process.env.HAZTAP_WEB_ORIGIN) ||
           !(production ? origin.protocol === "https:" : ["http:", "https:"].includes(origin.protocol)))
           fail("Mənbəyə icazə verilmir.", 403);
       }
@@ -243,6 +255,10 @@ export function application(
       }
       if (!p || typeof p !== "object" || Array.isArray(p))
         fail("Məlumat oxunmadı.");
+      if(path==="/api/activity"){if(a)throttle("activity:"+a.id,80);return json(200,activity(db,a,p))}
+      if(path==="/api/teacher-decision")return json(200,decide(db,a,p));
+      if(path==="/api/router-link"){operator(a);throttle("router:"+a.id,10);return json(200,await linkRouter(db,a,p))}
+      if(path==="/api/teacher-ai"){operator(a);throttle("ai:"+a.id,15);return json(200,await checkAI(db,a,p))}
       if (firebaseProfile) {
         if (!personalDb) fail("Hesab xidməti bağlıdır.", 503);
         if (!bearer || !token) fail("Hesaba daxil olun.", 401);

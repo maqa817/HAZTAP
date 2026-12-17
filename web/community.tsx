@@ -1,3 +1,4 @@
+import {ReviewQueue,ActivityPanel} from "./reviews";
 import { when, t as tr } from "./i18n";
 import { Illustration } from "./illustrations";
 import {
@@ -501,6 +502,8 @@ export function Inbox() {
 }
 
 const adminTabs = [
+  ["checks","Müəllim müraciətləri"],
+  ["sessions","Sessiyalar"],
   ["operations", "Qruplar və rezervasiyalar"],
   ["accounts", "İstifadəçilər"],
   ["threads", "Yazışmalar"],
@@ -671,7 +674,8 @@ function ItemForm({
 }
 export function AdminPage() {
   const a = useApp(),
-    [section, setSection] = useState("accounts"),
+    [section, setSection] = useState("checks"),
+    [accountId, chooseAccount] = useState(""),
     [page, setPage] = useState(0),
     [selected, setSelected] = useState<string | number | null>(null),
     op = a.state.me?.role === "operator",
@@ -681,7 +685,7 @@ export function AdminPage() {
     more: boolean;
     referralPoints: number;
   }>(
-    op && section !== "operations"
+    op && !["operations","sessions","checks"].includes(section)
       ? "admin?section=" + section + "&page=" + page
       : "",
     u.version,
@@ -709,6 +713,7 @@ export function AdminPage() {
             aria-pressed={section === k}
             onClick={() => {
               setSection(k);
+              chooseAccount("");
               setPage(0);
               setSelected(null);
             }}
@@ -717,6 +722,8 @@ export function AdminPage() {
           </button>
         ))}
       </nav>
+      {section==="checks"&&<ReviewQueue openLog={id=>{chooseAccount(id);setSection("sessions")}}/>}
+      {section==="sessions"&&<ActivityPanel id={accountId} choose={chooseAccount}/>}
       {section === "operations" && <Desk />}
       <Issue text={error || u.error} />
       {section === "shop" && (
@@ -826,6 +833,7 @@ export function AdminPage() {
           <h2>
             {row.title || row.name || tr("Qeyd")} · {row.id}
           </h2>
+          {section==="accounts"&&<button className="button" onClick={()=>{chooseAccount(String(row.id));setSelected(null);setSection("sessions")}}>{tr("Fəaliyyət tarixçəsi")}</button>}
           {section === "threads" ? (
             <Conversation admin id={Number(row.id)} />
           ) : (

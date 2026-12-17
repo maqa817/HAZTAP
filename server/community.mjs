@@ -231,7 +231,7 @@ export function communityAction(db, a, op, p) {
   } else if (op === "invite") {
     allow(student);
     const id = field(p.teacher, 80);
-    allow(!isSample(id));
+    allow(!isSample(id) && !db.prepare("SELECT 1 FROM teacher_checks WHERE teacher=? AND status!='approved'").get(id));
     requireThat(
       db
         .prepare(
@@ -326,6 +326,7 @@ export function communityAction(db, a, op, p) {
       (s.kind === "exam" && student) ||
         (["vip", "theme"].includes(s.kind) && teacher),
     );
+    if (s.kind === "vip") requireThat(!db.prepare("SELECT 1 FROM teacher_checks WHERE teacher=? AND status!='approved'").get(a.id),"VIP üçün profil təsdiqi gözlənilir.");
     const prior = db
       .prepare("SELECT sku FROM rewards WHERE account=? AND req=?")
       .get(a.id, key);

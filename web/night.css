@@ -1,0 +1,342 @@
+html[data-mode="dark"] {
+  color-scheme: dark;
+  --paper: #101a28;
+  --surface: #192739;
+  --sky: #243951;
+  --ink: #edf3fa;
+  --line: #34495f;
+  --muted: #b0c2d6;
+  --blue: #99caff;
+  --brass: #edc487;
+  color: var(--ink);
+  background: var(--paper);
+}
+[data-mode="dark"] body {
+  background: var(--paper);
+  color: var(--ink);
+}
+[data-mode="dark"]
+  :is(
+    header,
+    .nav.expanded,
+    .phone-tabs,
+    .nearby,
+    .review-panel,
+    .panel,
+    .teacher-card,
+    .listing,
+    .empty,
+    .folio-post,
+    .folio-offer,
+    .ref-card,
+    .studio-panel,
+    .chat-box,
+    .reward-card,
+    .contact-strip,
+    .filterbar,
+    .terms-page,
+    .balance-book,
+    .bonus-item,
+    .example-list a,
+    .bonus-success,
+    .study-plan,
+    .earned-codes,
+    dialog,
+    .sheet,
+    .sheet > .section-head,
+    .filter-dialog .actions,
+    .booking-receipt,
+    .request-ticket,
+    .account-identity,
+    .class-search
+  ) {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+  box-shadow: none;
+}
+[data-mode="dark"]
+  :is(
+    .city,
+    .directory-hero,
+    .chapter,
+    .folio-cover,
+    .balance-face,
+    .teacher-banner,
+    .bonus-preview
+  ) {
+  color: var(--ink);
+  background: linear-gradient(118deg, #182b40, #27405b) !important;
+  border-color: var(--line);
+}
+[data-mode="dark"] .city::before {
+  opacity: 0.12;
+}
+[data-mode="dark"] :is(.theme-copper, .theme-violet, .theme-pine) {
+  background: linear-gradient(120deg, #2b2e46, #483e46) !important;
+}
+[data-mode="dark"] .theme-pine {
+  background: linear-gradient(120deg, #153238, #294d4e) !important;
+}
+[data-mode="dark"] .theme-violet {
+  background: linear-gradient(120deg, #232940, #413e62) !important;
+}
+[data-mode="dark"]
+  :is(
+    .brand,
+    .city h1,
+    .city p,
+    .directory-hero h1,
+    .chapter h1,
+    h1,
+    h2,
+    h3,
+    h4,
+    .teacher-card a,
+    .price,
+    .listing a:not(.button),
+    .teacher-facts,
+    .facts,
+    .field,
+    .field > span,
+    .auth-tabs button,
+    .quick label,
+    .balance-face *,
+    .bonus-item h3,
+    .nav a,
+    .phone-tabs a,
+    .folio-cover :is(p, a, span, small):not(.button),
+    .teacher-banner span,
+    .footer,
+    .teacher-bio,
+    .map-list strong,
+    .auth-dialog label,
+    .auth-dialog .field,
+    .desk label,
+    .role-pick span,
+    .tab,
+    .weekdays button,
+    .route-list button,
+    .auth-dialog .sheet h2
+  ) {
+  color: var(--ink) !important;
+}
+[data-mode="dark"]
+  :is(
+    .muted,
+    footer,
+    .fresh,
+    .rhythm,
+    .ticket-end,
+    .field small,
+    .listing p,
+    .teacher-card p,
+    .teacher-card small,
+    .quick,
+    .bonus-item p,
+    .goal p,
+    .auth-dialog p,
+    .auth-dialog small,
+    .sheet small,
+    .auth-dialog .field small,
+    .filterbar label,
+    .auth-dialog .hint,
+    .post-kind
+  ) {
+  color: var(--muted) !important;
+}
+[data-mode="dark"]
+  :is(
+    .site-language,
+    .account,
+    .button,
+    .sort,
+    .iconbtn,
+    .filterbar .quick,
+    .quick-goals button,
+    .chips button,
+    .tabs button,
+    .admin-tabs button,
+    .session-options button,
+    .goal-select,
+    .role-pick span,
+    .exam-ticket,
+    .teacher-fee,
+    .weekdays button:first-child,
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea
+  ) {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+[data-mode="dark"] input::placeholder,
+[data-mode="dark"] textarea::placeholder {
+  color: #a4b6cb !important;
+  opacity: 1;
+}
+[data-mode="dark"]
+  :is(
+    .auth-tabs,
+    .tabs,
+    .avatar,
+    .latest,
+    .meta,
+    .method-preview p,
+    .agenda-note,
+    .warmup,
+    .summary-box,
+    .lesson-days span,
+    .bubble,
+    .section-head h2 small,
+    .seat,
+    .status,
+    .folio-avatar,
+    .admin-scroll tr[data-selected="true"],
+    .vip-label,
+    .results h2 small,
+    .nav a.current,
+    .phone-tabs a[aria-current],
+    .nav a:hover,
+    .textbtn:hover,
+    .button:not(.blue):hover,
+    .role-pick input:checked + span,
+    .choose-goal[aria-pressed="true"]
+  ) {
+  background: var(--sky) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+[data-mode="dark"]
+  :is(
+    .button.blue,
+    .signup,
+    .class-search button,
+    .tabs button[aria-current],
+    .admin-tabs button[aria-pressed="true"],
+    .auth-tabs button[aria-pressed="true"],
+    .quick-goals button[aria-pressed="true"],
+    .weekdays button[aria-pressed="true"],
+    .session-options button[aria-pressed="true"],
+    .bubble.mine
+  ) {
+  color: white !important;
+  background: #265e9e !important;
+  border-color: #5896d3 !important;
+}
+[data-mode="dark"]
+  :is(
+    .textbtn,
+    .teacher-link,
+    .auth-dialog a,
+    .join-tutor,
+    .auth-dialog .textbtn,
+    .role-pick input:checked + span,
+    .map-list a b
+  ) {
+  color: var(--blue) !important;
+}
+[data-mode="dark"] :is(.error, .button.account-logout) {
+  color: #ffbcb6 !important;
+  background: #492731 !important;
+}
+[data-mode="dark"] :is(.brand svg rect) {
+  fill: #39679c;
+}
+[data-mode="dark"] .station-map .leaflet-tile-pane {
+  filter: brightness(0.74) saturate(0.68);
+}
+[data-mode="dark"]
+  :is(
+    .station-map .leaflet-control-attribution,
+    .station-map .leaflet-control-zoom a
+  ) {
+  background: #eff5fb;
+  color: #173e70;
+}
+[data-mode="dark"]
+  :is(
+    .listing,
+    .panel,
+    .teacher-card,
+    .studio-panel,
+    .sheet,
+    .balance-book,
+    .bonus-item,
+    .ref-card,
+    .review-panel
+  )
+  :is(
+    hr,
+    li,
+    td,
+    th,
+    .ticket-bottom,
+    .facts,
+    .fresh,
+    .section-head,
+    .teacher-link,
+    .actions,
+    .field,
+    .offer-actions
+  ) {
+  border-color: var(--line);
+}
+
+[data-mode="dark"]
+  :is(
+    .area,
+    .ticket-end span,
+    .capacity,
+    .back,
+    .panel p,
+    .week p,
+    .calendar-key,
+    .price span,
+    .warmup p,
+    .method-preview summary,
+    .credential,
+    .warmup summary,
+    .weekdays button small,
+    .agenda-note p,
+    .station-map + p,
+    .teacher-facts span,
+    .studio-panel p,
+    .folio-offer p,
+    .teacher p,
+    .listing-main .fresh
+  ) {
+  color: var(--muted) !important;
+}
+[data-mode="dark"] .lesson-days span[data-active="true"] {
+  background: #3266a4 !important;
+  color: white !important;
+}
+[data-mode="dark"] .listing .class-cover {
+  background-color: #23405a;
+  background-image:
+    linear-gradient(#c5d6e30a 1px, transparent 1px),
+    linear-gradient(90deg, #c5d6e30a 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+[data-mode="dark"] .listing .class-cover small {
+  color: var(--muted) !important;
+}
+[data-mode="dark"] .city {
+  background: transparent !important;
+}
+[data-mode="dark"] .city::before {
+  background: linear-gradient(105deg, #16283c, #253c54);
+  opacity: 1;
+}
+[data-mode="dark"] .class-search input[type="search"] {
+  background: transparent !important;
+}
+[data-mode="dark"] .role-pick input:checked + span {
+  border-color: #93caff !important;
+}
+
+[data-mode="dark"] p {
+  color: var(--muted);
+}

@@ -1,3 +1,4 @@
+import { register as createOwner } from "../server/identity.mjs";
 import terms from "../shared/terms.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { AxeBuilder } from "@axe-core/playwright";
@@ -40,8 +41,19 @@ try {
       .getByRole("button", { name: "Hesabı yarat" })
       .waitFor({ state: "hidden" });
   };
-  await p.goto(f.url);
-  await click("Qeydiyyat");
+  await p.goto(f.url + "/muellimler");
+  await p.locator(".map-count").first().waitFor();
+  await p.locator(".map-controls select").selectOption("Əhmədli");
+  await p.getByText("≈ 0.0 km").first().waitFor();
+  await p.locator(".mode-toggle").click();
+  await p.reload();
+  assert.equal(
+    await p.locator(".mode-toggle").getAttribute("aria-pressed"),
+    "true",
+  );
+  await p.locator(".mode-toggle").click();
+  await click("Müəllim kimi qeydiyyat");
+  assert.ok(await p.getByLabel("Müəllim", { exact: true }).isChecked());
   await register("Müəllim", "Pilot müəllim", "teacher@example.invalid");
   await p
     .getByLabel("Özünüzü təqdim edin")
@@ -57,6 +69,42 @@ try {
   await p.getByRole("link", { name: "Ailə görünüşü" }).click();
   const groupURL = p.url();
   assert.ok(groupURL.includes("100000"));
+  assert.ok(!(await f.read()).groups.some((g) => g.id === 100000));
+  await createOwner(
+    f.personalDb,
+    {
+      name: "Owner",
+      email: "owner@example.invalid",
+      password: "test-only-token",
+    },
+    true,
+  );
+  const reviewer = await b.newPage();
+  reviewer.setDefaultTimeout(6500);
+  await reviewer.goto(f.url);
+  await reviewer.locator(".account").click();
+  const sign = reviewer.getByRole("dialog");
+  await sign.getByLabel("E-poçt").fill("owner@example.invalid");
+  await sign.getByLabel("Şifrə", { exact: true }).fill("test-only-token");
+  await sign.getByRole("button", { name: "Hesaba daxil ol" }).click();
+  await reviewer.locator(".account.signed-in").waitFor();
+  await reviewer.goto(f.url + "/admin");
+  const adminTab = (name) =>
+    reviewer
+      .locator(".admin-tabs")
+      .getByRole("button", { name, exact: true })
+      .click();
+  await adminTab("Müəllim müraciətləri");
+  await reviewer.getByRole("button", { name: "Profili təsdiqlə" }).click();
+  await reviewer.locator(".check-row").waitFor({ state: "hidden" });
+  assert.ok((await f.read()).groups.some((g) => g.id === 100000));
+  await adminTab("Sessiyalar");
+  await reviewer
+    .locator(".log-person")
+    .filter({ hasText: "Pilot müəllim" })
+    .click();
+  await reviewer.locator(".activity-line").first().waitFor();
+  await reviewer.close();
   await p.locator(".account").click();
   await click("Hesabdan çıx");
   await p.goto(groupURL);

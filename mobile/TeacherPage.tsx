@@ -59,6 +59,7 @@ export function TeacherScreen({
         </Text>
       </View>
       <Box>
+        {!!p.workplace && <Text style={s.body}>{p.workplace}</Text>}
         {!!p.intro && <Text style={s.body}>{p.intro}</Text>}
         {!!p.method && (
           <>

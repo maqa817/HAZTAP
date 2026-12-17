@@ -1,3 +1,4 @@
+import {Nearby} from "./nearby";
 import { date, trial, t as tr, gradeLabel, siteLanguage } from "./i18n";
 import { useState } from "react";
 import {
@@ -454,6 +455,7 @@ export function Discovery() {
         {phone && sortControl}
       </section>
       {!phone && shortcuts}
+      <Nearby groups={groups}/>
       <div className="discovery">
         <section className="results" id="ders-qruplari" tabIndex={-1}>
           <div className="section-head">

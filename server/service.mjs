@@ -145,7 +145,10 @@ export function state(db, a) {
   return tx(db, () => {
     maintain(db);
     const all = db.prepare("SELECT * FROM groups").all();
+    const checks=new Map(db.prepare("SELECT teacher,workplace,status,note FROM teacher_checks").all().map(row=>[row.teacher,row]));
+    const visible=id=>a?.role==="operator"||a?.id===id||!checks.has(id)||checks.get(id).status==="approved";
     const groups = all
+      .filter(g=>visible(g.teacher))
       .filter(
         (g) =>
           g.status === "active" ||
@@ -171,8 +174,14 @@ export function state(db, a) {
         )
         .all(a.id)
         .map((row) => row.sector);
+    if(profile){
+      const check=checks.get(a.id);
+      profile.workplace=check?.workplace||"";
+      profile.reviewStatus=check?.status||"approved";
+      profile.reviewNote=check?.note||"";
+    }
     const base = {
-      teachers: teachers(db),
+      teachers: teachers(db).filter(t=>visible(t.id)).map(t=>({...t,workplace:checks.get(t.id)?.workplace||""})),
       groups,
       profile,
       me: a
@@ -361,6 +370,7 @@ export function command(db, a, op, p) {
       }
       const g = group(db, p.gid),
         s = dated(db, g.id, p.sid);
+      owns(!db.prepare("SELECT 1 FROM teacher_checks WHERE teacher=? AND status!='approved'").get(g.teacher));
       available(db, g);
       if (p.terms)
         need(
@@ -456,6 +466,19 @@ export function command(db, a, op, p) {
         short(p.name),
         a.id,
       );
+      const workplace=p.workplace===undefined?undefined:String(p.workplace).trim();
+      need(!workplace||workplace.length<=120,"İş yeri ən çox 120 simvol ola bilər.");
+      const check=db.prepare("SELECT * FROM teacher_checks WHERE teacher=?").get(a.id);
+      if(check){
+        const changed=g.name!==p.name||g.intro!==p.intro||g.method!==p.method||g.experience!==p.experience|| (workplace!==undefined && workplace!==check.workplace);
+        if(changed||check.status==="changes"){
+          db.prepare("UPDATE teacher_checks SET workplace=?,status='pending',note='',ai=NULL,version=version+1,updated=? WHERE teacher=?").run(workplace??check.workplace,now(),a.id);
+          log("reviewRequested",a.id);
+        }
+      } else if(workplace){
+        insert(db,"teacher_checks",{teacher:a.id,status:"pending",workplace,updated:now()});
+        log("reviewRequested",a.id);
+      }
       log(op, a.id);
       return {};
     }

@@ -43,3 +43,24 @@ INSERT INTO shop(kind,title,cost,variant) SELECT 'theme','Şam meşəsi',50,'pin
 INSERT INTO shop(kind,title,cost,variant) SELECT 'theme','Bənövşə',50,'violet' WHERE NOT EXISTS(SELECT 1 FROM shop WHERE kind='theme' AND variant='violet');
 PRAGMA user_version=6;
 
+
+CREATE TABLE IF NOT EXISTS teacher_checks(
+ teacher TEXT PRIMARY KEY REFERENCES teachers ON DELETE CASCADE,
+ status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','changes')),
+ workplace TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
+ version INTEGER NOT NULL DEFAULT 1, updated INTEGER NOT NULL, ai TEXT
+);
+-- Keep existing published accounts visible on upgrade. Never overwrite a review.
+INSERT OR IGNORE INTO teacher_checks(teacher,status,updated)
+SELECT t.id,'approved',CAST(unixepoch('subsec')*1000 AS INTEGER)
+FROM teachers t JOIN logins l ON t.id=l.account WHERE l.kind='teacher';
+CREATE INDEX IF NOT EXISTS teacher_queue ON teacher_checks(status,updated);
+CREATE TABLE IF NOT EXISTS activity_sessions(
+ account TEXT NOT NULL REFERENCES accounts ON DELETE CASCADE, tab TEXT NOT NULL,
+ started INTEGER NOT NULL, last INTEGER NOT NULL, ended INTEGER, page TEXT NOT NULL,
+ PRIMARY KEY(account,tab)
+);
+CREATE INDEX IF NOT EXISTS activity_last ON activity_sessions(last DESC);
+CREATE INDEX IF NOT EXISTS events_by_actor ON events(actor,id DESC);
+CREATE INDEX IF NOT EXISTS login_by_actor ON events(actor,at) WHERE event='login';
+CREATE TABLE IF NOT EXISTS ai_connection(id INTEGER PRIMARY KEY CHECK(id=1), iv BLOB NOT NULL, tag BLOB NOT NULL, value BLOB NOT NULL);

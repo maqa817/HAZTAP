@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-13",
+  "version": "2026-12-17",
   "az": [
     [
       "Hesab və giriş",
@@ -20,6 +20,10 @@
     [
       "Ünsiyyət qaydaları",
       "Digər istifadəçilərlə hörmətlə danış. Təhqir, təqib, spam, saxta elanlar və başqasının adından hesab açmaq qadağandır."
+    ],
+    [
+      "Fəaliyyət, xəritə və profil yoxlaması",
+      "Hesaba daxil olduqda giriş, çıxış, baxılan bölmələr və əməliyyatlar qeydə alınır. Administrator təhlükəsizlik və təhlil üçün bu tarixçəyə baxa və onu yükləyə bilər. Mövqeyin icazənlə yalnız cihazda məsafəni hesablamaq üçün istifadə edilir. Xəritəni açanda OpenStreetMap görünən ərazinin xəritəsini təqdim edir. Müəllimin profili təsdiqdən sonra yayımlanır. Administrator risk əlamətlərini ad və əlaqə məlumatları olmadan OpenRouter vasitəsilə təhlil etdirə bilər. Son qərarı administrator verir."
     ]
   ],
   "en": [
@@ -42,6 +46,10 @@
     [
       "Conduct",
       "Treat other users with respect. Abuse, harassment, spam, fake listings and impersonation are prohibited."
+    ],
+    [
+      "Activity, location and review",
+      "We log sign-ins, sign-outs, sections visited and actions while signed in. Administrators can view and export these records for security and analytics. With permission, your device uses your position to estimate distances. OpenStreetMap serves tiles for the visible map area. New teacher profiles require approval. Administrators may send warning indicators without names or contact details to OpenRouter for analysis. An administrator makes the final decision."
     ]
   ],
   "ru": [
@@ -64,6 +72,10 @@
     [
       "Общение",
       "Уважайте других пользователей. Запрещены оскорбления, травля, спам, ложные объявления и регистрация от чужого имени."
+    ],
+    [
+      "История, карта и проверка",
+      "После авторизации фиксируются входы, выходы, посещённые разделы и действия. Администратор может просматривать и выгружать историю для безопасности и аналитики. С вашего разрешения устройство использует геопозицию для расчёта расстояний. OpenStreetMap предоставляет карту видимой области. Новые профили преподавателей публикуются после проверки. Администратор может отправить признаки риска без имён и контактов в OpenRouter для анализа. Окончательное решение принимает администратор."
     ]
   ]
 }

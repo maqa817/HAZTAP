@@ -1,3 +1,5 @@
+import { linkRouter, keyFromServer } from "../server/router-link.mjs";
+import { checkAI } from "../server/review.mjs";
 import terms from "../shared/terms.json" with { type: "json" };
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -86,6 +88,66 @@ test("registration referrals, role shops, stock, cash reconciliation, themes and
   ).data.token;
   const teacherId = (await f.read(teacher)).me.id,
     studentId = (await f.read(s1)).me.id;
+  const checks = async () =>
+    (await f.request("teacher-checks", null, owner)).data.rows[0];
+  assert.equal((await f.request("teacher-checks", null, s1)).status, 403);
+  assert.equal(
+    (await f.request("teacher-ai", { teacher: teacherId, version: 1 }, teacher))
+      .status,
+    403,
+  );
+  assert.ok(!(await f.read()).teachers.some((v) => v.id === teacherId));
+  const original = await checks();
+  assert.equal(original.id, teacherId);
+  const decide = (version, status = "approved", note = "") =>
+    f.request(
+      "teacher-decision",
+      { teacher: teacherId, status, version, note },
+      owner,
+    );
+  assert.equal((await decide(original.version)).status, 400);
+  assert.equal(
+    (await decide(original.version, "changes", "İzah əlavə et")).status,
+    200,
+  );
+  assert.equal((await f.read(teacher)).profile.reviewNote, "İzah əlavə et");
+  const profile = {
+    name: "Tutor",
+    intro: "Practical lessons every week.",
+    method: "Step by step.",
+    experience: 2,
+    workplace: "Example school",
+  };
+  assert.equal((await f.act(teacher, "profile", profile)).status, 200);
+  assert.equal((await decide(original.version)).status, 409);
+  assert.equal((await decide((await checks()).version)).status, 200);
+  assert.equal(
+    (await f.read()).teachers.find((v) => v.id === teacherId).workplace,
+    profile.workplace,
+  );
+  const log = (event, page) =>
+    f.request("activity", { tab: "1".repeat(32), event, page }, teacher);
+  assert.equal((await log("view", "/forbidden?a=1")).status, 400);
+  await log("view", "/kabinet");
+  await log("view", "/bonuslar");
+  await log("logout", "/bonuslar");
+  const path = "timeline?account=" + teacherId;
+  assert.equal((await f.request(path, null, s1)).status, 403);
+  const history = (await f.request(path, null, owner)).data;
+  assert.ok(history.sessions[0].ended);
+  assert.ok(
+    history.events.some(
+      (r) => r.event === "view" && r.reference === "/bonuslar",
+    ),
+  );
+  assert.equal((await f.request("activity-export", null, teacher)).status, 403);
+  const file = await fetch(
+    f.url + "/api/activity-export?account=" + teacherId,
+    { headers: { Authorization: "Bearer " + owner } },
+  );
+  const txt = await file.text();
+  assert.match(txt, /session_summary/);
+  assert.ok(!txt.includes(studentId) && !txt.includes("ten-characters"));
   assert.equal((await f.request("admin?section=ledger", null, s1)).status, 403);
   await act(owner, "adjust", {
     account: studentId,
@@ -407,4 +469,109 @@ test("bonus goals and plans are private, costs checked, VIP extends and themes a
     assert.equal((await wallet(teacher)).style.theme, theme);
   }
   assert.equal((await wallet(teacher)).points, amount);
+});
+
+test("AI sees only warning signals, caches them per profile and requires an operator", async (t) => {
+  const f = await fixture();
+  t.after(f.close);
+  const id = await register(f.personalDb, {
+    name: "TestName",
+    email: "teacher99@test.example",
+    kind: "teacher",
+    password: "teacherTest",
+    termsVersion: terms.version,
+  });
+  f.personalDb
+    .prepare("UPDATE teachers SET intro=?,method=? WHERE id=?")
+    .run("100% zəmanət 0505555555", "private sentence", id);
+  const p = { teacher: id, version: 1 };
+  const owner = {
+    id: await register(
+      f.personalDb,
+      {
+        name: "Owner",
+        email: "owner99@test.example",
+        password: "test-only-token",
+      },
+      true,
+    ),
+    role: "operator",
+  };
+  const key = process.env.OPENROUTER_API_KEY;
+  t.after(() => {
+    if (key === undefined) delete process.env.OPENROUTER_API_KEY;
+    else process.env.OPENROUTER_API_KEY = key;
+  });
+  delete process.env.OPENROUTER_API_KEY;
+  await assert.rejects(checkAI(f.personalDb, owner, p), { status: 503 });
+  process.env.OPENROUTER_API_KEY = "fixture";
+  let payload;
+  const spy = t.mock.method(globalThis, "fetch", async (url, options) => {
+    payload = options.body;
+    return Response.json({
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({ risk: "medium", reason: "Yoxla" }),
+          },
+        },
+      ],
+    });
+  });
+  await assert.rejects(checkAI(f.personalDb, { role: "teacher" }, p), {
+    status: 403,
+  });
+  const a = await checkAI(f.personalDb, owner, p);
+  assert.equal(a.risk, "medium");
+  assert.ok(payload.includes("Nəticə vədi"));
+  for (const term of ["TestName", "private sentence", "0505555555", id])
+    assert.ok(!payload.includes(term));
+  assert.deepEqual(await checkAI(f.personalDb, owner, p), a);
+  assert.equal(spy.mock.callCount(), 1);
+});
+
+test("only the operator can connect OpenRouter and the exchange is bound to one browser attempt", async (t) => {
+  const f = await fixture();
+  t.after(f.close);
+  const before = process.env;
+  process.env = {
+    ...before,
+    HAZTAP_WEB_ORIGIN: "https://test.example",
+    HAZTAP_AI_ENCRYPTION_KEY: "2".repeat(64),
+  };
+  delete process.env.OPENROUTER_API_KEY;
+  t.after(() => {
+    process.env = before;
+  });
+  const db = f.personalDb,
+    admin = { role: "operator", id: "admin" };
+  await assert.rejects(
+    linkRouter(db, { role: "teacher" }, { action: "start" }),
+    { status: 403 },
+  );
+  const { nonce, url } = await linkRouter(db, admin, { action: "start" });
+  const finish = { action: "finish", nonce, code: "one-time" };
+  await assert.rejects(linkRouter(db, admin, { ...finish, nonce: "wrong" }), {
+    status: 400,
+  });
+  let verifier;
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    verifier = JSON.parse(opts.body).code_verifier;
+    return Response.json({ key: "sk-or-mock-Key" });
+  });
+  const { createHash } = await import("node:crypto");
+  assert.deepEqual(await linkRouter(db, admin, finish), { ok: true });
+  assert.equal(
+    createHash("sha256").update(verifier).digest("base64url"),
+    new URL(url).searchParams.get("code_challenge"),
+  );
+  await assert.rejects(linkRouter(db, admin, finish), { status: 400 });
+  assert.equal(keyFromServer(db), "sk-or-mock-Key");
+  assert.ok(
+    !Buffer.from(
+      db.prepare("SELECT value FROM ai_connection").get().value,
+    ).includes("sk-or-mock-Key"),
+  );
+  await linkRouter(db, admin, { action: "remove" });
+  assert.equal(keyFromServer(db), null);
 });

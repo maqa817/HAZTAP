@@ -10,7 +10,7 @@ export type PageAPI = {
   error: string;
   notice: (message: string) => void;
   reload: () => Promise<void>;
-  account: (stay?: boolean) => void;
+  account: (stay?: boolean, teacher?: boolean) => void;
   url: URL;
   backSearch: string;
 };

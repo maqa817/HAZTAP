@@ -761,22 +761,23 @@ function Profile() {
         const f = new FormData(e.currentTarget);
         const data: Record<string, unknown> = {
           name: f.get("name"),
+          workplace:f.get("workplace"),
           intro: f.get("intro"),
           method: f.get("method"),
           experience: Number(f.get("years")),
           sectors: f.getAll("sector"),
         };
-        if (f.get("doc")) data.document = f.get("doc");
         await a.act("profile", data);
       }}
     >
       <h2>{tr("Müəllim profili")}</h2>
-      <h3>{tr("1. Ailələrin gördüyü məlumat")}</h3>
+      <p>{tr("Özünü və dərslərini qısaca tanıt. Bu məlumatlar ailələrə görünəcək.")}</p>
       <Field label="Ad və soyad">
         <input name="name" required defaultValue={p?.name} />
       </Field>
+      <Field label="İş yeri (istəyə görə)"><input name="workplace" maxLength={120} placeholder={tr("Məktəb, lisey və ya tədris mərkəzi")} defaultValue={p?.workplace||""}/></Field>
       <Field label="Özünüzü təqdim edin">
-        <textarea name="intro" required defaultValue={p?.intro} />
+        <textarea name="intro" rows={3} maxLength={600} placeholder={tr("Hansı fənni, hansı siniflərə tədris edirsən?")} required defaultValue={p?.intro} />
       </Field>
       <fieldset>
         <legend>{tr("Tədris bölmələri")}</legend>
@@ -793,7 +794,7 @@ function Profile() {
         ))}
       </fieldset>
       <Field label="Tədris üsulu">
-        <textarea name="method" required defaultValue={p?.method} />
+        <textarea name="method" rows={3} maxLength={600} placeholder={tr("Məsələn, mövzu izahı, praktika və həftəlik sınaq")} required defaultValue={p?.method} />
       </Field>
       <Field label="Təcrübə (il)">
         <input
@@ -805,15 +806,8 @@ function Profile() {
           defaultValue={p?.experience}
         />
       </Field>
-      <h3>{tr("2. Operator üçün məxfi məlumat")}</h3>
-      <Field label="Demo sənədin adı və istinad nömrəsi">
-        <input
-          name="doc"
-          placeholder={tr("Yalnız uydurma məlumat daxil edin")}
-        />
-      </Field>
-      <p>{tr("Sənədin məzmunu yalnız sizə və operatora görünür.")}</p>
-      <button className="button blue">{tr("Profili yadda saxla")}</button>
+      <button className="button blue" disabled={a.busy}>{tr("Profili yadda saxla")}</button>
+      {p?.reviewStatus==="approved"&&!a.state.me?.demo&&<p>{tr("Əsas məlumatları dəyişəndə profil yenidən yoxlamaya göndərilə bilər.")}</p>}
     </form>
   );
 }
@@ -906,6 +900,9 @@ export function Desk() {
         </button>
         <Illustration name={family ? "planner" : "teacher"} />
       </div>
+      {role==="teacher" && a.state.profile?.reviewStatus && a.state.profile.reviewStatus!=="approved" && <section className="review-hint" role="status"><strong>{tr(a.state.profile.reviewStatus==="changes"?"Düzəliş istənilib":a.state.profile.intro?"Admin təsdiqi gözlənilir":"Profilini tamamla")}</strong>
+      <p>{a.state.profile.reviewNote||tr("Profilini yadda saxla və qrupunu hazırla. Təsdiqdən sonra onlar axtarışda görünəcək.")}</p>
+      {tab!=="profile"&&<button className="button" onClick={()=>setTab("profile")}>{tr("Profili redaktə et")}</button>}</section>}
       <section className="agenda-note">
         <CalendarDays aria-hidden="true" />
         <div>
@@ -1114,8 +1111,8 @@ export function Desk() {
         )}
         {tab === "profile" && (
           <>
-            <PortfolioEditor />
             <Profile />
+            <PortfolioEditor />
             <PrivateFiles />
           </>
         )}

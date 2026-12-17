@@ -67,6 +67,7 @@ export async function register(db, p, owner = false) {
         credential: "none",
         document: "",
       });
+    if (kind === "teacher") insert(db,"teacher_checks",{teacher:id,updated:Date.now()});
     if (role === "family")
       insert(db, "students", {
         family: id,

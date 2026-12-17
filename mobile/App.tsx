@@ -898,6 +898,7 @@ function NativeTeacherProfile({
 }) {
   const [name, setName] = useState(p.name),
     [intro, setIntro] = useState(p.intro),
+    [workplace,setWorkplace]=useState(p.workplace||""),
     [method, setMethod] = useState(p.method),
     [experience, setExperience] = useState(String(p.experience));
   return (
@@ -906,6 +907,7 @@ function NativeTeacherProfile({
       {(
         [
           ["Ad və soyad", name, setName],
+          ["İş yeri (istəyə görə)",workplace,setWorkplace],
           ["Təqdimat", intro, setIntro],
           ["Tədris üsulu", method, setMethod],
           ["Təcrübə (il)", experience, setExperience],
@@ -927,6 +929,7 @@ function NativeTeacherProfile({
             name,
             intro,
             method,
+            workplace,
             experience: Number(experience),
           })
         }

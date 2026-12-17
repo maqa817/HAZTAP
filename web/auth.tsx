@@ -182,12 +182,13 @@ export function RecoveryForm({ initialEmail = "" }: { initialEmail?: string }) {
 export function AuthPanel({
   close,
   stay,
-  initial,
+  initial,teacherSignup,
   signin,
   onAuthenticated,
 }: {
   close: () => void;
   stay: boolean;
+  teacherSignup:boolean;
   initial: "login" | "register" | "demo";
   signin: (path: string, body: Record<string, unknown>) => Promise<boolean>;
   onAuthenticated: (state: State) => void;
@@ -196,7 +197,7 @@ export function AuthPanel({
     [mode, setMode] = useState(initial),
     [accepted, setAccepted] = useState(false),
     [readingTerms, setReadingTerms] = useState(false),
-    [kind, setKind] = useState<"student" | "teacher">("student"),
+    [kind, setKind] = useState<"student" | "teacher">(teacherSignup?"teacher":"student"),
     [email, setEmail] = useState(""),
     [name, setName] = useState(""),
     [password, setPassword] = useState(""),
@@ -425,6 +426,7 @@ export function AuthPanel({
                   </label>
                 ))}
               </fieldset>
+              {kind==="teacher"&&<p className="review-hint">{tr("Hesabın dərhal açılır. Profilin və qrupların admin təsdiqindən sonra görünəcək.")}</p>}
               <Field label={kind === "student" ? "Ad" : "Ad və soyad"}>
                 <input
                   autoComplete="name"

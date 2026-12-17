@@ -408,6 +408,7 @@ export function BonusWallet({
         {catalog.map((s) => {
           const exam = s.kind === "exam",
             vip = s.kind === "vip",
+            pending = vip && !!a.state.profile?.reviewStatus && a.state.profile.reviewStatus !== "approved",
             soldOut = exam && !s.stock,
             applied = owned(s) && currentTheme === s.variant;
           return (
@@ -437,6 +438,7 @@ export function BonusWallet({
                 <h3>{tr(s.title)}</h3>
                 <b>{owned(s) ? tr("Sənindir") : s.cost + " " + tr("xal")}</b>
               </div>
+              {pending && <p>{tr("VIP üçün profil təsdiqi gözlənilir.")}</p>}
               {vip && (
                 <p>
                   {tr(
@@ -458,7 +460,7 @@ export function BonusWallet({
                   <>
                     <button
                       className="button blue"
-                      disabled={u.busy || soldOut || w.points < s.cost}
+                      disabled={pending || u.busy || soldOut || w.points < s.cost}
                       onClick={() => {
                         setReceipt(null);
                         select(s);

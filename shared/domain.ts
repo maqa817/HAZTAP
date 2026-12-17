@@ -1,6 +1,9 @@
 export type Role = "family" | "teacher" | "operator";
 export type Person = {
   sample?: boolean;
+  workplace?: string;
+  reviewStatus?: "approved" | "pending" | "changes";
+  reviewNote?: string;
   sectors?: string[];
   theme?: string;
   vip?: boolean;
@@ -266,6 +269,12 @@ export function setWebTokenProvider(
 ) {
   getWebToken = provider;
 }
+export async function activityFile(account: string) {
+  const token=await getWebToken?.();
+  const res=await fetch("/api/activity-export?account="+encodeURIComponent(account),{headers:token?{Authorization:"Bearer "+token}:{}});
+  if(!res.ok) throw Error("Faylı yükləmək mümkün olmadı.");
+  return res.blob();
+}
 export async function privateDocument(teacher: string, kind: string) {
   const token = await getWebToken?.();
   const response = await fetch(`/api/document/${encodeURIComponent(teacher)}/${encodeURIComponent(kind)}`, {
@@ -285,11 +294,13 @@ export async function api<T>(
   try {
     res = await fetch(base + "/api/" + path, {
       method: body ? "POST" : "GET",
+        keepalive: path === "activity",
       headers: {
         ...(body ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: "Bearer " + token } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
+      ...(path === "activity" ? { keepalive: true } : {}),
     });
   } catch {
     throw Error("Bağlantı alınmadı. İnterneti yoxlayıb yenidən cəhd edin.");

@@ -49,6 +49,12 @@ try {
   await click("Haqqında");
   await p.getByRole("heading", { name: "Müəllim haqqında" }).waitFor();
   await click("Qruplar (3)");
+  await p.evaluate(async () => {
+    const running = document
+      .getAnimations()
+      .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime));
+    await Promise.allSettled(running.map((a) => a.finished));
+  });
   const report = await new AxeBuilder({ page: p })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();

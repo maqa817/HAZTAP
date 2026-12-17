@@ -1,3 +1,4 @@
+import {useSession} from "./session";
 import {
   t as tr,
   changeLanguage,
@@ -11,6 +12,7 @@ import {
   ChevronDown,
   CircleUserRound,
   Menu,
+  Sun, Moon,
   NotebookTabs,
   GraduationCap,
   X,
@@ -41,13 +43,17 @@ import "./city.css";
 import "./edition.css";
 import "./auth.css";
 import "./bonus.css";
+import "./access.css";
+import "./night.css";
 function App() {
+  const [dark,setDark]=useState(()=>document.documentElement.dataset.mode==="dark");
   const [language, setLanguage] = useState(siteLanguage);
   const [lastRequest, setLastRequest] = useState<{
     gid: number;
     student: number;
     actor?: string;
   } | null>(null);
+  const [teacherSignup,startTeacher]=useState(false);
   const [initialAuth, setInitialAuth] = useState<"login" | "register" | "demo">(
     "login",
   );
@@ -59,6 +65,7 @@ function App() {
     [accountDialog, setAccount] = useState(false),
     [stay, setStay] = useState(false),
     [menu, setMenu] = useState(false);
+  const session=useSession(state?.me?.id,url.pathname);
   const [backSearch, setBackSearch] = useState(
     location.pathname === "/"
       ? location.pathname + location.search
@@ -188,6 +195,7 @@ function App() {
     setBusy(true);
     setErr("");
     try {
+      await Promise.race([session.logout(),new Promise(resolve=>setTimeout(resolve,1500))]);
       if (firebaseAuth) await firebaseAuth.signOut();
       else if (cloud) {
         const { error } = await cloud.auth.signOut();
@@ -206,8 +214,9 @@ function App() {
       setBusy(false);
     }
   };
-  const account = (keep = false) => {
-    setInitialAuth(
+  const account = (keep = false,teacher=false) => {
+    startTeacher(teacher);
+    setInitialAuth(teacher?"register":
       demos &&
         (keep ? Number(url.pathname.split("/")[2]) < 100000 : state?.me?.demo)
         ? "demo"
@@ -307,6 +316,7 @@ function App() {
             ))}
           </nav>
           <div className="user-buttons">
+            <button className="mode-toggle" aria-label={tr(dark?"Açıq rejim":"Tünd rejim")} aria-pressed={dark} onClick={()=>{const next=dark?"light":"dark";document.documentElement.dataset.mode=next;localStorage.setItem("haztap-mode",next);setDark(!dark)}}>{dark?<Sun/>:<Moon/>}</button>
             <select
               className="site-language"
               aria-label={tr("Saytın dili")}
@@ -341,6 +351,7 @@ function App() {
                 className="signup"
                 onClick={() => {
                   setStay(false);
+                  startTeacher(false);
                   setInitialAuth("register");
                   setAccount(true);
                 }}
@@ -471,7 +482,7 @@ function App() {
         <AuthPanel
           close={() => setAccount(false)}
           stay={stay}
-          initial={initialAuth}
+          initial={initialAuth} teacherSignup={teacherSignup}
           onAuthenticated={(next) => {
             sequence.current++;
             setState(next);

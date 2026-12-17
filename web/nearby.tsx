@@ -63,11 +63,13 @@ export function Nearby({
       })),
     )
     .sort((a, b) => a.km - b.km);
-  const people = sorted.filter((p, i) =>
-    current
-      ? p.name === current
-      : sorted.findIndex((v) => v.g.teacher === p.g.teacher) === i,
-  );
+  const seen = new Set<string>();
+  const people = sorted.filter(({ name, g }) => {
+    if (current) return name === current;
+    if (seen.has(g.teacher)) return false;
+    seen.add(g.teacher);
+    return true;
+  });
   const [more, expand] = useState(false);
   useEffect(() => {
     if (!open || !holder.current || key === "[]") return;
@@ -105,25 +107,41 @@ export function Nearby({
         const points = pins.map((p) => stationPoints[p.name]);
         if (here && points.some((p) => distance(here, p) < 30)) {
           points.push(here);
+          const halo = map.createPane("position");
+          halo.style.zIndex = "625";
+          halo.style.pointerEvents = "none";
           L.circleMarker(here, {
+            pane: "position",
+            interactive: false,
             color: "#fff",
             fillColor: "#1267dc",
-            radius: 10,
+            radius: 7,
             weight: 3,
             fillOpacity: 1,
           })
             .addTo(map)
-            .bindTooltip(tr("Başlanğıc nöqtəsi"));
+            .bindTooltip(tr("Başlanğıc nöqtəsi"), {
+              permanent: true,
+              direction: "top",
+              offset: [0, -12],
+            });
         }
         for (const pin of pins) {
           const label = pin.name + " · " + pin.n;
           const marker = L.marker(stationPoints[pin.name], {
             title: label,
+            ...(here && distance(here, stationPoints[pin.name]) < 0.7
+              ? { riseOnHover: true }
+              : {}),
             alt: label,
             icon: L.divIcon({
               className: "map-count" + (pin.name === current ? " picked" : ""),
               html: String(pin.n),
               iconSize: [36, 36],
+              iconAnchor:
+                here && distance(here, stationPoints[pin.name]) < 0.7
+                  ? [18, -12]
+                  : [18, 18],
             }),
           }).addTo(map);
           marker.on("click", () => {
@@ -133,7 +151,7 @@ export function Nearby({
           marker.bindTooltip(pin.name, { direction: "top" });
         }
         map.fitBounds(L.latLngBounds(points), {
-          padding: [34, 36],
+          padding: [34, 54],
           maxZoom: 14,
         });
         if (current) map.setView(stationPoints[current], 14);

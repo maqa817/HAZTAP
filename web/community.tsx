@@ -692,6 +692,12 @@ export function AdminPage() {
   );
   const row = data?.rows.find((r) => r.id === selected);
   if (!op) return <Gate admin />;
+  function openSection(next:string){
+    setSection(next);
+    chooseAccount("");
+    setPage(0);
+    setSelected(null);
+  }
   return (
     <>
       <div className="studio-mast">
@@ -706,17 +712,15 @@ export function AdminPage() {
           </p>
         </div>
       </div>
+      <select className="admin-switch" aria-label={tr("Admin bölmələri")} value={section} onChange={e=>openSection(e.target.value)}>
+        {adminTabs.map(([k,n])=><option key={k} value={k}>{tr(n)}</option>)}
+      </select>
       <nav className="admin-tabs" aria-label={tr("Admin bölmələri")}>
         {adminTabs.map(([k, n]) => (
           <button
             key={k}
             aria-pressed={section === k}
-            onClick={() => {
-              setSection(k);
-              chooseAccount("");
-              setPage(0);
-              setSelected(null);
-            }}
+            onClick={()=>openSection(k)}
           >
             {tr(n)}
           </button>

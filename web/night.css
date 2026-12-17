@@ -340,3 +340,7 @@ html[data-mode="dark"] {
 [data-mode="dark"] p {
   color: var(--muted);
 }
+
+[data-mode="dark"] :is(main summary, .studio-mast svg, .map-list .textbtn) {
+  color: var(--blue) !important;
+}

@@ -267,7 +267,7 @@ export function application(
         return json(200, { ok: true });
       }
       if (path === "/api/check-referral") {
-        referral(personalDb || demoDb, p.code);
+        referral(personalDb || demoDb, p.code, p.kind);
         return json(200, { ok: true });
       }
       if (path === "/api/community-action") {

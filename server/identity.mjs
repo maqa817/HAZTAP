@@ -78,8 +78,8 @@ export async function register(db, p, owner = false) {
                 .trim()
                 .slice(0, 40) || "Şagird",
       });
-    if (kind === "student")
-      rewardRegistration(db, id, referral(db, p.referral));
+    if (!owner)
+      rewardRegistration(db, id, referral(db, p.referral, kind), kind);
     audit(db, id, "register", kind);
     if (!owner) audit(db, id, "acceptTerms", p.termsVersion);
     return id;

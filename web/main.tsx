@@ -89,6 +89,23 @@ function App() {
   };
   const sequence = useRef(0),
     locked = useRef(false);
+  const [invite, setInvite] = useState(() => {
+    const code = url.searchParams.get("ref")?.trim().toUpperCase() || "";
+    return /^HAZ-[A-Z0-9-]{1,56}$/.test(code) ? code : "";
+  });
+  const checkedInvite = useRef(false);
+  useEffect(() => {
+    if (!state || !invite) return;
+    if (state.me) {
+      setInvite("");
+      return;
+    }
+    if (!checkedInvite.current) {
+      checkedInvite.current = true;
+      setInitialAuth("register");
+      setAccount(true);
+    }
+  }, [state, invite]);
   const reload = async () => {
     const n = ++sequence.current;
     try {
@@ -103,10 +120,6 @@ function App() {
   };
   useEffect(() => {
     reload();
-    if (/^HAZ-[A-Z0-9-]{1,56}$/i.test(new URLSearchParams(location.search).get("ref") || "") && !firebaseAuth?.currentUser && !cloud) {
-      setInitialAuth("register");
-      setAccount(true);
-    }
     const pop = () => {
         setUrl(new URL(location.href));
         if (location.pathname === "/")
@@ -480,6 +493,7 @@ function App() {
       )}
       {accountDialog && (
         <AuthPanel
+          invite={invite}
           close={() => setAccount(false)}
           stay={stay}
           initial={initialAuth} teacherSignup={teacherSignup}

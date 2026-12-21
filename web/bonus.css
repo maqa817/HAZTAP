@@ -154,14 +154,25 @@
 .invite-strip p {
   margin: 5px 0 0;
 }
-.invite-strip > div:last-child,
+.invite-strip.panel {
+  padding: clamp(14px, 3vw, 24px);
+}
+.invite-strip > div:first-child {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.invite-strip .field {
+  width: 100%;
+}
+.invite-actions,
 .offer-actions {
   display: flex;
   align-items: stretch;
   flex-wrap: wrap;
   gap: 8px;
 }
-.bonus code {
+.bonus code,
+.invite-strip code {
   font: 600 0.93rem monospace;
   overflow-wrap: anywhere;
   white-space: normal;
@@ -463,7 +474,7 @@
   .invite-strip {
     gap: 16px;
   }
-  .invite-strip > div:last-child {
+  .invite-actions {
     width: 100%;
     display: grid;
     grid-template-columns: minmax(0, 1fr);

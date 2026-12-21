@@ -180,12 +180,14 @@ export function RecoveryForm({ initialEmail = "" }: { initialEmail?: string }) {
 }
 
 export function AuthPanel({
+  invite,
   close,
   stay,
   initial,teacherSignup,
   signin,
   onAuthenticated,
 }: {
+  invite: string;
   close: () => void;
   stay: boolean;
   teacherSignup:boolean;
@@ -201,9 +203,7 @@ export function AuthPanel({
     [email, setEmail] = useState(""),
     [name, setName] = useState(""),
     [password, setPassword] = useState(""),
-    [referral, setReferral] = useState(
-      new URL(location.href).searchParams.get("ref") || "",
-    ),
+    [referral, setReferral] = useState(invite),
     [showReferral, setShowReferral] = useState(Boolean(referral)),
     [feedback, setFeedback] = useState(""),
     [sending, setSending] = useState(false),
@@ -339,8 +339,7 @@ export function AuthPanel({
             setFeedback("");
             setSending(true);
             try {
-              const code =
-                kind === "student" ? referral.trim().toUpperCase() : "";
+              const code = referral.trim().toUpperCase();
               const registering = mode === "register";
               const profile = {
                 name,
@@ -348,9 +347,9 @@ export function AuthPanel({
                 referral: code,
                 termsVersion: accepted ? terms.version : undefined,
               };
+              if (registering && code && (firebaseAuth || cloud))
+                await api("", "check-referral", { code, kind });
               if (firebaseAuth) {
-                if (registering && code)
-                  await api("", "check-referral", { code });
                 const state = await firebaseSignIn(
                   email.trim(),
                   password,
@@ -364,8 +363,6 @@ export function AuthPanel({
                   ...(registering ? profile : {}),
                 });
               } else {
-                if (mode === "register" && code)
-                  await api("", "check-referral", { code });
                 const result =
                   mode === "register"
                     ? await cloud.auth.signUp({
@@ -466,7 +463,6 @@ export function AuthPanel({
             </button>
           )}
           {mode === "register" &&
-            kind === "student" &&
             (showReferral ? (
               <Field label="Dəvət kodu (istəyə görə)">
                 <input

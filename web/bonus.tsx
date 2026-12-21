@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   Copy,
   Crown,
-  Link2,
   Ticket,
   Check,
   ArrowRight,
@@ -14,6 +13,7 @@ import {
 import { money, teacherPath, type TeacherPage } from "../shared/domain";
 import { t as tr, when } from "./i18n";
 import { useApp } from "./context";
+import { Referral } from "./referral";
 import { Field, Link, Modal } from "./ui";
 import { Illustration, subjectArt } from "./illustrations";
 import type { Wallet, Product } from "./community";
@@ -319,44 +319,14 @@ export function BonusWallet({
             </div>
             {remaining > 0 && w.referralPoints > 0 && !sample && (
               <small>
-                {tr("Lazım olan şagird dəvəti")} ·{" "}
+                {tr(teacher ? "Lazım olan dəvət sayı" : "Lazım olan şagird dəvəti")} ·{" "}
                 {Math.ceil(remaining / w.referralPoints)}
               </small>
             )}
           </div>
         )}
       </section>
-      {!sample && (
-        <section className="invite-strip">
-          <div>
-            <h2>{tr("Dəvət kodun")}</h2>
-            <p>
-              {tr("Şagird qeydiyyatda kodunu istifadə edəndə ")}
-              {w.referralPoints}
-              {tr(" xal qazanırsan.")} {tr("Uğurlu dəvətlər")} · {w.invited}
-            </p>
-          </div>
-          <div>
-            <button
-              className="button"
-              aria-label={tr("Dəvət kodunu kopyala")}
-              onClick={() => copy(me.code)}
-            >
-              <code>{me.code}</code>
-              <Copy />
-            </button>
-            <button
-              className="button blue"
-              onClick={() =>
-                copy(location.origin + "/?ref=" + encodeURIComponent(me.code))
-              }
-            >
-              <Link2 />
-              {tr("Dəvət linkini kopyala")}
-            </button>
-          </div>
-        </section>
-      )}
+      <Referral stats={w} />
       {copyFallback && (
         <Field label="Kopyala">
           <input

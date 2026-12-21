@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fixture } from "./harness.mjs";
 import { register } from "../server/identity.mjs";
+import { rewardRegistration } from "../server/community.mjs";
 import { search } from "../shared/domain.ts";
 test("registration rejects seven characters and accepts eight", async (t) => {
   const f = await fixture();
@@ -36,6 +37,34 @@ test("registration rejects seven characters and accepts eight", async (t) => {
       .get(id).reference,
     terms.version,
   );
+});
+
+test("teacher invites reward each new student and teacher once at the configured rate", async (t) => {
+  const f = await fixture();
+  t.after(f.close);
+  const db = f.personalDb;
+  const signup = (name, kind, referral = "") =>
+    f.request("register", {
+      name, kind, referral, email: name + "@test.invalid", native: true,
+      password: "ten-characters", termsVersion: terms.version,
+    });
+  const token = (await signup("host", "teacher")).data.token;
+  const host = (await f.read(token)).me;
+  const code = " " + host.code.toLowerCase() + " ";
+  db.prepare("UPDATE community_settings SET referralPoints=37").run();
+  const student = (await f.read((await signup("child", "student", code)).data.token)).me;
+  const teacher = (await f.read((await signup("guest", "teacher", code)).data.token)).me;
+  assert.equal(teacher.referrer, host.id);
+  assert.equal(student.referrer, host.id);
+  assert.equal((await signup("guest", "teacher", code)).status, 409);
+  assert.equal((await signup("bad", "teacher", "HAZ-INVALID")).status, 400);
+  assert.equal((await f.request("check-referral", { kind: "teacher", code: student.code })).status, 400);
+  rewardRegistration(db, teacher.id, host.id, "teacher");
+  rewardRegistration(db, host.id, host.id, "teacher");
+  const wallet = (await f.request("community", null, token)).data;
+  assert.equal(wallet.invited, 2);
+  assert.equal(wallet.points, 74);
+  assert.deepEqual(wallet.ledger.map((entry) => entry.reason), ["Müəllim dəvəti", "Şagird dəvəti"]);
 });
 
 test("registration referrals, role shops, stock, cash reconciliation, themes and VIP", async (t) => {
@@ -384,6 +413,21 @@ test("Firebase registration needs a valid active UID but no email verification",
     termsVersion: terms.version,
   });
   await assert.rejects(verify(), { status: 409 });
+  account.email = identity.email = "other@example.invalid";
+  const inviter = await register(f.personalDb, {
+    kind: "teacher", name: "Teacher", email: "host@example.invalid",
+    password: "ten-characters", termsVersion: terms.version,
+  });
+  const { code } = f.personalDb.prepare("SELECT code FROM accounts WHERE id=?").get(inviter);
+  const profile = { name: "Other", kind: "teacher", referral: code, termsVersion: terms.version };
+  // This independent Firebase UID has no pending profile and no previous login.
+  account.localId = identity.uid = "new-teacher";
+  await stageFirebaseProfile(...args, profile);
+  const guest = await verify();
+  assert.equal(guest.referrer, inviter);
+  await stageFirebaseProfile(...args, profile);
+  assert.equal((await verify()).id, guest.id);
+  assert.equal(f.personalDb.prepare("SELECT sum(delta) n FROM point_entries WHERE account=?").get(inviter).n, 25);
 });
 
 test("bonus goals and plans are private, costs checked, VIP extends and themes are reusable", async (t) => {

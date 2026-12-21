@@ -99,10 +99,10 @@ export async function stageFirebaseProfile(db, config, token, input) {
   if (!name || !["student", "teacher"].includes(input.kind)) fail("Şagird və ya müəllim hesabı seçin.");
   tx(db, () => {
     if (db.prepare("SELECT 1 FROM external_users WHERE uid=?").get(uid)) return;
-    if (code && input.kind === "student") referral(db, code);
+    if (code) referral(db, code, input.kind);
     db.prepare(`INSERT INTO pending_firebase_profiles (uid,name,kind,referral,termsVersion) VALUES (?,?,?,?,?)
       ON CONFLICT(uid) DO UPDATE SET termsVersion=excluded.termsVersion`)
-      .run(uid, name, input.kind, input.kind === "student" ? code : "", input.termsVersion);
+      .run(uid, name, input.kind, code, input.termsVersion);
   });
 }
 
@@ -191,15 +191,16 @@ export async function verifiedAccount(db, config, token) {
         document: "",
       });
     if (kind === "teacher") insert(db,"teacher_checks",{teacher:id,updated:Date.now()});
-    if (kind === "student") {
+    if (kind === "student")
       insert(db, "students", { family: id, name });
+    if (!owner) {
       let ref = null;
       try {
-        ref = referral(db, meta.referral);
+        ref = referral(db, meta.referral, kind);
       } catch (e) {
         if (e.status !== 400) throw e;
       }
-      rewardRegistration(db, id, ref);
+      rewardRegistration(db, id, ref, kind);
     }
     audit(db, id, "register", kind);
     recordLogin(id);

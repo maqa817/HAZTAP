@@ -17,6 +17,7 @@ import { examSubjects, sectors, selectableSubject } from "../shared/curriculum";
 import { metroStations } from "../shared/metro";
 import { agenda } from "../shared/journal";
 import { useApp } from "./context";
+import { Referral } from "./referral";
 import { Empty, Field, Link, Modal, Seat } from "./ui";
 function eventLabel(event: string) {
   const [action, detail] = event.split(" ");
@@ -1100,15 +1101,7 @@ export function Desk() {
             </form>
           </div>
         )}
-        {((family && tab === "students") || tab === "profile") && (
-          <section className="panel">
-            <h3>{tr("Dəvət kodunuz")}</h3>
-            <b>{a.state.me!.code}</b>
-            <p>
-              <Link to="/bonuslar">{tr("Bonus balansına bax")}</Link>
-            </p>
-          </section>
-        )}
+        {((family && tab === "students") || tab === "profile") && <Referral />}
         {tab === "profile" && (
           <>
             <Profile />

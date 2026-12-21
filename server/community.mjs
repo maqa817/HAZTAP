@@ -26,26 +26,37 @@ const balance = (db, id) =>
     .get(id).n;
 const credit = (db, account, delta, reason, ref) =>
   insert(db, "point_entries", { account, delta, reason, ref, at: now() });
-export function referral(db, raw) {
+export function referral(db, raw, kind = "student") {
   const code = String(raw || "")
     .trim()
     .toUpperCase();
   if (!code) return null;
   const ref = db
     .prepare(
-      "SELECT a.id FROM accounts a LEFT JOIN logins l ON l.account=a.id WHERE a.code=? AND a.role!='operator' AND coalesce(l.kind,'student')!='guardian' AND NOT EXISTS(SELECT 1 FROM restrictions WHERE account=a.id)",
+      "SELECT a.id,a.role FROM accounts a LEFT JOIN logins l ON l.account=a.id WHERE a.code=? AND a.role!='operator' AND coalesce(l.kind,'student')!='guardian' AND NOT EXISTS(SELECT 1 FROM restrictions WHERE account=a.id)",
     )
     .get(code);
   requireThat(ref && !isSample(ref.id), "Dəvət kodu tapılmadı.");
+  requireThat(
+    kind !== "teacher" || ref.role === "teacher",
+    "Müəllim kimi qeydiyyat üçün müəllimin dəvət kodunu yaz və ya bu sahəni boş saxla.",
+  );
   return ref.id;
 }
-export function rewardRegistration(db, account, ref) {
-  if (!ref) return;
-  db.prepare("UPDATE accounts SET referrer=? WHERE id=?").run(ref, account);
+export function rewardRegistration(db, account, ref, kind) {
+  if (!ref || ref === account) return;
+  // Claim the referral and credit it inside the same registration transaction.
+  const claimed = db
+    .prepare(
+      "UPDATE accounts SET referrer=? WHERE id=? AND referrer IS NULL AND role!='operator'",
+    )
+    .run(ref, account);
+  if (!claimed.changes) return;
   const { referralPoints } = db
     .prepare("SELECT referralPoints FROM community_settings")
     .get();
-  credit(db, ref, referralPoints, "Şagird dəvəti", "registration:" + account);
+  const reason = kind === "teacher" ? "Müəllim dəvəti" : "Şagird dəvəti";
+  credit(db, ref, referralPoints, reason, "registration:" + account);
   audit(db, account, "referral", ref);
 }
 export function decorate(db, state, a) {
@@ -108,7 +119,9 @@ export function community(db, a) {
     points: balance(db, a.id),
     plan: role === "family" ? db.prepare("SELECT subject,completed FROM study_plans WHERE account=?").get(a.id) || null : null,
     goal: db.prepare("SELECT sku FROM bonus_goals WHERE account=?").get(a.id)?.sku ?? null,
-    invited: db.prepare("SELECT count(*) n FROM accounts WHERE referrer=?").get(a.id).n,
+    invited: db
+      .prepare("SELECT count(*) n FROM point_entries WHERE account=? AND ref LIKE 'registration:%'")
+      .get(a.id).n,
     referralPoints: db
       .prepare("SELECT referralPoints FROM community_settings")
       .get().referralPoints,

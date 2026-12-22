@@ -112,20 +112,7 @@ export function Detail({ g }: { g: Group }) {
             <Illustration name={subjectArt(g.subject)} />
           </div>
           <div className="panel teacher">
-            <div className="person-head">
-              <span className="avatar large">
-                {g.person.name
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")}
-              </span>
-              <div>
-                <small>
-                  {g.id < 100000 ? tr("Nümunə müəllim profili") : tr("Müəllim")}
-                </small>
-                <h2>{g.person.name}</h2>
-              </div>
-            </div>
+            {g.id < 100000 && <small>{tr("Nümunə müəllim profili")}</small>}
             <div className="teacher-actions">
               <Link className="button blue" to={"/muellim/" + g.teacher}>
                 <CircleUserRound aria-hidden="true" />
@@ -239,10 +226,10 @@ export function Detail({ g }: { g: Group }) {
             <p>
               {g.trial
                 ? tr(
-                    "Sorğu göndəriləndə qrupda bir yer müəllimin cavabına qədər saxlanılır. İlk ay üçün qərarı sınaqdan sonra verirsiniz.",
+                    "Yer müəllimin cavabınadək saxlanılır. İlk ay üçün qərarı sınaqdan sonra verirsiniz.",
                   )
                 : tr(
-                    "Qeydiyyat birbaşa ödənişli qrup üçündür. Aylıq ödəniş müəllimə edilir.",
+                    "Dərs ödənişlidir. Aylıq haqqı müəllimə ödəyirsiniz.",
                   )}
             </p>
             <button

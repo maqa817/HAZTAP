@@ -475,11 +475,7 @@ function App() {
           HAZTAP
         </span>
         <Link to="/istifade-sertleri">{tr("İstifadə şərtləri")}</Link>
-        <small>
-          {demos
-            ? tr("Demo qruplarında uydurma profillər göstərilir.")
-            : tr("HAZTAP · Bakı")}
-        </small>
+        {demos && <small>{tr("Demo qruplarında uydurma profillər göstərilir.")}</small>}
       </footer>
       {toast && (
         <div role="status" className="toast">

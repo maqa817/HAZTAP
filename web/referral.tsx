@@ -53,8 +53,8 @@ export function Referral({
         <p>
           {tr(
             teacher
-              ? "Linkinlə və ya kodunla qeydiyyatdan keçən hər yeni müəllim və şagird üçün xal qazan."
-              : "Linkinlə və ya kodunla qeydiyyatdan keçən hər yeni şagird üçün xal qazan.",
+              ? "Dəvətinlə qeydiyyatdan keçən hər müəllim və şagird üçün xal qazan."
+              : "Dəvətinlə qeydiyyatdan keçən hər şagird üçün xal qazan.",
           )}
         </p>
         {stats ? (

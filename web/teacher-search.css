@@ -241,3 +241,47 @@
   :is(h2, p) {
   color: white !important;
 }
+
+.teacher-page .visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+.teacher-page .folio-bar .tabs {
+  margin: 0;
+}
+.teacher-page .contact-strip {
+  padding-block: 12px;
+}
+.teacher-page .contact-strip p {
+  margin: 0;
+  line-height: 1.45;
+}
+.teacher-page .folio-bar {
+  margin-block: 16px;
+}
+.teacher-page .lesson-filter {
+  gap: 8px 12px;
+  padding: 14px;
+}
+@media (min-width: 741px) {
+  .city-copy {
+    padding-bottom: 28px;
+  }
+  .city {
+    padding-top: 12px;
+    grid-template-rows: auto auto;
+  }
+  .city .class-search {
+    align-self: start;
+  }
+  .city .skyline .city-book {
+    max-width: 380px;
+  }
+}

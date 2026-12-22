@@ -295,7 +295,7 @@ export function TeacherCards({
                 )}
               </p>
             )}
-            {person.intro && <p className="teacher-bio">{person.intro}</p>}
+
             <Link
               className="teacher-link"
               aria-label={tr("Profilə keç") + " · " + person.name}
@@ -444,11 +444,9 @@ export function Teacher({
         <div className="folio-identity">
           <TeacherAvatar p={p} preview={preview} />
           <div>
-            <div className="folio-label">
-              {p.sample || /^t[123]$/.test(p.id)
-                ? tr("Nümunə müəllim profili")
-                : tr("Müəllim profili")}
-            </div>
+            {(p.sample || /^t[123]$/.test(p.id)) && (
+              <div className="folio-label">{tr("Nümunə müəllim profili")}</div>
+            )}
             <h1>{p.name}</h1>
             {p.workplace && (
               <p className="workplace">
@@ -465,7 +463,9 @@ export function Teacher({
               )}
               {languages.length > 0 && (
                 <span>
-                  {tr("Tədris bölmələri · ")}
+                  <span className="visually-hidden">
+                    {tr("Tədris bölmələri · ")}
+                  </span>
                   {languages.map(tr).join(", ")}
                 </span>
               )}
@@ -486,12 +486,7 @@ export function Teacher({
         (!a.state.me || a.state.me.role === "family") && (
           <div className="contact-strip">
             <div>
-              <strong>{tr("Müəllimlə danış")}</strong>
-              <p>
-                {tr(
-                  "Dərs barədə maraq dəvəti göndər. Müəllim qəbul edəndə yazışma açılır.",
-                )}
-              </p>
+              <p>{tr("Müəllim dəvəti qəbul etdikdən sonra mesaj yaza bilərsən.")}</p>
             </div>
             <Link
               className="button dark"
@@ -535,7 +530,7 @@ export function Teacher({
       <div className="folio-columns" data-tab={tab} key={tab}>
         {tab !== "about" && (
           <section>
-            <h2>
+            <h2 className="visually-hidden">
               <Notebook />
               {tab === "groups"
                 ? tr("Dərs qrupları")

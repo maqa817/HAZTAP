@@ -600,7 +600,7 @@ export function ClassJournal() {
               {x.title}
             </button>
           ))}
-          {!agenda.length && <p>{t("Bu günə dərs yazılmayıb.")}</p>}
+          {!agenda.length && <p>{t("Bu gün dərs yoxdur.")}</p>}
         </section>
         <section className="jr-book">
           {!g ? (
@@ -608,14 +608,8 @@ export function ClassJournal() {
               <Users />
               <h3>{t("İlk qrupunu əlavə et")}</h3>
               <p>
-                {t(
-                  "Dərs günlərini seç, şagirdlərini yaz və hər ayın ödənişlərini bir yerdə izlə.",
-                )}
+                {t("Dərs günlərini, şagirdləri və ödənişləri burada qeyd et.")}
               </p>
-              <button className="button" onClick={() => setModal("create")}>
-                <Plus />
-                {t("Qrup əlavə et")}
-              </button>
             </div>
           ) : (
             <>

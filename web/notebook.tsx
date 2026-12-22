@@ -41,11 +41,6 @@ export function ClassSearch({
             <Pencil />
           </span>
         </h1>
-        <p>
-          {tr(
-            "Müəllimini tap, sənə uyğun vaxtı seç və sınaq dərsinə yazıl.",
-          )}
-        </p>
       </div>
       <div className="skyline" aria-hidden="true">
         <svg

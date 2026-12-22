@@ -195,6 +195,7 @@
   text-align: center;
 }
 .jr-empty h3 {
+  text-transform: none;
   justify-content: center;
   font: 600 1.6rem var(--serif);
 }

@@ -103,7 +103,11 @@ export type Fee = {
   refund: number;
   due: number;
 };
+export type JournalGroup = {id:string;title:string;starts:string;ends:string;clock:string;weekdays:string;fee:number;note:string};
+export type JournalPupil = {id:string;gid:string;name:string;joined:string;note:string};
+export type JournalPayment = {pupil:string;month:string;due:number;paid:number;memo:string};
 export type State = {
+  journal?: {groups:JournalGroup[];pupils:JournalPupil[];payments:JournalPayment[]};
   teachers: TeacherPage[];
   groups: Group[];
   profile?: Person;

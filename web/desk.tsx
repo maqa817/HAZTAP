@@ -17,6 +17,8 @@ import { examSubjects, sectors, selectableSubject } from "../shared/curriculum";
 import { metroStations } from "../shared/metro";
 import { agenda } from "../shared/journal";
 import { useApp } from "./context";
+import { ProfileCard, ProfileWizard } from "./profile-studio";
+import { ClassJournal } from "./class-journal";
 import { Referral } from "./referral";
 import { Empty, Field, Link, Modal, Seat } from "./ui";
 function eventLabel(event: string) {
@@ -748,79 +750,16 @@ function PrivateFiles() {
     </form>
   );
 }
-import { PortfolioEditor } from "./portfolio-editor";
-function Profile() {
-  const a = useApp(),
-    p =
-      a.state.profile ||
-      a.state.groups.find((g) => g.teacher === a.state.me?.id)?.person;
-  return (
-    <form
-      className="panel"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        const f = new FormData(e.currentTarget);
-        const data: Record<string, unknown> = {
-          name: f.get("name"),
-          workplace:f.get("workplace"),
-          intro: f.get("intro"),
-          method: f.get("method"),
-          experience: Number(f.get("years")),
-          sectors: f.getAll("sector"),
-        };
-        await a.act("profile", data);
-      }}
-    >
-      <h2>{tr("Müəllim profili")}</h2>
-      <p>{tr("Özünü və dərslərini qısaca tanıt. Bu məlumatlar ailələrə görünəcək.")}</p>
-      <Field label="Ad və soyad">
-        <input name="name" required defaultValue={p?.name} />
-      </Field>
-      <Field label="İş yeri (istəyə görə)"><input name="workplace" maxLength={120} placeholder={tr("Məktəb, lisey və ya tədris mərkəzi")} defaultValue={p?.workplace||""}/></Field>
-      <Field label="Özünüzü təqdim edin">
-        <textarea name="intro" rows={3} maxLength={600} placeholder={tr("Hansı fənni, hansı siniflərə tədris edirsən?")} required defaultValue={p?.intro} />
-      </Field>
-      <fieldset>
-        <legend>{tr("Tədris bölmələri")}</legend>
-        {sectors.map((sector) => (
-          <label className="check" key={sector}>
-            <input
-              name="sector"
-              type="checkbox"
-              value={sector}
-              defaultChecked={p?.sectors?.includes(sector)}
-            />
-            {tr(sector)}
-          </label>
-        ))}
-      </fieldset>
-      <Field label="Tədris üsulu">
-        <textarea name="method" rows={3} maxLength={600} placeholder={tr("Məsələn, mövzu izahı, praktika və həftəlik sınaq")} required defaultValue={p?.method} />
-      </Field>
-      <Field label="Təcrübə (il)">
-        <input
-          name="years"
-          required
-          type="number"
-          min="0"
-          max="65"
-          defaultValue={p?.experience}
-        />
-      </Field>
-      <button className="button blue" disabled={a.busy}>{tr("Profili yadda saxla")}</button>
-      {p?.reviewStatus==="approved"&&!a.state.me?.demo&&<p>{tr("Əsas məlumatları dəyişəndə profil yenidən yoxlamaya göndərilə bilər.")}</p>}
-    </form>
-  );
-}
 export function Desk() {
+  const [editing, setEditing] = useState(false);
   const [downloadError, setDownloadError] = useState("");
   const a = useApp(),
     role = a.state.me?.role;
   const [tab, setTab] = useState(
       a.state.me?.role === "teacher" &&
         !a.state.me.demo &&
-        !a.state.groups.some((g) => g.teacher === a.state.me?.id)
-        ? "profile"
+        !a.state.bookings.some((b) => b.status === "pending")
+        ? "groups"
         : "bookings",
     ),
     [creating, setCreating] = useState(false),
@@ -863,98 +802,143 @@ export function Desk() {
             ]
           : [["profile", "Profil"]]),
       ];
+  const owner =
+    role === "teacher"
+      ? a.state.teachers.find((t) => t.id === a.state.me?.id)
+      : undefined;
+  const openEditor = () => {
+    setTab("profile");
+    setEditing(true);
+  };
   const plan = agenda(a.state);
   const sorted = [...a.state.bookings].sort(
     (b, c) => Number(c.status === "pending") - Number(b.status === "pending"),
   );
   return (
     <>
-      <div
-        className={
-          "desk-head chapter " +
-          (family ? "chapter-plan" : op ? "chapter-city" : "chapter-lesson")
-        }
-      >
-        <div>
-          <span className="area">
-            {a.state.me!.demo
-              ? "Demo hesab"
-              : a.state.me!.kind === "student"
-                ? tr("Şagird")
-                : a.state.me!.kind === "guardian"
-                  ? "Valideyn"
-                  : "Hesab"}{" "}
-            · {a.state.me!.name}
-          </span>
-          <h1>
-            {family
-              ? a.state.me!.kind === "student"
-                ? tr("Şagird kabineti")
-                : tr("Ailə kabineti")
-              : op
-                ? tr("Operator kabineti")
-                : tr("Müəllim kabineti")}
-          </h1>
-        </div>
-        <button className="button" onClick={() => a.reload()}>
-          {tr("Yenilə")}
-        </button>
-        <Illustration name={family ? "planner" : "teacher"} />
-      </div>
-      {role==="teacher" && a.state.profile?.reviewStatus && a.state.profile.reviewStatus!=="approved" && <section className="review-hint" role="status"><strong>{tr(a.state.profile.reviewStatus==="changes"?"Düzəliş istənilib":a.state.profile.intro?"Admin təsdiqi gözlənilir":"Profilini tamamla")}</strong>
-      <p>{a.state.profile.reviewNote||tr("Profilini yadda saxla və qrupunu hazırla. Təsdiqdən sonra onlar axtarışda görünəcək.")}</p>
-      {tab!=="profile"&&<button className="button" onClick={()=>setTab("profile")}>{tr("Profili redaktə et")}</button>}</section>}
-      <section className="agenda-note">
-        <CalendarDays aria-hidden="true" />
-        <div>
-          <h2>{tr(plan.title)}</h2>
-          <p>{tr(plan.text)}</p>
-        </div>
-        {plan.tab === "search" ? (
-          <Link className="textbtn" to={a.backSearch}>
-            {tr("Cədvəli aç")}
-          </Link>
-        ) : (
-          tab !== plan.tab && (
-            <button className="textbtn" onClick={() => setTab(plan.tab)}>
-              {plan.tab === "queue"
-                ? tr("Növbəni aç")
-                : plan.tab === "groups"
-                  ? tr("Qruplarıma keç")
-                  : tr("Sorğulara keç")}
+      {tab === "profile" || (owner && tab === "groups") ? (
+        <div className="jr-head">
+          <h1 className="desk-profile-heading">{tr("Müəllim kabineti")}</h1>
+          {tab === "groups" && (
+            <button className="button" onClick={openEditor}>
+              {tr("Profili redaktə et")}
             </button>
-          )
-        )}
-      </section>
-      {!family && !op && (
-        <section className="today panel">
-          <h2>
-            <CalendarDays />
-            {tr(" Bugünkü dərslər")}
-          </h2>
-          {groups.flatMap((g) =>
-            g.sessions
-              .filter(
-                (s) =>
-                  local(s.at).toISOString().slice(0, 10) ===
-                  local(Date.now()).toISOString().slice(0, 10),
-              )
-              .map((s) => (
-                <p key={s.id}>
-                  {when(s.at)} · {g.title} · {g.area}
-                </p>
-              )),
           )}
-          {!groups.some((g) =>
-            g.sessions.some(
-              (s) =>
-                local(s.at).toISOString().slice(0, 10) ===
-                local(Date.now()).toISOString().slice(0, 10),
-            ),
-          ) && <p>{tr("Bu gün üçün qarşıda dərs yoxdur.")}</p>}
-        </section>
+        </div>
+      ) : (
+        <>
+          <div
+            className={
+              "desk-head chapter " +
+              (family ? "chapter-plan" : op ? "chapter-city" : "chapter-lesson")
+            }
+          >
+            <div>
+              <span className="area">
+                {a.state.me!.demo
+                  ? "Demo hesab"
+                  : a.state.me!.kind === "student"
+                    ? tr("Şagird")
+                    : a.state.me!.kind === "guardian"
+                      ? "Valideyn"
+                      : "Hesab"}{" "}
+                · {a.state.me!.name}
+              </span>
+              <h1>
+                {family
+                  ? a.state.me!.kind === "student"
+                    ? tr("Şagird kabineti")
+                    : tr("Ailə kabineti")
+                  : op
+                    ? tr("Operator kabineti")
+                    : tr("Müəllim kabineti")}
+              </h1>
+            </div>
+            <button className="button" onClick={() => a.reload()}>
+              {tr("Yenilə")}
+            </button>
+            <Illustration name={family ? "planner" : "teacher"} />
+          </div>
+          {role === "teacher" &&
+            a.state.profile?.reviewStatus &&
+            a.state.profile.reviewStatus !== "approved" && (
+              <section className="review-hint" role="status">
+                <strong>
+                  {tr(
+                    a.state.profile.reviewStatus === "changes"
+                      ? "Düzəliş istənilib"
+                      : a.state.profile.intro
+                        ? "Admin təsdiqi gözlənilir"
+                        : "Profilini tamamla",
+                  )}
+                </strong>
+                <p>
+                  {a.state.profile.reviewNote ||
+                    tr(
+                      "Profilini yadda saxla və qrupunu hazırla. Təsdiqdən sonra onlar axtarışda görünəcək.",
+                    )}
+                </p>
+                <button className="button" onClick={openEditor}>
+                  {tr("Profili redaktə et")}
+                </button>
+              </section>
+            )}
+          <section className="agenda-note">
+            <CalendarDays aria-hidden="true" />
+            <div>
+              <h2>{tr(plan.title)}</h2>
+              <p>{tr(plan.text)}</p>
+            </div>
+            {plan.tab === "search" ? (
+              <Link className="textbtn" to={a.backSearch}>
+                {tr("Cədvəli aç")}
+              </Link>
+            ) : (
+              tab !== plan.tab && (
+                <button className="textbtn" onClick={() => setTab(plan.tab)}>
+                  {plan.tab === "queue"
+                    ? tr("Növbəni aç")
+                    : plan.tab === "groups"
+                      ? tr("Qruplarıma keç")
+                      : tr("Sorğulara keç")}
+                </button>
+              )
+            )}
+          </section>
+          {!family && !op && (
+            <section className="today panel">
+              <h2>
+                <CalendarDays />
+                {tr(" Bugünkü dərslər")}
+              </h2>
+              {groups.flatMap((g) =>
+                g.sessions
+                  .filter(
+                    (s) =>
+                      local(s.at).toISOString().slice(0, 10) ===
+                      local(Date.now()).toISOString().slice(0, 10),
+                  )
+                  .map((s) => (
+                    <p key={s.id}>
+                      {when(s.at)} · {g.title} · {g.area}
+                    </p>
+                  )),
+              )}
+              {!groups.some((g) =>
+                g.sessions.some(
+                  (s) =>
+                    local(s.at).toISOString().slice(0, 10) ===
+                    local(Date.now()).toISOString().slice(0, 10),
+                ),
+              ) && <p>{tr("Bu gün üçün qarşıda dərs yoxdur.")}</p>}
+            </section>
+          )}
+        </>
       )}
-      <nav className="tabs" aria-label={tr("Kabinet bölmələri")}>
+      <nav
+        className={owner ? "tabs teacher-desk-tabs" : "tabs"}
+        aria-label={tr("Kabinet bölmələri")}
+      >
         {tabs.map(([k, v]) => (
           <button
             aria-current={tab === k ? "page" : undefined}
@@ -965,7 +949,16 @@ export function Desk() {
           </button>
         ))}
       </nav>
-      <div className="desk-body" key={tab}>
+      <div
+        className={
+          tab === "profile"
+            ? "desk-body profile-home"
+            : tab === "groups" && owner
+              ? "desk-body jr-wrap"
+              : "desk-body"
+        }
+        key={tab}
+      >
         {tab === "bookings" && (
           <>
             {!sorted.length && (
@@ -982,6 +975,12 @@ export function Desk() {
         )}
         {tab === "groups" && (
           <>
+            {owner && (
+              <>
+                <ClassJournal />
+                <h2 className="jr-public">{tr("Açıq dərs elanları")}</h2>
+              </>
+            )}
             {!op && (
               <button className="button blue" onClick={() => setCreating(true)}>
                 {tr("Yeni qrup yarat")}
@@ -991,6 +990,7 @@ export function Desk() {
               <GroupManage key={g.id} g={g} />
             ))}
             {creating && <GroupEditor close={() => setCreating(false)} />}
+            {owner && <Referral />}
           </>
         )}
         {tab === "fees" && (
@@ -1101,12 +1101,18 @@ export function Desk() {
             </form>
           </div>
         )}
-        {((family && tab === "students") || tab === "profile") && <Referral />}
-        {tab === "profile" && (
+        {family && tab === "students" && <Referral />}
+        {tab === "profile" && owner && (
           <>
-            <Profile />
-            <PortfolioEditor />
-            <PrivateFiles />
+            <ProfileCard p={owner} edit={openEditor} editing={editing} />
+            {editing && (
+              <ProfileWizard initial={owner} close={() => setEditing(false)} />
+            )}
+            <details className="private-docs">
+              <summary>{tr("Məxfi sənədlər")}</summary>
+              <PrivateFiles />
+            </details>
+            <Referral />
           </>
         )}
         {tab === "queue" && (

@@ -1,24 +1,77 @@
 import { t as tr } from "./i18n";
 import { useState, type FormEvent } from "react";
-import { ExternalLink, Plus } from "lucide-react";
+import {
+  Pencil,
+  Plus,
+  Trash2,
+  Trophy,
+  Award,
+  GraduationCap,
+  Link2,
+  NotebookPen,
+} from "lucide-react";
 import {
   entryLabels,
-  teacherPath,
+  mediaPath,
   type EntryKind,
   type PortfolioEntry,
 } from "../shared/domain";
 import { useApp } from "./context";
-import { Field, Link, Modal } from "./ui";
+import { Field, Modal } from "./ui";
 
+export type DraftEntry = PortfolioEntry & {
+  file?: { mime: string; content: string };
+  clearFile?: boolean;
+};
+export function draftMedia(e: DraftEntry) {
+  return e.file
+    ? "data:" + e.file.mime + ";base64," + e.file.content
+    : mediaPath(e.id);
+}
+export function newEntry(kind: EntryKind): DraftEntry {
+  return {
+    id: crypto.randomUUID(),
+    kind,
+    title: "",
+    body: "",
+    url: "",
+    gid: null,
+    mime: "",
+    created: Date.now(),
+  };
+}
+export async function readFile(file: File) {
+  if (file.size > 500000) throw Error("Fayl ən çox 500 KB ola bilər.");
+  const content = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1]);
+    reader.onerror = () => reject(Error("Fayl oxunmadı."));
+    reader.readAsDataURL(file);
+  });
+  return { mime: file.type, content };
+}
+type PostKind = Exclude<EntryKind, "photo">;
+const icons = {
+  achievement: Trophy,
+  certificate: Award,
+  outcome: GraduationCap,
+  note: NotebookPen,
+  social: Link2,
+};
+const kinds = Object.keys(icons) as PostKind[];
 function EntryForm({
   entry,
+  initial,
+  save,
   close,
 }: {
-  entry?: PortfolioEntry;
+  entry?: DraftEntry;
+  initial: PostKind;
+  save: (e: DraftEntry) => void;
   close: () => void;
 }) {
   const a = useApp(),
-    [kind, setKind] = useState<EntryKind>(entry?.kind || "achievement"),
+    [kind, setKind] = useState<EntryKind>(initial),
     [error, setError] = useState(""),
     [sending, setSending] = useState(false);
   const own = a.state.groups.filter((g) => g.teacher === a.state.me?.id);
@@ -27,33 +80,41 @@ function EntryForm({
     if (sending) return;
     const f = new FormData(event.currentTarget),
       upload = f.get("file");
-    setError("");
     setSending(true);
+    setError("");
     try {
-      let file;
-      if (upload instanceof File && upload.size) {
-        if (upload.size > 500000) throw Error("Fayl ən çox 500 KB ola bilər.");
-        const content = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result).split(",")[1]);
-          reader.onerror = () => reject(Error("Fayl oxunmadı."));
-          reader.readAsDataURL(upload);
-        });
-        file = { mime: upload.type, content };
+      const title = String(f.get("title") || "").trim(),
+        url = String(f.get("url") || "").trim();
+      if (!title) throw Error("Mətni və uzunluğunu yoxlayın.");
+      if (url) {
+        const u = URL.parse(url);
+        if (!u || u.protocol !== "https:" || u.username || u.password)
+          throw Error("Etibarlı HTTPS keçidi daxil edin.");
       }
+      const hasFile = upload instanceof File && upload.size > 0;
       if (
-        await a.act("savePortfolio", {
-          id: entry?.id,
-          kind,
-          title: f.get("title"),
-          body: f.get("body") || "",
-          url: f.get("url") || "",
-          gid: Number(f.get("gid")) || null,
-          file,
-          clearFile: f.has("clearFile"),
-        })
+        hasFile &&
+        !["application/pdf", "image/png", "image/jpeg"].includes(upload.type)
       )
-        close();
+        throw Error("Faylın formatını və ölçüsünü yoxlayın.");
+      const clearFile = !hasFile && (f.has("clearFile") || entry?.clearFile);
+      const file = hasFile
+        ? await readFile(upload)
+        : clearFile
+          ? undefined
+          : entry?.file;
+      save({
+        ...(entry || newEntry(kind)),
+        kind,
+        title,
+        url,
+        body: String(f.get("body") || "").trim(),
+        gid: Number(f.get("gid")) || null,
+        file,
+        clearFile,
+        mime: file?.mime || (clearFile ? "" : entry?.mime || ""),
+      });
+      close();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -63,7 +124,9 @@ function EntryForm({
   return (
     <Modal
       title={entry ? tr("Paylaşımı redaktə et") : tr("Profilə əlavə et")}
-      close={close}
+      close={() => {
+        if (!sending) close();
+      }}
     >
       <form onSubmit={submit}>
         <Field label="Paylaşımın növü">
@@ -72,9 +135,9 @@ function EntryForm({
             disabled={!!entry}
             onChange={(e) => setKind(e.target.value as EntryKind)}
           >
-            {Object.entries(entryLabels).map(([k, v]) => (
+            {kinds.map((k) => (
               <option value={k} key={k}>
-                {tr(v)}
+                {tr(entryLabels[k])}
               </option>
             ))}
           </select>
@@ -87,7 +150,7 @@ function EntryForm({
             maxLength={100}
           />
         </Field>
-        {kind !== "social" && kind !== "photo" && (
+        {kind !== "social" && (
           <Field label="Açıqlama">
             <textarea name="body" defaultValue={entry?.body} maxLength={800} />
           </Field>
@@ -99,25 +162,23 @@ function EntryForm({
             )}
           </p>
         )}
-        {kind !== "photo" && (
-          <Field
-            label={
-              kind === "social"
-                ? "Profilin HTTPS keçidi"
-                : "Mənbə keçidi (istəyə görə)"
-            }
-          >
-            <input
-              type="url"
-              name="url"
-              required={kind === "social"}
-              defaultValue={entry?.url}
-              placeholder="https://"
-              maxLength={500}
-            />
-          </Field>
-        )}
-        {!["photo", "social"].includes(kind) && (
+        <Field
+          label={
+            kind === "social"
+              ? "Profilin HTTPS keçidi"
+              : "Mənbə keçidi (istəyə görə)"
+          }
+        >
+          <input
+            type="url"
+            name="url"
+            required={kind === "social"}
+            defaultValue={entry?.url}
+            placeholder="https://"
+            maxLength={500}
+          />
+        </Field>
+        {kind !== "social" && (
           <Field label="Aid olduğu qrup">
             <select name="gid" defaultValue={entry?.gid || ""}>
               <option value="">{tr("Ümumi profil")}</option>
@@ -129,28 +190,17 @@ function EntryForm({
             </select>
           </Field>
         )}
-        {["certificate", "photo"].includes(kind) && (
+        {kind === "certificate" && (
           <>
-            <Field
-              label={
-                kind === "photo"
-                  ? "Açıq profil şəkli (PNG, JPEG)"
-                  : "Açıq sertifikat faylı (PDF, PNG, JPEG)"
-              }
-            >
+            <Field label="Açıq sertifikat faylı (PDF, PNG, JPEG)">
               <input
                 type="file"
                 name="file"
-                required={kind === "photo" && !entry?.mime}
-                accept={
-                  kind === "photo"
-                    ? "image/png,image/jpeg"
-                    : "image/png,image/jpeg,application/pdf"
-                }
+                accept="image/png,image/jpeg,application/pdf"
               />
             </Field>
             <p>{tr("Bu fayl hamıya görünəcək. Ən böyük ölçü 500 KB-dır.")}</p>
-            {kind === "certificate" && entry?.mime && (
+            {entry?.mime && (
               <label className="check">
                 <input type="checkbox" name="clearFile" />
                 {tr("Əvvəlki faylı sil")}
@@ -164,71 +214,80 @@ function EntryForm({
           </p>
         )}
         <button className="button blue" disabled={sending || a.busy}>
-          {entry ? tr("Dəyişiklikləri saxla") : tr("Profildə paylaş")}
+          {entry ? tr("Dəyişiklikləri saxla") : tr("Əlavə et")}
         </button>
       </form>
     </Modal>
   );
 }
-export function PortfolioEditor() {
-  const a = useApp(),
-    p = a.state.teachers.find((t) => t.id === a.state.me?.id),
-    [edit, setEdit] = useState<PortfolioEntry | "new" | null>(null),
-    [remove, setRemove] = useState<PortfolioEntry | null>(null);
-  if (!p) return null;
+export function PortfolioEditor({
+  entries,
+  save,
+  remove,
+}: {
+  entries: DraftEntry[];
+  save: (e: DraftEntry) => void;
+  remove: (id: string) => void;
+}) {
+  const [edit, setEdit] = useState<{
+      initial: PostKind;
+      entry?: DraftEntry;
+    } | null>(null),
+    [deleting, setDeleting] = useState<DraftEntry | null>(null);
   return (
-    <section className="panel folio-editor">
-      <div className="section-head">
-        <h2>{tr("Açıq profilim")}</h2>
-        <Link className="button" to={teacherPath(p.id)}>
-          <ExternalLink />
-          {tr("Profilə bax")}
-        </Link>
-      </div>
-      <p>
-        {tr(
-          "Nailiyyətlər, qrup sertifikatları, şagird uğurları və sosial hesablarınızı burada paylaşın.",
-        )}
-      </p>
-      <div className="actions">
-        <button className="button blue" onClick={() => setEdit("new")}>
-          <Plus />
-          {tr("Profilə əlavə et")}
-        </button>
-      </div>
-      {p.entries.map((e) => (
-        <article key={e.id} className="edit-post">
-          <small>{tr(entryLabels[e.kind])}</small>
-          <h3>{e.title}</h3>
-          <div className="actions">
-            <button className="button" onClick={() => setEdit(e)}>
-              {tr("Redaktə et")}
+    <div className="studio-posts">
+      <div className="post-tools">
+        {kinds.map((k) => {
+          const Icon = icons[k];
+          return (
+            <button key={k} onClick={() => setEdit({ initial: k })}>
+              <Icon />
+              {tr(entryLabels[k])}
+              <Plus />
             </button>
-            <button className="button" onClick={() => setRemove(e)}>
-              {tr("Profildən sil")}
+          );
+        })}
+      </div>
+      {entries.map((e) => {
+        if (e.kind === "photo") return null;
+        const Icon = icons[e.kind];
+        return (
+          <article key={e.id}>
+            <Icon />
+            <div>
+              <small>{tr(entryLabels[e.kind])}</small>
+              <strong>{e.title}</strong>
+            </div>
+            <button
+              className="iconbtn"
+              aria-label={tr("Redaktə et") + " · " + e.title}
+              onClick={() => setEdit({ entry: e, initial: e.kind as PostKind })}
+            >
+              <Pencil />
             </button>
-          </div>
-        </article>
-      ))}
-      {edit && (
-        <EntryForm
-          entry={edit === "new" ? undefined : edit}
-          close={() => setEdit(null)}
-        />
-      )}
-      {remove && (
-        <Modal title={tr("Paylaşım silinsin?")} close={() => setRemove(null)}>
-          <p>{remove.title}</p>
+            <button
+              className="iconbtn"
+              aria-label={tr("Profildən sil") + " · " + e.title}
+              onClick={() => setDeleting(e)}
+            >
+              <Trash2 />
+            </button>
+          </article>
+        );
+      })}
+      {edit && <EntryForm {...edit} save={save} close={() => setEdit(null)} />}
+      {deleting && (
+        <Modal title="Paylaşım silinsin?" close={() => setDeleting(null)}>
+          <p>{deleting.title}</p>
           <div className="actions">
-            <button className="button" onClick={() => setRemove(null)}>
+            <button className="button" onClick={() => setDeleting(null)}>
               {tr("Geri qayıt")}
             </button>
             <button
               className="button dark"
-              disabled={a.busy}
-              onClick={async () => {
-                if (await a.act("removePortfolio", { id: remove.id }))
-                  setRemove(null);
+              onClick={() => {
+                remove(deleting.id);
+                setDeleting(null);
               }}
             >
               {tr("Paylaşımı sil")}
@@ -236,6 +295,6 @@ export function PortfolioEditor() {
           </div>
         </Modal>
       )}
-    </section>
+    </div>
   );
 }

@@ -93,16 +93,47 @@ try {
   await p.locator(".account").click();
   await click("Müəllim · Nigar Məmmədova");
   await click("Profil");
-  await click("Profilə əlavə et");
-  let dlg = p.getByRole("dialog");
+  await click("Profili redaktə et");
+  await click("Davam et");
+  await p.locator(".portrait-box input").setInputFiles({
+    name: "test.png",
+    mimeType: "image/png",
+    buffer: await p.locator(".portrait-box .folio-avatar").screenshot(),
+  });
+  await p.locator(".portrait-box img").waitFor();
+  await click("Davam et");
+  await p.getByRole("heading", { name: "Dərslərin necə keçir?" }).waitFor();
+  await click("Davam et");
+  await click("Nailiyyət");
+  let dlg = p.getByRole("dialog", { name: "Profilə əlavə et" });
   await dlg.getByLabel("Paylaşımın növü").selectOption("outcome");
   await dlg.getByLabel("Başlıq").fill("Müstəqil məsələ həlli");
   await dlg.getByLabel("Açıqlama").fill("Şagird tapşırığı sərbəst izah etdi.");
   await dlg.getByLabel("Aid olduğu qrup").selectOption("1");
-  await click("Profildə paylaş");
+  await click("Əlavə et");
+  await click("Davam et");
+  await click("Portfel (4)");
+  await p.getByRole("heading", { name: "Müstəqil məsələ həlli" }).waitFor();
+  assert.equal(
+    (await f.read()).teachers.find((t) => t.id === "t1").entries.length,
+    3,
+  );
+  await click("Geri");
+  await click("Davam et");
+  await click("Profili yadda saxla");
+  await p.locator(".studio-banner img").waitFor();
+  await click("Profili redaktə et");
+  await click("Portfel");
+  await click("Profildən sil · Müstəqil məsələ həlli");
+  await click("Paylaşımı sil");
+  await p.keyboard.press("Escape");
+  await click("Yadda saxlamadan çıx");
   await p.getByRole("link", { name: "Profilə bax", exact: true }).click();
   await p.reload();
   await click("Portfel (4)");
+  await p.locator(".folio-avatar img").waitFor();
+  await click("Şagird uğuru");
+  assert.equal(await p.locator(".folio-post").count(), 2);
   await p.getByRole("heading", { name: "Müstəqil məsələ həlli" }).waitFor();
   console.log(
     "PASS shareable teacher page, phone and desktop layouts, accessible controls, selected trial date, teacher publish and reload.",

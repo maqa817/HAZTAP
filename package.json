@@ -15,7 +15,7 @@
     "migrate": "node server/setup.mjs",
     "seed": "node server/setup.mjs --seed",
     "test": "node --test tests/domain.test.mjs tests/portfolio.test.mjs tests/community.test.mjs",
-    "test:browser": "node tests/browser.mjs && node tests/accounts.mjs && node tests/portfolio-browser.mjs && node tests/community-browser.mjs && node tests/referral-browser.mjs"
+    "test:browser": "node tests/browser.mjs && node tests/accounts.mjs && node tests/portfolio-browser.mjs && node tests/community-browser.mjs && node tests/referral-browser.mjs && node tests/journal-browser.mjs"
   },
   "dependencies": {
     "@firebase/app": "^0.16.7",

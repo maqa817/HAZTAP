@@ -1,4 +1,4 @@
-import {Nearby} from "./nearby";
+import { Nearby } from "./nearby";
 import {
   availability,
   schedule,
@@ -55,7 +55,16 @@ const icons = {
   social: ExternalLink,
   photo: BookOpen,
 };
-function Post({ entry, group }: { entry: PortfolioEntry; group?: Group }) {
+type PreviewMedia = (entry: PortfolioEntry) => string;
+function Post({
+  entry,
+  group,
+  preview,
+}: {
+  entry: PortfolioEntry;
+  group?: Group;
+  preview?: PreviewMedia;
+}) {
   const Icon = icons[entry.kind];
   return (
     <article className={"folio-post post-" + entry.kind}>
@@ -66,17 +75,23 @@ function Post({ entry, group }: { entry: PortfolioEntry; group?: Group }) {
       <h3>{entry.title}</h3>
       {entry.body && <p>{entry.body}</p>}
       {entry.mime.startsWith("image/") && (
-        <a href={mediaPath(entry.id)} target="_blank" rel="noreferrer">
+        <a
+          href={preview ? undefined : mediaPath(entry.id)}
+          target="_blank"
+          rel="noreferrer"
+        >
           <img
             className="proof-image"
-            src={mediaPath(entry.id)}
+            src={preview ? preview(entry) : mediaPath(entry.id)}
             alt={entry.title}
             loading="lazy"
           />
         </a>
       )}
       {entry.mime === "application/pdf" && (
-        <a href={mediaPath(entry.id)}>{tr("Sertifikatı endir (PDF)")}</a>
+        <a href={preview ? undefined : mediaPath(entry.id)}>
+          {tr("Sertifikatı endir (PDF)")}
+        </a>
       )}
       {entry.url && (
         <a href={entry.url} target="_blank" rel="noreferrer">
@@ -84,7 +99,7 @@ function Post({ entry, group }: { entry: PortfolioEntry; group?: Group }) {
           <ExternalLink />
         </a>
       )}
-      {group && (
+      {group && !preview && (
         <Link className="post-group" to={"/qrup/" + group.id}>
           {group.title} · {group.area} · {group.time}
         </Link>
@@ -92,7 +107,7 @@ function Post({ entry, group }: { entry: PortfolioEntry; group?: Group }) {
     </article>
   );
 }
-function Offer({ g }: { g: Group }) {
+function Offer({ g, preview }: { g: Group; preview?: boolean }) {
   const [selected, setSelected] = useState(0);
   const s = g.sessions.find((x) => x.id === selected) || g.sessions[0];
   const canJoin = !!s && g.free > 0 && !g.stale;
@@ -129,41 +144,51 @@ function Offer({ g }: { g: Group }) {
       <p>
         <Ticket /> {trial(g.trial)}
       </p>
-      {s && (
-        <SessionPicker
-          g={g}
-          selected={s.id}
-          select={setSelected}
-          label={g.trial ? "Sınaq dərsinin tarixi" : "Dərsin tarixi"}
-        />
+      {!preview && (
+        <>
+          {s && (
+            <SessionPicker
+              g={g}
+              selected={s.id}
+              select={setSelected}
+              label={g.trial ? "Sınaq dərsinin tarixi" : "Dərsin tarixi"}
+            />
+          )}
+          <div className="actions">
+            {canJoin ? (
+              <Link
+                className="button blue"
+                to={"/qrup/" + g.id + "?ders=" + s.at + "&yazil=1&menbe=profil"}
+              >
+                {g.trial ? tr("Sınaq dərsinə yazıl") : tr("Qrupa yazıl")}
+              </Link>
+            ) : (
+              <button className="button" disabled>
+                {availability(g)}
+                {tr(" · Qeydiyyat bağlıdır")}
+              </button>
+            )}
+            <Link className="button" to={"/qrup/" + g.id + "?menbe=profil"}>
+              {tr("Qrup haqqında")}
+            </Link>
+          </div>
+        </>
       )}
-      <div className="actions">
-        {canJoin ? (
-          <Link
-            className="button blue"
-            to={"/qrup/" + g.id + "?ders=" + s.at + "&yazil=1&menbe=profil"}
-          >
-            {g.trial ? tr("Sınaq dərsinə yazıl") : tr("Qrupa yazıl")}
-          </Link>
-        ) : (
-          <button className="button" disabled>
-            {availability(g)}
-            {tr(" · Qeydiyyat bağlıdır")}
-          </button>
-        )}
-        <Link className="button" to={"/qrup/" + g.id + "?menbe=profil"}>
-          {tr("Qrup haqqında")}
-        </Link>
-      </div>
     </article>
   );
 }
-function TeacherAvatar({ p }: { p: TeacherPage }) {
+export function TeacherAvatar({
+  p,
+  preview,
+}: {
+  p: TeacherPage;
+  preview?: PreviewMedia;
+}) {
   const photo = p.entries.find((e) => e.kind === "photo");
   return (
     <div className="folio-avatar" aria-hidden="true">
       {photo ? (
-        <img src={mediaPath(photo.id)} alt="" />
+        <img src={preview ? preview(photo) : mediaPath(photo.id)} alt="" />
       ) : (
         p.name
           .trim()
@@ -195,7 +220,7 @@ export function TeacherDirectory() {
         groups &&
         matchesQuery(value, [
           person.name,
-          person.workplace||"",
+          person.workplace || "",
           ...groups.flatMap((g) => [
             g.title,
             g.subject,
@@ -235,11 +260,21 @@ export function TeacherDirectory() {
             />
             <button className="button blue">{tr("Axtar")}</button>
           </form>
-          {!a.state.me&&<button className="join-tutor" onClick={()=>a.account(false,true)}>{tr("Müəllim kimi qeydiyyat")} <ArrowRight/></button>}
+          {!a.state.me && (
+            <button
+              className="join-tutor"
+              onClick={() => a.account(false, true)}
+            >
+              {tr("Müəllim kimi qeydiyyat")} <ArrowRight />
+            </button>
+          )}
         </div>
         <Illustration name="teacher" />
       </div>
-      <Nearby groups={people.flatMap(p=>byTeacher.get(p.id) || [])} expanded/>
+      <Nearby
+        groups={people.flatMap((p) => byTeacher.get(p.id) || [])}
+        expanded
+      />
       {a.state.teachers.some((p) => p.sample) && (
         <Link className="sample-access" to="/bonuslar?numune=1">
           {tr("VIP və tema nümunələri")} <ArrowRight />
@@ -273,7 +308,12 @@ export function TeacherDirectory() {
               </div>
               <div>
                 <h2>{person.name}</h2>
-                {person.workplace&&<p className="workplace"><School/>{person.workplace}</p>}
+                {person.workplace && (
+                  <p className="workplace">
+                    <School />
+                    {person.workplace}
+                  </p>
+                )}
                 <p>{subjects.join(", ")}</p>
               </div>
               <p>
@@ -336,9 +376,15 @@ export function TeacherDirectory() {
   );
 }
 
-export function Teacher({ p }: { p: TeacherPage }) {
+export function Teacher({
+  p,
+  preview,
+}: {
+  p: TeacherPage;
+  preview?: PreviewMedia;
+}) {
   const a = useApp(),
-    [tab, setTab] = useState(p.sample ? "posts" : "groups"),
+    [filter, setFilter] = useState(""),
     [copy, setCopy] = useState(false);
   const groups = a.state.groups
     .filter((g) => g.teacher === p.id && g.status === "active")
@@ -349,6 +395,13 @@ export function Teacher({ p }: { p: TeacherPage }) {
     );
   const posts = p.entries.filter((e) => !["social", "photo"].includes(e.kind)),
     social = p.entries.filter((e) => e.kind === "social");
+  const [tab, setTab] = useState(
+    preview ? "about" : p.sample ? "posts" : groups.length ? "groups" : "about",
+  );
+  const categories = [...new Set(posts.map((e) => e.kind))];
+  const activeFilter = categories.includes(filter as PortfolioEntry["kind"])
+    ? filter
+    : "";
   const directory = a.url.searchParams.get("from") === "teachers";
   const query = a.url.searchParams.get("q");
   const url = location.origin + teacherPath(p.id),
@@ -358,7 +411,9 @@ export function Teacher({ p }: { p: TeacherPage }) {
       ...new Set([...(p.sectors || []), ...groups.map((g) => g.language)]),
     ];
   const phone = usePhoneLayout();
-  const shareButton = (
+  const pending =
+    a.state.profile?.id === p.id && a.state.profile.reviewStatus !== "approved";
+  const shareButton = !pending && (
     <button
       aria-label={tr("Profili paylaş")}
       title={tr("Profili paylaş")}
@@ -398,18 +453,24 @@ export function Teacher({ p }: { p: TeacherPage }) {
     </Link>
   );
   return (
-    <>
-      {phone ? (
-        <div className="profile-tools">
-          {backLink}
-          {shareButton}
-        </div>
-      ) : (
-        backLink
+    <div className="teacher-page">
+      {!preview &&
+        (phone ? (
+          <div className="profile-tools">
+            {backLink}
+            {shareButton}
+          </div>
+        ) : (
+          backLink
+        ))}
+      {pending && !preview && (
+        <p role="status">
+          {tr("Profilin təsdiqdən sonra axtarışda görünəcək.")}
+        </p>
       )}
       <section className={"folio-cover theme-" + (p.theme || "ink")}>
         <div className="folio-identity">
-          <TeacherAvatar p={p} />
+          <TeacherAvatar p={p} preview={preview} />
           <div>
             <div className="folio-label">
               {p.sample || /^t[123]$/.test(p.id)
@@ -417,7 +478,12 @@ export function Teacher({ p }: { p: TeacherPage }) {
                 : tr("Müəllim profili")}
             </div>
             <h1>{p.name}</h1>
-            {p.workplace&&<p className="workplace"><School/>{p.workplace}</p>}
+            {p.workplace && (
+              <p className="workplace">
+                <School />
+                {p.workplace}
+              </p>
+            )}
             <div className="folio-meta">
               {subjects.length > 0 && (
                 <span>
@@ -443,24 +509,26 @@ export function Teacher({ p }: { p: TeacherPage }) {
         {p.vip && <span className="vip-label">{tr("VIP müəllim")}</span>}
         <Illustration name={subjectArt(subjects[0] || "")} />
       </section>
-      {!p.sample && (!a.state.me || a.state.me.role === "family") && (
-        <div className="contact-strip">
-          <div>
-            <strong>{tr("Müəllimlə danış")}</strong>
-            <p>
-              {tr(
-                "Dərs barədə maraq dəvəti göndər. Müəllim qəbul edəndə yazışma açılır.",
-              )}
-            </p>
+      {!preview &&
+        !p.sample &&
+        (!a.state.me || a.state.me.role === "family") && (
+          <div className="contact-strip">
+            <div>
+              <strong>{tr("Müəllimlə danış")}</strong>
+              <p>
+                {tr(
+                  "Dərs barədə maraq dəvəti göndər. Müəllim qəbul edəndə yazışma açılır.",
+                )}
+              </p>
+            </div>
+            <Link
+              className="button dark"
+              to={"/mesajlar?muellim=" + encodeURIComponent(p.id)}
+            >
+              {tr("Maraq dəvəti")}
+            </Link>
           </div>
-          <Link
-            className="button dark"
-            to={"/mesajlar?muellim=" + encodeURIComponent(p.id)}
-          >
-            {tr("Maraq dəvəti")}
-          </Link>
-        </div>
-      )}
+        )}
       <div className="folio-bar">
         <div className="tabs" aria-label={tr("Profil bölmələri")}>
           {[
@@ -485,7 +553,7 @@ export function Teacher({ p }: { p: TeacherPage }) {
             {phone && siteLanguage === "ru" ? "О себе" : tr("Haqqında")}
           </button>
         </div>
-        {!phone && shareButton}
+        {!preview && !phone && shareButton}
       </div>
       {copy && (
         <Field label="Profilin keçidi">
@@ -493,35 +561,59 @@ export function Teacher({ p }: { p: TeacherPage }) {
         </Field>
       )}
       <div className="folio-columns" data-tab={tab} key={tab}>
-        <section>
-          <h2>
-            <Notebook />
-            {tab === "groups"
-              ? tr("Dərs qrupları")
-              : tr("Nailiyyətlər və paylaşımlar")}
-          </h2>
-          {tab === "groups" ? (
-            groups.length ? (
-              groups.map((g) => <Offer key={g.id} g={g} />)
+        {tab !== "about" && (
+          <section>
+            <h2>
+              <Notebook />
+              {tab === "groups"
+                ? tr("Dərs qrupları")
+                : tr("Nailiyyətlər və paylaşımlar")}
+            </h2>
+            {tab === "posts" && categories.length > 1 && (
+              <div className="post-filters">
+                {["", ...categories].map((k) => (
+                  <button
+                    key={k}
+                    aria-pressed={activeFilter === k}
+                    onClick={() => setFilter(k)}
+                  >
+                    {k
+                      ? tr(entryLabels[k as PortfolioEntry["kind"]])
+                      : tr("Hamısı")}
+                  </button>
+                ))}
+              </div>
+            )}
+            {tab === "groups" ? (
+              groups.length ? (
+                groups.map((g) => (
+                  <Offer key={g.id} g={g} preview={!!preview} />
+                ))
+              ) : (
+                <Empty title={tr("Hazırda açıq qrup yoxdur")}>
+                  {!preview && (
+                    <Link to={a.backSearch}>{tr("Digər qruplara bax")}</Link>
+                  )}
+                </Empty>
+              )
+            ) : posts.length ? (
+              posts
+                .filter((e) => !activeFilter || e.kind === activeFilter)
+                .map((e) => (
+                  <Post
+                    key={e.id}
+                    entry={e}
+                    preview={preview}
+                    group={groups.find((g) => g.id === e.gid)}
+                  />
+                ))
             ) : (
-              <Empty title={tr("Hazırda açıq qrup yoxdur")}>
-                <Link to={a.backSearch}>{tr("Digər qruplara bax")}</Link>
-              </Empty>
-            )
-          ) : posts.length ? (
-            posts.map((e) => (
-              <Post
-                key={e.id}
-                entry={e}
-                group={groups.find((g) => g.id === e.gid)}
-              />
-            ))
-          ) : (
-            <p>{tr("Müəllim hələ paylaşım əlavə etməyib.")}</p>
-          )}
-        </section>
+              <p>{tr("Müəllim hələ paylaşım əlavə etməyib.")}</p>
+            )}
+          </section>
+        )}
         <aside>
-          <section className="panel">
+          <section className="panel teacher-story">
             <h2>{tr("Müəllim haqqında")}</h2>
             <p>{p.intro || tr("Təqdimat hələ əlavə edilməyib.")}</p>
             {p.method && (
@@ -536,7 +628,7 @@ export function Teacher({ p }: { p: TeacherPage }) {
               </p>
             )}
             <div className="credential">
-              <Check />
+              {p.credential === "independent" ? <Check /> : <Award />}
               {tr(credentials[p.credential])}
             </div>
           </section>
@@ -559,10 +651,12 @@ export function Teacher({ p }: { p: TeacherPage }) {
               <p>{posts[0].body}</p>
               <button
                 className="textbtn"
-                onClick={() => {
+                onClick={(event) => {
+                  setFilter("");
                   setTab("posts");
-                  document
-                    .querySelector(".folio-bar")
+                  event.currentTarget
+                    .closest(".teacher-page")
+                    ?.querySelector(".folio-bar")
                     ?.scrollIntoView({ block: "start" });
                 }}
               >
@@ -572,6 +666,6 @@ export function Teacher({ p }: { p: TeacherPage }) {
           )}
         </aside>
       </div>
-    </>
+    </div>
   );
 }

@@ -45,6 +45,8 @@ import "./auth.css";
 import "./bonus.css";
 import "./access.css";
 import "./night.css";
+import "./profile-studio.css";
+import "./class-journal.css";
 function App() {
   const [dark,setDark]=useState(()=>document.documentElement.dataset.mode==="dark");
   const [language, setLanguage] = useState(siteLanguage);

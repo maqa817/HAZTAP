@@ -1,4 +1,5 @@
 import { isSample } from "./bonus-samples.mjs";
+import { readJournal, writeJournal } from "./journal.mjs";
 import { randomUUID } from "node:crypto";
 import curriculum from "../shared/curriculum.json" with { type: "json" };
 import { matchesMediaType, teachers, updatePortfolio } from "./portfolio.mjs";
@@ -263,6 +264,7 @@ export function state(db, a) {
       .all(14 * DAY, now(), a.id);
     return {
       ...base,
+      ...(a.role === "teacher" && { journal: readJournal(db,a.id) }),
       students,
       bookings,
       fees,
@@ -291,6 +293,10 @@ export function command(db, a, op, p) {
     need(a, "Davam etmək üçün demo hesab seçin.", 401);
     const operator = a.role === "operator";
     const teacher = a.role === "teacher";
+    if(op==="journal"){
+      owns(teacher);
+      return writeJournal(db,a.id,p);
+    }
     const family = a.role === "family";
     const log = (what, id) => audit(db, a.id, what, id);
     if (op === "savePortfolio" || op === "removePortfolio")
@@ -436,6 +442,13 @@ export function command(db, a, op, p) {
     }
     if (op === "profile") {
       owns(teacher);
+      if (p.edits !== undefined) {
+        need(Array.isArray(p.edits) && p.edits.length <= 100, "Məlumatı yoxlayın.");
+        for (const edit of p.edits) {
+          need(edit && typeof edit === "object" && (!("id" in edit) || typeof edit.id === "string"), "Məlumatı yoxlayın.");
+          updatePortfolio(db, a, edit.remove ? "removePortfolio" : "savePortfolio", edit);
+        }
+      }
       const g = db.prepare("SELECT * FROM teachers WHERE id=?").get(a.id);
       if (p.sectors !== undefined) {
         need(

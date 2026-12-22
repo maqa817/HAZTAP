@@ -1,6 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fixture } from "./harness.mjs";
+test("profile and portfolio changes commit together and enforce ownership", async (t) => {
+  const f = await fixture();
+  t.after(f.close);
+  const token = await f.login("t1");
+  const state = await f.read(token);
+  const own = state.teachers.find((p) => p.id === "t1");
+  const foreign = state.teachers.find((p) => p.id === "t2").entries[0];
+  const edits = [
+    { id: own.entries[0].id, remove: true },
+    { kind: "achievement", title: "New" },
+    { id: foreign.id, remove: true },
+  ];
+  const profile = { ...state.profile, intro: "Updated", edits };
+  assert.equal((await f.act(token, "profile", profile)).status, 404);
+  assert.deepEqual((await f.read(token)).teachers, state.teachers);
+  edits.pop();
+  assert.equal((await f.act(token, "profile", profile)).status, 200);
+  const after = (await f.read(token)).teachers.find((p) => p.id === "t1");
+  assert.equal(after.intro, "Updated");
+  assert.ok(after.entries.some((e) => e.title === "New"));
+  assert.ok(!after.entries.some((e) => e.id === own.entries[0].id));
+});
 test("portfolio ownership, public attachments, group association and removal", async (t) => {
   const f = await fixture();
   t.after(f.close);

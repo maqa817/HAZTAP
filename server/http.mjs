@@ -239,12 +239,14 @@ export function application(
       }
       if (req.headers["content-type"]?.split(";", 1)[0].trim().toLowerCase() !== "application/json")
         fail("JSON tələb olunur.", 415);
-      if (Number(req.headers["content-length"]) > maxBodyBytes) fail("Fayl çox böyükdür.", 413);
+      // A teacher can submit a portrait and multiple certificates in one edit.
+      const bodyLimit = path === "/api/action" && a?.role === "teacher" ? 4000000 : maxBodyBytes;
+      if (Number(req.headers["content-length"]) > bodyLimit) fail("Fayl çox böyükdür.", 413);
       const chunks = [];
       let bytes = 0;
       for await (const chunk of req) {
         bytes += chunk.length;
-        if (bytes > maxBodyBytes) fail("Fayl çox böyükdür.", 413);
+        if (bytes > bodyLimit) fail("Fayl çox böyükdür.", 413);
         chunks.push(chunk);
       }
       let p;
@@ -255,6 +257,7 @@ export function application(
       }
       if (!p || typeof p !== "object" || Array.isArray(p))
         fail("Məlumat oxunmadı.");
+      if (bytes > maxBodyBytes && p.op !== "profile") fail("Fayl çox böyükdür.", 413);
       if(path==="/api/activity"){if(a)throttle("activity:"+a.id,80);return json(200,activity(db,a,p))}
       if(path==="/api/teacher-decision")return json(200,decide(db,a,p));
       if(path==="/api/router-link"){operator(a);throttle("router:"+a.id,10);return json(200,await linkRouter(db,a,p))}

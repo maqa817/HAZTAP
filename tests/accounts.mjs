@@ -55,12 +55,29 @@ try {
   await click("Müəllim kimi qeydiyyat");
   assert.ok(await p.getByLabel("Müəllim", { exact: true }).isChecked());
   await register("Müəllim", "Pilot müəllim", "teacher@example.invalid");
+  await p.getByRole("heading", {name:"Qeyd dəftərim"}).waitFor();
+  await click("Profili redaktə et");
+  await click("Davam et");
+  assert.equal(
+    await p
+      .getByLabel("Özünüzü təqdim edin")
+      .evaluate((el) => el.validity.valueMissing),
+    true,
+  );
   await p
     .getByLabel("Özünüzü təqdim edin")
     .fill("Qrupda məsələ həlli və həftəlik təkrar.");
+  await click("Davam et");
+  await click("Hələlik keç");
   await p
     .getByLabel("Tədris üsulu", { exact: true })
     .fill("Fərdi tapşırıq və birgə yoxlama.");
+  await click("Davam et");
+  await click("Hələlik keç");
+  await p
+    .locator(".studio-preview .teacher-story")
+    .getByText("Fərdi tapşırıq və birgə yoxlama.")
+    .waitFor();
   await click("Profili yadda saxla");
   await click("Qruplar");
   await click("Yeni qrup yarat");

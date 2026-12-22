@@ -281,7 +281,7 @@ export function BonusPage() {
       60000,
     );
   const samples = a.state.teachers.filter((p) => p.sample);
-  if (a.url.searchParams.get("numune") === "1")
+  if (samples.length && a.url.searchParams.get("numune") === "1")
     return <BonusExamples people={samples} />;
   if (!me)
     return (

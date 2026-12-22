@@ -1,6 +1,9 @@
 PRAGMA foreign_keys=ON;
 PRAGMA journal_mode=WAL;
 PRAGMA busy_timeout=5000;
+CREATE TABLE IF NOT EXISTS lesson_locations(
+ gid INTEGER PRIMARY KEY REFERENCES groups(id) ON DELETE CASCADE,
+ lat REAL NOT NULL, lng REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS journal_groups(
  id TEXT PRIMARY KEY,teacher TEXT NOT NULL REFERENCES teachers ON DELETE CASCADE,
  title TEXT NOT NULL, starts TEXT NOT NULL, ends TEXT NOT NULL, weekdays TEXT NOT NULL,
@@ -47,13 +50,14 @@ CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, thread INTEGER NOT N
 CREATE INDEX IF NOT EXISTS thread_messages ON messages(thread,id);
 CREATE TABLE IF NOT EXISTS community_settings(id INTEGER PRIMARY KEY CHECK(id=1), referralPoints INTEGER NOT NULL);
 INSERT OR IGNORE INTO community_settings VALUES(1,25);
-INSERT OR IGNORE INTO shop(id,kind,title,cost,variant) VALUES(1,'theme','Kobalt studiyası',50,'cobalt'),(2,'theme','Mis emalatxanası',50,'copper'),(3,'vip','7 günlük VIP yerləşdirmə',100,'7'),(4,'exam','DİM sınaq imtahanı',100,''),(5,'exam','Güvən sınaq imtahanı',100,'');
+INSERT OR IGNORE INTO shop(id,kind,title,cost,variant) VALUES(1,'theme','Kobalt studiyası',50,'cobalt'),(2,'theme','Mis emalatxanası',50,'copper'),(3,'vip','1 aylıq VIP yerləşdirmə',250,'30'),(4,'exam','DİM sınaq imtahanı',100,''),(5,'exam','Güvən sınaq imtahanı',100,'');
 CREATE TABLE IF NOT EXISTS interest_context(thread INTEGER PRIMARY KEY REFERENCES conversations,gid INTEGER NOT NULL REFERENCES groups);
 CREATE TABLE IF NOT EXISTS study_plans(account TEXT PRIMARY KEY REFERENCES accounts ON DELETE CASCADE, subject TEXT NOT NULL, completed INTEGER NOT NULL CHECK (completed BETWEEN 0 AND 127));
 CREATE TABLE IF NOT EXISTS bonus_goals(account TEXT PRIMARY KEY REFERENCES accounts ON DELETE CASCADE, sku INTEGER NOT NULL REFERENCES shop);
 INSERT INTO shop(kind,title,cost,variant) SELECT 'theme','Şam meşəsi',50,'pine' WHERE NOT EXISTS(SELECT 1 FROM shop WHERE kind='theme' AND variant='pine');
 INSERT INTO shop(kind,title,cost,variant) SELECT 'theme','Bənövşə',50,'violet' WHERE NOT EXISTS(SELECT 1 FROM shop WHERE kind='theme' AND variant='violet');
-PRAGMA user_version=6;
+UPDATE shop SET title='1 aylıq VIP yerləşdirmə',cost=250,variant='30' WHERE id=3 AND kind='vip' AND variant='7';
+PRAGMA user_version=7;
 
 
 CREATE TABLE IF NOT EXISTS teacher_checks(

@@ -135,6 +135,7 @@ function publicGroup(db, g) {
     .all(g.id, now());
   return {
     ...pub,
+    location: g.format === "Əyani" ? db.prepare("SELECT lat,lng FROM lesson_locations WHERE gid=?").get(g.id) : undefined,
     language: teachingSector(g.language),
     person: t,
     sessions,
@@ -546,7 +547,7 @@ export function command(db, a, op, p) {
         level: short(p.level),
         format: choice(p.format, ["Əyani", "Onlayn"]),
         kind: choice(p.kind, ["Qrup", "Fərdi"]),
-        meeting: short(p.meeting || old?.meeting, 300),
+        meeting: short(p.meeting || (old?.format===p.format && old.meeting) || (p.format==="Onlayn"?"Onlayn":p.area), 300),
         price: int(p.price, 1, 1000000),
         lessons: int(p.lessons, 1, 60),
         duration: int(p.duration, 10, 360),
@@ -589,6 +590,13 @@ export function command(db, a, op, p) {
               }
             : row,
         );
+      if (row.format !== "Əyani" || p.location === null || (p.location === undefined && old && old.area !== row.area)) {
+        db.prepare("DELETE FROM lesson_locations WHERE gid=?").run(id);
+      } else if (p.location !== undefined) {
+        const {lat,lng}=p.location;
+        need(Number.isFinite(lat) && Math.abs(lat)<=85 && Number.isFinite(lng) && Math.abs(lng)<=180,"Xəritədə yeri yoxlayın.");
+        db.prepare("INSERT INTO lesson_locations VALUES(?,?,?) ON CONFLICT(gid) DO UPDATE SET lat=excluded.lat,lng=excluded.lng").run(id,lat,lng);
+      }
       schedule(db, { ...row, id });
       log(op, id);
       return { id };

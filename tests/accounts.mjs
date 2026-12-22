@@ -83,7 +83,12 @@ try {
   await click("Qruplar");
   await click("Yeni qrup yarat");
   assert.equal(await p.getByLabel("Qrupun adı").count(), 0);
-  await p.getByLabel("Məxfi görüş yeri").fill("Private example room");
+  await p.getByLabel("Dərs ünvanı (yalnız təsdiqdən sonra)").fill("Private example room");
+  await p.locator('input[name=time]').fill("1745");
+  assert.equal(await p.locator('input[name=time]').inputValue(),"17:45");
+  await click("Dərs yerini xəritədə göstər");
+  await p.locator(".lesson-map.leaflet-container").click({position:{x:140,y:160}});
+  await p.locator(".lesson-dot").waitFor();
   await click("Qrupu yadda saxla");
   await p.getByRole("link", { name: "Ailə görünüşü" }).click();
   const groupURL = p.url();
@@ -126,6 +131,13 @@ try {
   await reviewer.close();
   await p.locator(".account").click();
   await click("Hesabdan çıx");
+  const pin=(await f.read()).groups.find(g=>g.id===100000).location;
+  assert.ok(pin);
+  await p.goto(f.url+"/muellimler");
+  await p.locator(".map-count.exact").click();
+  const destinations=await p.locator(".directions a").evaluateAll(links=>links.map(el=>el.href));
+  assert.equal(destinations.length,3);
+  assert.ok(destinations.every(url=>url.includes(pin.lat+","+pin.lng)));
   await p.goto(groupURL);
   await click("Sınaq dərsinə yazıl");
   await register("Şagird", "Pilot şagird", "student@example.invalid");

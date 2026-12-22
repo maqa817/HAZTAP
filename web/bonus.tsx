@@ -246,7 +246,7 @@ export function BonusWallet({
     }
   }
   return (
-    <div className="bonus">
+    <div className={teacher?"bonus teacher-wallet":"bonus"}>
       <section className="balance-book">
         <div className="balance-face">
           <div>
@@ -254,7 +254,7 @@ export function BonusWallet({
             <strong>{w.points}</strong> <span>{tr("bonus xalı")}</span>
             {teacher && active && (
               <p>
-                <Crown /> VIP · {when(until)}
+                <Crown /> {tr("VIP aktivdir")} · {when(until)}
               </p>
             )}
             {!teacher && (
@@ -361,7 +361,7 @@ export function BonusWallet({
         </section>
       )}
       <div className="bonus-heading">
-        <h2>{tr(teacher ? "Profil emalatxanası" : "Sınaq imtahanları")}</h2>
+        <h2>{tr(teacher ? "VIP və profil temaları" : "Sınaq imtahanları")}</h2>
         {teacher && (
           <Link to={teacherPath(me.id)}>
             {tr("Profilə keç")} <ArrowRight />
@@ -397,8 +397,7 @@ export function BonusWallet({
               ) : vip ? (
                 <div className="vip-offer-art">
                   <Crown />
-                  <span>
-                    {s.variant} {tr("gün")}
+                  <span>{active?tr("VIP aktivdir")+" · ":""}{s.variant} {tr("gün")}
                   </span>
                 </div>
               ) : (
@@ -412,9 +411,9 @@ export function BonusWallet({
               {vip && (
                 <p>
                   {tr(
-                    "Axtarış filtrlərinə uyğun qrupların VIP nişanı ilə önə çıxır.",
+                    "Profilin uyğun axtarışlarda VIP nişanı ilə önə çıxır.",
                   )}{" "}
-                  {active && tr("Yeni müddət mövcud VIP vaxtına əlavə olunur.")}
+                  {" "}{active && tr("Yeni müddət mövcud VIP vaxtına əlavə olunur.")}
                 </p>
               )}
               <div className="offer-actions">

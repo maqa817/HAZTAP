@@ -39,6 +39,7 @@ export const mediaPath = (id: string) =>
   "/api/portfolio-media/" + encodeURIComponent(id);
 export type Session = { id: number; at: number };
 export type Group = {
+  location?: {lat:number;lng:number};
   vip?: boolean;
   id: number;
   teacher: string;

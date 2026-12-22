@@ -1,0 +1,21 @@
+{
+  "name": "HAZTAP",
+  "short_name": "HAZTAP",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f8fc",
+  "theme_color": "#102f56",
+  "icons": [
+    {
+      "src": "/app-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/app-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

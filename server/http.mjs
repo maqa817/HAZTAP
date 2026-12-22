@@ -27,6 +27,7 @@ const mime = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".webp": "image/webp",
+  ".webmanifest": "application/manifest+json",
 };
 const digest = (t) => createHash("sha256").update(t).digest("hex");
 const maxBodyBytes = 850000;
@@ -56,7 +57,7 @@ export function application(
     ? " https://identitytoolkit.googleapis.com https://securetoken.googleapis.com"
     : cloud ? ` ${cloud.url}` : "";
   const csp = [
-    "default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
+    "default-src 'none'", "manifest-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https://tile.openstreetmap.org", "font-src 'self'", `connect-src 'self'${connect}`,
     "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'",
   ].join("; ");
@@ -226,6 +227,11 @@ export function application(
           const other = decorate(otherDb, state(otherDb, null), null);
           result.teachers.push(...other.teachers);
           result.groups.push(...other.groups);
+        }
+        if (production) {
+          const samples = new Set(result.teachers.filter(t=>t.sample).map(t=>t.id));
+          result.teachers = result.teachers.filter(t=>!t.sample);
+          result.groups = result.groups.filter(g=>!samples.has(g.teacher));
         }
         return json(200, result);
       }

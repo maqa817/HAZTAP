@@ -159,3 +159,15 @@ export function Empty({
     </div>
   );
 }
+
+// Native time controls can force a 12-hour clock regardless of the page language.
+export function Clock24({value,onChange,name,required=false}:{value:string;onChange:(value:string)=>void;name?:string;required?:boolean}){
+ return <input className="clock24" type="text" name={name} inputMode="numeric" autoComplete="off" placeholder="00:00" maxLength={5} required={required} value={value} pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="00:00 – 23:59"
+ onChange={e=>{
+ const raw=e.target.value;
+ if(!raw||/^([01]?[0-9]|2[0-3]):[0-9]{0,2}$/.test(raw))return onChange(raw);
+ const digits=raw.replace(/[^0-9]/g,"").slice(0,4);
+ onChange(digits.length>2?digits.slice(0,2)+":"+digits.slice(2):digits)
+ }}
+ onBlur={()=>{if(/^[0-9]:[0-5][0-9]$/.test(value))onChange("0"+value)}}/>
+}

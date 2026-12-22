@@ -1,3 +1,5 @@
+import { Clock24 } from "./ui";
+import { PlacePicker } from "./nearby";
 import { schedule, trial, when, t as tr } from "./i18n";
 import { useState } from "react";
 import { CalendarDays } from "lucide-react";
@@ -48,7 +50,7 @@ function eventLabel(event: string) {
     attendance: "İştirak qeydə alınıb",
     continue: "Ailə davam edir",
     stop: "Ailə davam etmir",
-    pay: "Demo ödəniş təsdiqlənib",
+    pay: "Ödəniş təsdiqlənib",
     existing: "Əvvəlki şagird qeyd edilib",
     transfer: "Qrup dəyişdirilib",
     expired: "Cavab müddəti bitib",
@@ -121,7 +123,7 @@ function BookingCard({ b }: { b: Booking }) {
         </span>
         {b.meeting && (
           <span>
-            {tr("Görüş yeri · ")}
+            {tr("Dərs yeri · ")}
             {b.meeting}
           </span>
         )}
@@ -200,7 +202,7 @@ function BookingCard({ b }: { b: Booking }) {
               ? " · " + tr(statuses[b.enrollment])
               : ""}
             {b.payment !== "none"
-              ? " · " + (tr(statuses[b.payment]) || "Demo ödəniş təsdiqlənib")
+              ? " · " + (tr(statuses[b.payment]) || "Ödəniş təsdiqlənib")
               : ""}
           </p>
           {!family && b.attendance === "unknown" && (
@@ -267,7 +269,7 @@ function BookingCard({ b }: { b: Booking }) {
                 </details>
               </div>
             )}
-          {!family &&
+          {a.state.me?.demo && !family &&
             b.enrollment === "continuing" &&
             b.payment === "none" &&
             btn("İlk ayın ödənişini təsdiqlə (demo)", "pay", {}, true)}
@@ -346,6 +348,7 @@ function BookingCard({ b }: { b: Booking }) {
 }
 function GroupEditor({ g, close }: { g?: Group; close: () => void }) {
   const a = useApp();
+  const [format,setFormat]=useState(g?.format||"Əyani"),[area,setArea]=useState(g?.area||metroStations[0]),[pin,setPin]=useState(g?.location||null),[clock,setClock]=useState(g?.time||"16:00");
   const [grade, setGrade] = useState(String(g?.grade || 9));
   const [goal, setGoal] = useState(g?.goal || "Buraxılış");
   const field = (
@@ -359,7 +362,7 @@ function GroupEditor({ g, close }: { g?: Group; close: () => void }) {
         name={k}
         type={type}
         defaultValue={v}
-        required={k !== "meeting" || !g}
+        required={k !== "meeting"}
         min={type === "number" ? 0 : undefined}
         step={k === "price" ? "0.01" : undefined}
       />
@@ -393,6 +396,7 @@ function GroupEditor({ g, close }: { g?: Group; close: () => void }) {
           ])
             obj[k] = Number(obj[k]);
           obj.price = Math.round(Number(obj.price) * 100);
+          obj.location=format==="Əyani"?pin:null;
           obj.days = data.getAll("day").join(",");
           if (await a.act("saveGroup", { ...obj, gid: g?.id })) close();
         }}
@@ -436,28 +440,22 @@ function GroupEditor({ g, close }: { g?: Group; close: () => void }) {
             ],
             g?.subject || "Riyaziyyat",
           )}
-          {options("format", "Format", ["Əyani", "Onlayn"], g?.format)}
+          <Field label="Format"><select name="format" value={format} onChange={e=>setFormat(e.target.value)}>{["Əyani","Onlayn"].map(x=><option key={x} value={x}>{tr(x)}</option>)}</select></Field>
           {options("kind", "Dərs növü", ["Qrup", "Fərdi"], g?.kind)}
-          <Field label="İctimai ərazi">
+          {format==="Əyani"?<Field label="Dərs yeri (ərazi və ya metro)">
             <input
               name="area"
               list="group-metro-stations"
-              defaultValue={g?.area || metroStations[0]}
+              value={area} onChange={e=>{setArea(e.target.value);setPin(null)}}
               required
             />
-          </Field>
+          </Field>:<input type="hidden" name="area" value="Onlayn"/>}
           <datalist id="group-metro-stations">
             {metroStations.map((station) => (
               <option key={station} value={station} />
             ))}
           </datalist>
-          {field(
-            "meeting",
-            g
-              ? "Yeni görüş yeri (dəyişmirsə boş saxlayın)"
-              : "Məxfi görüş yeri",
-            "",
-          )}
+          {field("meeting",format==="Onlayn"?"Dərs linki (yalnız təsdiqdən sonra)":g?"Dərs ünvanı (dəyişmirsə boş saxla)":"Dərs ünvanı (yalnız təsdiqdən sonra)","")}
           {options(
             "language",
             "Tədris bölməsi",
@@ -481,8 +479,9 @@ function GroupEditor({ g, close }: { g?: Group; close: () => void }) {
             ["0", "1", "2"],
             String(g?.trial ?? 1),
           )}
-          {field("time", "Başlama vaxtı", g?.time || "16:00", "time")}
+          <Field label="Başlama vaxtı"><Clock24 name="time" required value={clock} onChange={setClock}/></Field>
         </div>
+        {format==="Əyani"&&<PlacePicker key={area+String(!!pin)} area={area} pin={pin} onChange={setPin}/>}
         <fieldset>
           <legend>{tr("Dərs günləri")}</legend>
           {days.map((v, i) => (
@@ -713,7 +712,7 @@ function PrivateFiles() {
       <h3>{tr("Məxfi sənədlər")}</h3>
       <p>
         {tr(
-          "Demo üçün uydurma sənəd seçin. Faylı yalnız siz və operator aça bilər.",
+          "Faylı yalnız siz və operator aça bilər.",
         )}
       </p>
       <Field label="Sənədin növü">
@@ -722,7 +721,7 @@ function PrivateFiles() {
           <option value="identity">{tr("Şəxsiyyət sənədi")}</option>
         </select>
       </Field>
-      <Field label="Demo fayl (PDF, PNG və ya JPEG, ən çox 500 KB)">
+      <Field label="Fayl (PDF, PNG və ya JPEG, ən çox 500 KB)">
         <input
           type="file"
           required

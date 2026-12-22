@@ -1,3 +1,4 @@
+import {MapPinned} from "lucide-react";
 import {useSession} from "./session";
 import {
   t as tr,
@@ -48,6 +49,8 @@ import "./night.css";
 import "./profile-studio.css";
 import "./class-journal.css";
 import "./teacher-search.css";
+import "./production.css";
+const appView=document.documentElement.classList.contains("app-view");
 function App() {
   const [dark,setDark]=useState(()=>document.documentElement.dataset.mode==="dark");
   const [language, setLanguage] = useState(siteLanguage);
@@ -448,11 +451,11 @@ function App() {
         )}
       </main>
       <nav className="phone-tabs" aria-label={tr("Tez seçim")}>
-        {nav.slice(0, 3).map(([to, label, Icon]) => (
+        {(appView?[nav[0],["/muellimler","Xəritə",MapPinned] as const,...nav.slice(1,3)]:nav.slice(0,3)).map(([to, label, Icon]) => (
           <Link
             key={to}
             to={to === "/" && url.pathname !== "/" ? backSearch : to}
-            aria-current={activePath === to ? "page" : undefined}
+            aria-current={(url.pathname==="/muellimler"?to==="/muellimler":activePath===to)?"page":undefined}
           >
             <Icon aria-hidden="true" />
             <span>

@@ -1,4 +1,4 @@
-import { prepareBonusSamples } from "./bonus-samples.mjs";
+import { grantLaunchVip } from "./launch-vip.mjs";
 import { database, seed } from "./db.mjs";
 import { ensureOwner } from "./identity.mjs";
 import { application } from "./http.mjs";
@@ -22,7 +22,8 @@ const host = process.env.HAZTAP_HOST || "127.0.0.1",
 const personalDb = database(
   process.env.HAZTAP_ACCOUNTS_DB || "data/accounts.sqlite",
 );
-if (production) prepareBonusSamples(personalDb);
+if (production && process.env.HAZTAP_LAUNCH_VIP)
+  grantLaunchVip(personalDb, process.env.HAZTAP_LAUNCH_VIP);
 if (!cloud) console.log("Owner access file:", await ensureOwner(personalDb));
 application(db, { personalDb, demo, production }).listen(port, host, () =>
   console.log(`HAZTAP local demo: http://${host}:${port}`),

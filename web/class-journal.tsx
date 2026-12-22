@@ -1,3 +1,4 @@
+import { Clock24 } from "./ui";
 import { useState } from "react";
 import {
   BookOpen,
@@ -225,12 +226,10 @@ function GroupForm({
               />
             </Field>
             <Field label="Dərs saatı">
-              <input
-                type="time"
+              <Clock24
                 required
                 value={time}
-                onChange={(e) => setTime(e.target.value)}
-              />
+                onChange={v=>setTime(v)}/>
             </Field>
             <fieldset>
               <legend>{t("Hər həftə")}</legend>

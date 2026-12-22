@@ -1,3 +1,4 @@
+import {grantLaunchVip} from "../server/launch-vip.mjs";
 import { linkRouter, keyFromServer } from "../server/router-link.mjs";
 import { checkAI } from "../server/review.mjs";
 import terms from "../shared/terms.json" with { type: "json" };
@@ -201,8 +202,8 @@ test("registration referrals, role shops, stock, cash reconciliation, themes and
   const pack = (
     await act(owner, "saveItem", {
       kind: "pack",
-      title: "150 points",
-      cost: 150,
+      title: "300 points",
+      cost: 300,
       price: 300,
       link: "https://example.com/pay",
     })
@@ -468,7 +469,7 @@ test("bonus goals and plans are private, costs checked, VIP extends and themes a
     (
       await act(admin, "adjust", {
         account: "t1",
-        delta: 400,
+        delta: 700,
         reason: "Test credit",
         key: "bonus-coverage",
       })
@@ -479,20 +480,20 @@ test("bonus goals and plans are private, costs checked, VIP extends and themes a
     (await act(teacher, "redeem", { sku: 3, cost: 1, key: "stale" })).status,
     409,
   );
-  assert.equal((await wallet(teacher)).points, amount + 400);
+  assert.equal((await wallet(teacher)).points, amount + 700);
   assert.equal((await act(teacher, "goal", { sku: 3 })).status, 200);
   for (const key of ["first", "first"])
     assert.equal(
-      (await act(teacher, "redeem", { sku: 3, cost: 100, key })).status,
+      (await act(teacher, "redeem", { sku: 3, cost: 250, key })).status,
       200,
     );
   const first = await wallet(teacher);
   assert.equal(first.goal, null);
-  assert.equal(first.points, amount + 300);
-  await act(teacher, "redeem", { sku: 3, cost: 100, key: "second" });
+  assert.equal(first.points, amount + 450);
+  await act(teacher, "redeem", { sku: 3, cost: 250, key: "second" });
   assert.equal(
     (await wallet(teacher)).style.vipUntil,
-    first.style.vipUntil + 7 * 86400000,
+    first.style.vipUntil + 30 * 86400000,
   );
   for (const variant of ["cobalt", "copper", "pine", "violet"]) {
     const item = first.catalog.find((s) => s.variant === variant);
@@ -618,4 +619,17 @@ test("only the operator can connect OpenRouter and the exchange is bound to one 
   );
   await linkRouter(db, admin, { action: "remove" });
   assert.equal(keyFromServer(db), null);
+});
+
+test("one complimentary month is not extended by restarts",async t=>{
+ const f=await fixture();t.after(f.close);
+ const vip=()=>f.db.prepare("SELECT vipUntil FROM styles WHERE teacher='t1'").get().vipUntil;
+ assert.equal(grantLaunchVip(f.db,"missing"),false);
+ const before=Date.now();
+ assert.equal(grantLaunchVip(f.db,"t1"),true);
+ const until=vip();
+ assert.ok(until>=before+30*86400000&&until<=Date.now()+30*86400000);
+ assert.equal(grantLaunchVip(f.db,"t1"),false);
+ assert.equal(vip(),until);
+ assert.equal((await f.read()).teachers.find(p=>p.id==="t1").vip,true);
 });

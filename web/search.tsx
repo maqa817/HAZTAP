@@ -1,10 +1,10 @@
+import { Clock24 } from "./ui";
 import { TeacherCards } from "./teacher";
 import { Nearby } from "./nearby";
 import { date, t as tr, gradeLabel, siteLanguage } from "./i18n";
 import { useState } from "react";
 import {
   BookOpen,
-  CalendarDays,
   ChevronDown,
   Clock3,
   CheckCircle2,
@@ -18,7 +18,6 @@ import {
 import {
   initialFilters,
   days,
-  local,
   search,
   type Group,
 } from "../shared/domain";
@@ -176,7 +175,7 @@ export function Discovery() {
     )
       people.push(p);
   }
-  if (!f.sort) people.sort((x, y) => Number(!!y.vip) - Number(!!x.vip));
+  if (!f.sort||f.sort==="next") people.sort((x, y) => Number(!!y.vip) - Number(!!x.vip));
   const counts = new Map<string, number>();
   for (const group of f.area
     ? search(candidates, { ...f, area: "" })
@@ -305,15 +304,11 @@ export function Discovery() {
   );
   const after = (
     <Field label={labels.after}>
-      <input
-        type="time"
+      <Clock24
         value={draft.after || ""}
-        onChange={(e) => setDraft({ ...draft, after: e.target.value })}
-      />
+        onChange={v=>setDraft({ ...draft, after: v })}/>
     </Field>
   );
-  const now = Date.now(),
-    week = Array.from({ length: 7 }, (_, i) => local(now + i * 86400000));
   return (
     <>
       <ClassSearch query={f.q || ""} submit={(q) => one("q", q)} />
@@ -364,7 +359,7 @@ export function Discovery() {
         {phone && sortControl}
       </section>
       {!phone && shortcuts}
-      <Nearby groups={groups} expanded={a.url.pathname === "/muellimler"} />
+      <Nearby key={a.url.pathname} groups={groups} expanded={a.url.pathname === "/muellimler"} />
       {a.state.teachers.some((p) => p.sample) && (
         <Link className="sample-access" to="/bonuslar?numune=1">
           {tr("VIP və tema nümunələri")}
@@ -418,46 +413,6 @@ export function Discovery() {
           )}
         </section>
         <aside>
-          <section className="week panel">
-            <div className="side-title">
-              <CalendarDays />
-              <h3>{tr("Həftəyə baxış")}</h3>
-            </div>
-            <p>
-              {date(now)} – {date(now + 6 * 86400000)}
-            </p>
-            <div className="weekdays">
-              {week.map((d) => {
-                const day = d.toISOString().slice(0, 10);
-                const enabled =
-                  search(candidates, { ...f, date: day }).length > 0;
-                return (
-                  <button
-                    key={day}
-                    onClick={() => selectFromSidebar("date", day)}
-                    aria-pressed={f.date === day}
-                    aria-label={tr("Dərs günü") + " · " + date(+d - 14400000)}
-                    disabled={!enabled && f.date !== day}
-                  >
-                    <small>
-                      {siteLanguage === "az"
-                        ? ["B", "Be", "Ça", "Ç", "Ca", "C", "Ş"][d.getUTCDay()]
-                        : d.toLocaleDateString(siteLanguage, {
-                            weekday: "short",
-                            timeZone: "UTC",
-                          })}
-                    </small>
-                    <b>{d.getUTCDate()}</b>
-                    <i className={enabled ? "has" : ""} />
-                  </button>
-                );
-              })}
-            </div>
-            <div className="calendar-key">
-              <i />
-              {tr(" Dərs olan gün")}
-            </div>
-          </section>
           {!!stations.length && (
             <section className="route panel">
               <div className="side-title">

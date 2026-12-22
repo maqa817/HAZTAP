@@ -1,3 +1,6 @@
+import {Nearby,LessonPlace} from "./nearby";
+import { Crown as VipCrown } from "lucide-react";
+import { Clock24 } from "./ui";
 import {
   availability,
   schedule,
@@ -121,7 +124,7 @@ function Offer({ g, preview }: { g: Group; preview?: boolean }) {
       <div className="section-head">
         <span className="post-kind">
           <MapPin />
-          {g.area}
+          <LessonPlace g={g}/>
         </span>
         {(!g.free || g.stale || g.free === 1) && <Seat g={g} />}
       </div>
@@ -244,11 +247,9 @@ export function TeacherCards({
         return (
           <article key={person.id} className="teacher-card" data-art={cover}>
             <div className={"teacher-banner theme-" + person.theme}>
-              {person.vip && (
-                <span className="vip-label">{tr("VIP müəllim")}</span>
-              )}
               <TeacherAvatar p={person} />
               <div className="teacher-name">
+                {person.vip&&<span className="vip-label"><VipCrown/> VIP</span>}
                 <h2>{person.name}</h2>
                 {person.workplace && (
                   <p className="workplace">
@@ -527,7 +528,7 @@ export function Teacher({
           <input value={url} readOnly onFocus={(e) => e.target.select()} />
         </Field>
       )}
-      <div className="folio-columns" data-tab={tab} key={tab}>
+      {!preview&&tab!=="about"&&<Nearby groups={groups} profile/>}<div className="folio-columns" data-tab={tab} key={tab}>
         {tab !== "about" && (
           <section>
             <h2 className="visually-hidden">
@@ -558,18 +559,14 @@ export function Teacher({
                   </select>
                 </Field>
                 <Field label="Ən tez">
-                  <input
-                    type="time"
+                  <Clock24
                     value={criteria.after || ""}
-                    onChange={(e) => update("after", e.target.value)}
-                  />
+                    onChange={v=>update("after", v)}/>
                 </Field>
                 <Field label="Ən gec">
-                  <input
-                    type="time"
+                  <Clock24
                     value={criteria.before || ""}
-                    onChange={(e) => update("before", e.target.value)}
-                  />
+                    onChange={v=>update("before", v)}/>
                 </Field>
                 <div>
                   <label className="check">

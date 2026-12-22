@@ -376,3 +376,13 @@ test("referral eligibility waits for collection and refund window", async (t) =>
   await ok(f.act(f.op, "refund", { id: fee.id, refund: 5000 }));
   assert.equal((await f.read(f.otherTeacher)).referrals[0].status, "waiting");
 });
+
+test("public lesson pin is separate from the private address",async t=>{
+ const f=await setup(t),g=(await f.read()).groups[0];
+ const save=location=>f.act(f.teacher,"saveGroup",{...g,gid:g.id,format:"Əyani",meeting:"Hidden address",location});
+ const read=async()=> (await f.read()).groups.find(row=>row.id===g.id);
+ const pin={lat:40.401234,lng:49.871234};
+ await ok(save(pin));assert.deepEqual((await read()).location,pin);assert.equal((await read()).meeting,undefined);
+ assert.equal((await save({lat:111,lng:49})).status,400);
+ await ok(save(null));assert.equal((await read()).location,undefined);
+});

@@ -1,3 +1,4 @@
+import {LessonPlace} from "./nearby";
 import { schedule, trial, when, t as tr, gradeLabel } from "./i18n";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -18,7 +19,7 @@ import {
   subjectArt,
 } from "./illustrations";
 import { useApp } from "./context";
-import { Area, Field, Link, Modal, Seat } from "./ui";
+import { Field, Link, Modal, Seat } from "./ui";
 export function Detail({ g }: { g: Group }) {
   const a = useApp();
   const init =
@@ -101,7 +102,7 @@ export function Detail({ g }: { g: Group }) {
             data-art={subjectArt(g.subject)}
           >
             <div>
-              <Area name={g.area} />
+              <LessonPlace g={g}/>
               <h1>{g.person.name}</h1>
               <p>
                 {tr(g.subject)} · {gradeLabel(g.grade)} · {tr(g.goal)} ·{" "}

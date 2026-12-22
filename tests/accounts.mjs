@@ -55,7 +55,8 @@ try {
   await click("Müəllim kimi qeydiyyat");
   assert.ok(await p.getByLabel("Müəllim", { exact: true }).isChecked());
   await register("Müəllim", "Pilot müəllim", "teacher@example.invalid");
-  await p.getByRole("heading", {name:"Qeyd dəftərim"}).waitFor();
+  await p.getByRole("heading", { name: "Qeyd dəftərim" }).waitFor();
+  await p.getByText("Müəllimlər üçün ilk 3 ay ödənişsizdir!").waitFor();
   await click("Profili redaktə et");
   await click("Davam et");
   assert.equal(
@@ -81,6 +82,7 @@ try {
   await click("Profili yadda saxla");
   await click("Qruplar");
   await click("Yeni qrup yarat");
+  assert.equal(await p.getByLabel("Qrupun adı").count(), 0);
   await p.getByLabel("Məxfi görüş yeri").fill("Private example room");
   await click("Qrupu yadda saxla");
   await p.getByRole("link", { name: "Ailə görünüşü" }).click();
@@ -145,7 +147,7 @@ try {
   await dialog.getByLabel("E-poçt").fill("teacher@example.invalid");
   await dialog.getByLabel("Şifrə", { exact: true }).fill("Try1234!");
   await click("Hesaba daxil ol");
-  await p.getByText("Riyaziyyat hazırlığı · Pilot şagird").waitFor();
+  await p.getByText("Riyaziyyat · 9-cu sinif · Pilot şagird").waitFor();
   await click("Sorğunu qəbul et");
   await p.getByText("Yer təsdiqlənib", { exact: true }).waitFor();
   const teacherState = await p.evaluate(

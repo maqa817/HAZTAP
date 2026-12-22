@@ -1,7 +1,7 @@
-import { Nearby } from "./nearby";
 import {
   availability,
   schedule,
+  when,
   trial,
   t as tr,
   gradeLabel,
@@ -12,7 +12,6 @@ import {
   ArrowLeft,
   School,
   ArrowRight,
-  Search,
   Award,
   BookOpen,
   CalendarDays,
@@ -28,6 +27,11 @@ import {
 } from "lucide-react";
 import {
   credentials,
+  days,
+  local,
+  time,
+  search,
+  nextSession,
   entryLabels,
   mediaPath,
   money,
@@ -101,7 +105,8 @@ function Post({
       )}
       {group && !preview && (
         <Link className="post-group" to={"/qrup/" + group.id}>
-          {group.title} · {group.area} · {group.time}
+          {tr(group.subject)} · {gradeLabel(group.grade)} · {group.area} ·{" "}
+          {group.time}
         </Link>
       )}
     </article>
@@ -120,9 +125,11 @@ function Offer({ g, preview }: { g: Group; preview?: boolean }) {
         </span>
         {(!g.free || g.stale || g.free === 1) && <Seat g={g} />}
       </div>
-      <h3>{g.title}</h3>
+      <h3>
+        {tr(g.subject)} · {gradeLabel(g.grade)}
+      </h3>
       <p>
-        {gradeLabel(g.grade)} · {tr(g.subject)} · {tr(g.language)}
+        {tr(g.kind)} · {tr(g.goal)} · {tr(g.language)}
         {tr(" bölməsi · ")}
         {tr(g.level)} · {tr(g.format)}
       </p>
@@ -168,7 +175,12 @@ function Offer({ g, preview }: { g: Group; preview?: boolean }) {
                 {tr(" · Qeydiyyat bağlıdır")}
               </button>
             )}
-            <Link className="button" to={"/qrup/" + g.id + "?menbe=profil"}>
+            <Link
+              className="button"
+              to={
+                "/qrup/" + g.id + "?menbe=profil" + (s ? "&ders=" + s.at : "")
+              }
+            >
               {tr("Qrup haqqında")}
             </Link>
           </div>
@@ -201,112 +213,42 @@ export function TeacherAvatar({
   );
 }
 
-export function TeacherDirectory() {
-  const a = useApp();
-  const value = a.url.searchParams.get("q") || "";
-  const setValue = (term: string) =>
-    a.go("/muellimler" + (term ? "?q=" + encodeURIComponent(term) : ""), true);
-  const byTeacher = new Map<string, Group[]>();
-  for (const group of a.state.groups) {
-    if (group.status !== "active") continue;
-    const groups = byTeacher.get(group.teacher) || [];
-    groups.push(group);
-    byTeacher.set(group.teacher, groups);
-  }
-  const people = a.state.teachers
-    .filter((person) => {
-      const groups = byTeacher.get(person.id);
-      return (
-        groups &&
-        matchesQuery(value, [
-          person.name,
-          person.workplace || "",
-          ...groups.flatMap((g) => [
-            g.title,
-            g.subject,
-            tr(g.subject),
-            g.area,
-            tr(g.area),
-          ]),
-        ])
-      );
-    })
-    .sort((a, b) => Number(Boolean(b.vip)) - Number(Boolean(a.vip)));
+export function TeacherCards({
+  people,
+  byTeacher,
+  filters,
+}: {
+  people: TeacherPage[];
+  byTeacher: Map<string, Group[]>;
+  filters: Record<string, string>;
+}) {
+  const value = filters.q || "";
   return (
-    <section className="directory">
-      <div className="directory-hero">
-        <div>
-          <h1>{tr("Müəllimlər")}</h1>
-          <form
-            role="search"
-            className="class-search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              document
-                .querySelector<HTMLElement>(
-                  ".directory .teacher-link, .directory .empty button",
-                )
-                ?.focus();
-            }}
-          >
-            <Search aria-hidden="true" />
-            <input
-              type="search"
-              aria-label={tr("Fənn, müəllim və ya metro")}
-              placeholder={tr("Fənn, müəllim, metro")}
-              value={value}
-              maxLength={100}
-              onChange={(e) => setValue(e.target.value)}
-            />
-            <button className="button blue">{tr("Axtar")}</button>
-          </form>
-          {!a.state.me && (
-            <button
-              className="join-tutor"
-              onClick={() => a.account(false, true)}
-            >
-              {tr("Müəllim kimi qeydiyyat")} <ArrowRight />
-            </button>
-          )}
-        </div>
-        <Illustration name="teacher" />
-      </div>
-      <Nearby
-        groups={people.flatMap((p) => byTeacher.get(p.id) || [])}
-        expanded
-      />
-      {a.state.teachers.some((p) => p.sample) && (
-        <Link className="sample-access" to="/bonuslar?numune=1">
-          {tr("VIP və tema nümunələri")} <ArrowRight />
-        </Link>
-      )}
-      <div className="directory-grid">
-        {people.map((person) => {
-          const groups = byTeacher.get(person.id)!;
-          const subjects = [...new Set(groups.map((g) => tr(g.subject)))];
-          const areas = [...new Set(groups.map((g) => tr(g.area)))];
-          const prices = groups.map((g) => g.price);
-          const focusGroup = groups.find(
-            (g) =>
-              value.trim() && matchesQuery(value, [g.subject, tr(g.subject)]),
-          );
-          const cover = focusGroup
-            ? subjectArt(focusGroup.subject)
-            : subjects.length > 1
-              ? "literature"
-              : subjectArt(groups[0].subject);
-          const min = Math.min(...prices),
-            max = Math.max(...prices);
-          return (
-            <article key={person.id} className="teacher-card" data-art={cover}>
-              <div className={"teacher-banner theme-" + person.theme}>
-                {person.vip && (
-                  <span className="vip-label">{tr("VIP müəllim")}</span>
-                )}
-                <TeacherAvatar p={person} />
-                <Illustration name={cover} />
-              </div>
-              <div>
+    <div className="directory-grid">
+      {people.map((person) => {
+        const groups = byTeacher.get(person.id) || [];
+        const subjects = [...new Set(groups.map((g) => tr(g.subject)))];
+        const areas = [...new Set(groups.map((g) => tr(g.area)))];
+        const prices = groups.map((g) => g.price);
+        const focusGroup = groups.find(
+          (g) =>
+            value.trim() && matchesQuery(value, [g.subject, tr(g.subject)]),
+        );
+        const cover = focusGroup
+          ? subjectArt(focusGroup.subject)
+          : subjects.length > 1
+            ? "literature"
+            : subjectArt(groups[0]?.subject || "");
+        const min = Math.min(...prices),
+          max = Math.max(...prices);
+        return (
+          <article key={person.id} className="teacher-card" data-art={cover}>
+            <div className={"teacher-banner theme-" + person.theme}>
+              {person.vip && (
+                <span className="vip-label">{tr("VIP müəllim")}</span>
+              )}
+              <TeacherAvatar p={person} />
+              <div className="teacher-name">
                 <h2>{person.name}</h2>
                 {person.workplace && (
                   <p className="workplace">
@@ -316,6 +258,8 @@ export function TeacherDirectory() {
                 )}
                 <p>{subjects.join(", ")}</p>
               </div>
+            </div>
+            {groups.length > 0 && (
               <p>
                 <MapPin /> {areas.join(", ")}
                 <span className="fee-divider"> · </span>
@@ -327,52 +271,46 @@ export function TeacherDirectory() {
                   {tr(" / ay")}
                 </span>
               </p>
-              <div className="teacher-facts">
+            )}
+            <div className="teacher-facts">
+              <span>
+                <BookOpen />
+                {groups.length}
+                {tr(" qrup")}
+              </span>
+              {person.experience > 0 && (
                 <span>
-                  <BookOpen />
-                  {groups.length}
-                  {tr(" qrup")}
+                  <Award />
+                  {person.experience}
+                  {tr(" il təcrübə")}
                 </span>
-                {person.experience > 0 && (
-                  <span>
-                    <Award />
-                    {person.experience}
-                    {tr(" il təcrübə")}
-                  </span>
+              )}
+            </div>
+            {groups.length > 0 && (
+              <p className="teacher-next">
+                <CalendarDays />
+                {tr("Ən yaxın dərs")} ·{" "}
+                {when(
+                  Math.min(...groups.map((g) => nextSession(g, filters)!.at)),
                 )}
-              </div>
-              {person.intro && <p className="teacher-bio">{person.intro}</p>}
-              <Link
-                className="teacher-link"
-                aria-label={tr("Profilə keç") + " · " + person.name}
-                to={
-                  teacherPath(person.id) +
-                  "?from=teachers&" +
-                  new URLSearchParams({ q: value })
-                }
-              >
-                {tr("Profilə keç")} <ArrowRight />
-              </Link>
-            </article>
-          );
-        })}
-      </div>
-      {!people.length && (
-        <Empty
-          title={
-            value
-              ? "Müəllim tapılmadı"
-              : "Hazırda açıq qrupu olan müəllim yoxdur."
-          }
-        >
-          {value && (
-            <button className="button" onClick={() => setValue("")}>
-              {tr("Axtarışı təmizlə")}
-            </button>
-          )}
-        </Empty>
-      )}
-    </section>
+              </p>
+            )}
+            {person.intro && <p className="teacher-bio">{person.intro}</p>}
+            <Link
+              className="teacher-link"
+              aria-label={tr("Profilə keç") + " · " + person.name}
+              to={
+                teacherPath(person.id) +
+                "?from=teachers&" +
+                new URLSearchParams(filters)
+              }
+            >
+              {tr("Profilə keç")} <ArrowRight />
+            </Link>
+          </article>
+        );
+      })}
+    </div>
   );
 }
 
@@ -403,7 +341,47 @@ export function Teacher({
     ? filter
     : "";
   const directory = a.url.searchParams.get("from") === "teachers";
-  const query = a.url.searchParams.get("q");
+  const [criteria, setCriteria] = useState<Record<string, string>>(() => {
+    if (!directory || preview) return {};
+    const { from, sort, ...rest } = Object.fromEntries(a.url.searchParams);
+    return rest;
+  });
+  const update = (key: string, value: string) =>
+    setCriteria({ ...criteria, [key]: value });
+  const filtered = Object.values(criteria).some(Boolean);
+  const available = filtered
+    ? search(
+        groups.filter(
+          (g) =>
+            !criteria.q ||
+            matchesQuery(criteria.q, [
+              p.name,
+              p.workplace || "",
+              g.subject,
+              tr(g.subject),
+              g.area,
+              tr(g.area),
+            ]),
+        ),
+        criteria,
+      )
+        .map((g) => ({
+          ...g,
+          sessions: g.sessions.filter(
+            (s) =>
+              (!criteria.day ||
+                local(s.at).getUTCDay() === Number(criteria.day)) &&
+              (!criteria.date ||
+                local(s.at).toISOString().slice(0, 10) === criteria.date) &&
+              (!criteria.after || time(s.at) >= criteria.after) &&
+              (!criteria.before || time(s.at) <= criteria.before),
+          ),
+        }))
+        .filter((g) => g.sessions.length)
+    : groups;
+  const backParams = new URLSearchParams(a.url.searchParams);
+  backParams.delete("from");
+  const home = backParams.size ? "/?filter=1&" + backParams : "/";
   const url = location.origin + teacherPath(p.id),
     subjects = [...new Set(groups.map((g) => g.subject))],
     areas = [...new Set(groups.map((g) => g.area))],
@@ -434,13 +412,7 @@ export function Teacher({
   const backLink = (
     <Link
       className="back"
-      to={
-        p.sample
-          ? "/bonuslar?numune=1"
-          : directory
-            ? "/muellimler" + (query ? "?q=" + encodeURIComponent(query) : "")
-            : a.backSearch
-      }
+      to={p.sample ? "/bonuslar?numune=1" : directory ? home : a.backSearch}
     >
       <ArrowLeft />
       {tr(
@@ -448,7 +420,7 @@ export function Teacher({
           ? "VIP və tema nümunələri"
           : directory
             ? "Müəllimlər"
-            : "Dərs cədvəlinə qayıt",
+            : "Müəllimlərə qayıt",
       )}
     </Link>
   );
@@ -569,6 +541,65 @@ export function Teacher({
                 ? tr("Dərs qrupları")
                 : tr("Nailiyyətlər və paylaşımlar")}
             </h2>
+            {tab === "groups" && !preview && groups.length > 0 && (
+              <div className="lesson-filter">
+                <Field label="Dərs günü">
+                  <select
+                    value={criteria.day || ""}
+                    onChange={(e) =>
+                      setCriteria({
+                        ...criteria,
+                        day: e.target.value,
+                        date: "",
+                      })
+                    }
+                  >
+                    <option value="">{tr("Hamısı")}</option>
+                    {[1, 2, 3, 4, 5, 6, 0].map((day) => (
+                      <option value={day} key={day}>
+                        {tr(days[day])}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Ən tez">
+                  <input
+                    type="time"
+                    value={criteria.after || ""}
+                    onChange={(e) => update("after", e.target.value)}
+                  />
+                </Field>
+                <Field label="Ən gec">
+                  <input
+                    type="time"
+                    value={criteria.before || ""}
+                    onChange={(e) => update("before", e.target.value)}
+                  />
+                </Field>
+                <div>
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={!!criteria.open}
+                      onChange={(e) =>
+                        update("open", e.target.checked ? "1" : "")
+                      }
+                    />
+                    {tr("Boş yeri olanlar")}
+                  </label>
+                  {filtered && (
+                    <button className="textbtn" onClick={() => setCriteria({})}>
+                      {tr("Bütün qrupları göstər")} ({groups.length})
+                    </button>
+                  )}
+                </div>
+                {filtered && (
+                  <small role="status">
+                    {tr("Uyğun qruplar")} · {available.length} {criteria.date}
+                  </small>
+                )}
+              </div>
+            )}
             {tab === "posts" && categories.length > 1 && (
               <div className="post-filters">
                 {["", ...categories].map((k) => (
@@ -585,12 +616,18 @@ export function Teacher({
               </div>
             )}
             {tab === "groups" ? (
-              groups.length ? (
-                groups.map((g) => (
+              available.length ? (
+                available.map((g) => (
                   <Offer key={g.id} g={g} preview={!!preview} />
                 ))
               ) : (
-                <Empty title={tr("Hazırda açıq qrup yoxdur")}>
+                <Empty
+                  title={tr(
+                    filtered
+                      ? "Uyğun qrup tapılmadı"
+                      : "Hazırda açıq qrup yoxdur",
+                  )}
+                >
                   {!preview && (
                     <Link to={a.backSearch}>{tr("Digər qruplara bax")}</Link>
                   )}

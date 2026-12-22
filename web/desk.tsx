@@ -392,21 +392,12 @@ function GroupEditor({ g, close }: { g?: Group; close: () => void }) {
             "trial",
           ])
             obj[k] = Number(obj[k]);
-          obj.title =
-            String(obj.title || "").trim() || obj.subject + " hazırlığı";
           obj.price = Math.round(Number(obj.price) * 100);
           obj.days = data.getAll("day").join(",");
           if (await a.act("saveGroup", { ...obj, gid: g?.id })) close();
         }}
       >
         <div className="formgrid">
-          <Field label="Qrupun adı">
-            <input
-              name="title"
-              defaultValue={g?.title || ""}
-              placeholder={tr("Məsələn, İngilis dili hazırlığı")}
-            />
-          </Field>
           <Field label="Sinif">
             <select
               name="grade"

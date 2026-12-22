@@ -1,5 +1,6 @@
-import {Nearby} from "./nearby";
-import { date, trial, t as tr, gradeLabel, siteLanguage } from "./i18n";
+import { TeacherCards } from "./teacher";
+import { Nearby } from "./nearby";
+import { date, t as tr, gradeLabel, siteLanguage } from "./i18n";
 import { useState } from "react";
 import {
   BookOpen,
@@ -12,25 +13,21 @@ import {
   MapPin,
   SlidersHorizontal,
   TrainFront,
-  UsersRound,
   X,
 } from "lucide-react";
 import {
   initialFilters,
   days,
   local,
-  money,
-  nextSession,
   search,
-  time,
   type Group,
 } from "../shared/domain";
 import { examSubjects, sectors, selectableSubject } from "../shared/curriculum";
 import { metroStations } from "../shared/metro";
 import { ClassSearch, matchesQuery, SchedulePreview } from "./notebook";
-import { ClassDays, Illustration, Notebook, subjectArt } from "./illustrations";
+import { Notebook } from "./illustrations";
 import { useApp } from "./context";
-import { Area, Empty, Field, Link, Modal, Seat, usePhoneLayout } from "./ui";
+import { Empty, Field, Link, Modal, usePhoneLayout } from "./ui";
 const labels: Record<string, string> = {
   grade: "Sinif",
   subject: "Fənn",
@@ -48,7 +45,10 @@ const labels: Record<string, string> = {
   date: "Tarix",
 };
 export function readFilters(url: URL) {
-  if (!url.searchParams.has("filter")) return { ...initialFilters };
+  if (!url.searchParams.has("filter"))
+    return url.searchParams.has("q")
+      ? { ...initialFilters, q: url.searchParams.get("q") || "" }
+      : { ...initialFilters };
   const filters = Object.fromEntries(url.searchParams);
   delete filters.filter;
   if (filters.subject && !selectableSubject(filters.subject))
@@ -95,123 +95,11 @@ function Select({
     </Field>
   );
 }
-export function Listing({
-  g,
-  at,
-  highlight,
-}: {
-  g: Group;
-  at: number;
-  highlight: (area: string) => void;
-}) {
-  const to = "/qrup/" + g.id + "?ders=" + at;
-  return (
-    <article
-      className="listing"
-      data-art={subjectArt(g.subject)}
-      onPointerEnter={() => highlight(g.area)}
-      onPointerLeave={() => highlight("")}
-      onFocus={() => highlight(g.area)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) highlight("");
-      }}
-    >
-      <Link className="class-cover" to={to}>
-        <Illustration name={subjectArt(g.subject)} />
-        <div>
-          <strong>{tr(g.subject)}</strong>
-          <small>{tr("Növbəti dərs")}</small>
-          <b>
-            {date(at)} · {time(at)}
-          </b>
-        </div>
-      </Link>
-      <div className="listing-main">
-        <div className="list-top">
-          <Area name={g.area} />
-          {g.vip && (
-            <span className="vip-label">
-              {tr("VIP · Ödənişli yerləşdirmə")}
-            </span>
-          )}
-          <Seat g={g} />
-        </div>
-        <h3>
-          <Link to={to}>{g.title}</Link>
-        </h3>
-        <p className="person">
-          <span className={"avatar tone" + (g.id % 3)}>
-            {g.person.name
-              .split(" ")
-              .map((s) => s[0])
-              .join("")}
-          </span>
-          <Link className="profile-link" to={"/muellim/" + g.teacher}>
-            {g.person.name}
-          </Link>
-        </p>
-        <div className="facts">
-          <span>
-            <GraduationCap />
-            {gradeLabel(g.grade)}
-          </span>
-          <span>
-            <Clock3 />
-            {g.duration}
-            {tr(" dəq.")}
-          </span>
-          <span>
-            <UsersRound />
-            {tr(g.level)}
-            {tr(" səviyyə")}
-          </span>
-        </div>
-        <div className="rhythm">
-          <ClassDays g={g} />
-          <span>
-            {tr(g.language)}
-            {tr(" bölməsi")}
-          </span>
-        </div>
-        {g.person.method && (
-          <details className="method-preview">
-            <summary>{tr("Müəllimin dərs üsulu")}</summary>
-            <p>{g.person.method}</p>
-          </details>
-        )}
-        <div className="ticket-bottom">
-          <div className="price">
-            <b>{money(g.price)}</b>
-            <small>{tr(" / ay")}</small>
-            <span>
-              {g.lessons}
-              {tr(" dərs daxildir")}
-            </span>
-          </div>
-          <Link className="button blue" to={to}>
-            {tr("Qrupa bax")}
-          </Link>
-        </div>
-        <div className="fresh">
-          {g.stale
-            ? tr("Yer məlumatı köhnəlib")
-            : tr("Son yoxlama · ") + date(g.checked) + ", " + time(g.checked)}
-        </div>
-        <div className="ticket-end">
-          <span>
-            <BookOpen />
-            {trial(g.trial)}
-          </span>
-        </div>
-      </div>
-    </article>
-  );
-}
 export function Discovery() {
   const phone = usePhoneLayout();
   const a = useApp(),
     f = readFilters(a.url);
-  const [highlight, setHighlight] = useState("");
+
   const [more, setMore] = useState(false),
     [draft, setDraft] = useState(f);
   const set = (vals: Record<string, string>) => {
@@ -250,10 +138,11 @@ export function Discovery() {
       });
     }
   }
+  const teachers = new Map(a.state.teachers.map((p) => [p.id, p]));
   const candidates = f.q
     ? a.state.groups.filter((g) =>
         matchesQuery(f.q, [
-          g.title,
+          teachers.get(g.teacher)?.workplace || "",
           g.person.name,
           g.subject,
           tr(g.subject),
@@ -268,6 +157,26 @@ export function Discovery() {
   const active = Object.entries(f).filter(
     ([key, value]) => key !== "sort" && value,
   );
+  const byTeacher = new Map<string, Group[]>();
+  for (const g of groups) {
+    const list = byTeacher.get(g.teacher) || [];
+    list.push(g);
+    byTeacher.set(g.teacher, list);
+  }
+  const people = [...byTeacher.keys()].flatMap((id) => teachers.get(id) || []);
+  const listed = new Set(
+    a.state.groups.filter((g) => g.status === "active").map((g) => g.teacher),
+  );
+  for (const p of teachers.values()) {
+    if (p.sample || !p.intro || byTeacher.has(p.id) || listed.has(p.id))
+      continue;
+    if (
+      active.every(([key]) => key === "q") &&
+      (!f.q || matchesQuery(f.q, [p.name, p.workplace || ""]))
+    )
+      people.push(p);
+  }
+  if (!f.sort) people.sort((x, y) => Number(!!y.vip) - Number(!!x.vip));
   const counts = new Map<string, number>();
   for (const group of f.area
     ? search(candidates, { ...f, area: "" })
@@ -455,14 +364,19 @@ export function Discovery() {
         {phone && sortControl}
       </section>
       {!phone && shortcuts}
-      <Nearby groups={groups}/>
+      <Nearby groups={groups} expanded={a.url.pathname === "/muellimler"} />
+      {a.state.teachers.some((p) => p.sample) && (
+        <Link className="sample-access" to="/bonuslar?numune=1">
+          {tr("VIP və tema nümunələri")}
+        </Link>
+      )}
       <div className="discovery">
         <section className="results" id="ders-qruplari" tabIndex={-1}>
           <div className="section-head">
             <h2 aria-live="polite" aria-atomic="true">
               <Notebook />
-              {tr("Dərs qrupları ")}
-              <small key={groups.length}>{groups.length}</small>
+              {tr("Müəllimlər")}
+              <small key={people.length}>{people.length}</small>
             </h2>
             {!phone && sortControl}
           </div>
@@ -485,16 +399,9 @@ export function Discovery() {
               </button>
             )}
           </div>
-          {groups.map((g) => (
-            <Listing
-              g={g}
-              key={g.id}
-              highlight={setHighlight}
-              at={nextSession(g, f)!.at}
-            />
-          ))}
-          {!groups.length && (
-            <Empty title={tr("Uyğun qrup tapılmadı")}>
+          <TeacherCards people={people} byTeacher={byTeacher} filters={f} />
+          {!people.length && (
+            <Empty title={tr("Müəllim tapılmadı")}>
               <p>
                 {Object.keys(f).some((k) => k !== "sort" && f[k])
                   ? tr(
@@ -504,7 +411,7 @@ export function Discovery() {
               </p>
               {!!active.length && (
                 <button className="button blue" onClick={() => set({})}>
-                  {tr("Bütün qrupları göstər")}
+                  {tr("Bütün müəllimləri göstər")}
                 </button>
               )}
             </Empty>
@@ -561,7 +468,7 @@ export function Discovery() {
                 {stations.map(({ area: n, count }) => (
                   <button
                     key={n}
-                    data-highlight={highlight === n}
+
                     aria-pressed={f.area === n}
                     onClick={() => selectFromSidebar("area", n)}
                   >

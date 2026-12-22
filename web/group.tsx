@@ -92,7 +92,7 @@ export function Detail({ g }: { g: Group }) {
         <ArrowLeft />
         {fromProfile
           ? tr("Müəllimin profilinə qayıt")
-          : tr("Dərs cədvəlinə qayıt")}
+          : tr("Müəllimlərə qayıt")}
       </Link>
       <div className="detail-grid">
         <div>
@@ -102,10 +102,7 @@ export function Detail({ g }: { g: Group }) {
           >
             <div>
               <Area name={g.area} />
-              <h1>{g.title}</h1>
-              <Link className="profile-link" to={"/muellim/" + g.teacher}>
-                {g.person.name}
-              </Link>
+              <h1>{g.person.name}</h1>
               <p>
                 {tr(g.subject)} · {gradeLabel(g.grade)} · {tr(g.goal)} ·{" "}
                 {tr(g.language)}
@@ -207,7 +204,7 @@ export function Detail({ g }: { g: Group }) {
               .map((x) => (
                 <p key={x.id}>
                   <Link to={"/qrup/" + x.id}>
-                    {x.title} · {gradeLabel(x.grade)} · {x.area} · {x.time}
+                    {x.person.name} · {tr(x.subject)} · {gradeLabel(x.grade)} · {x.area} · {x.time}
                   </Link>
                 </p>
               ))}

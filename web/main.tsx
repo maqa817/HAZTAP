@@ -28,7 +28,7 @@ import { Gift, Mail, ShieldCheck } from "lucide-react";
 import { api, type State } from "../shared/domain";
 import { Context } from "./context";
 import { Receipt } from "./receipt";
-import { Teacher, TeacherDirectory } from "./teacher";
+import { Teacher } from "./teacher";
 import { AuthPanel } from "./auth";
 import { TermsPage } from "./terms";
 import { Discovery } from "./search";
@@ -47,6 +47,7 @@ import "./access.css";
 import "./night.css";
 import "./profile-studio.css";
 import "./class-journal.css";
+import "./teacher-search.css";
 function App() {
   const [dark,setDark]=useState(()=>document.documentElement.dataset.mode==="dark");
   const [language, setLanguage] = useState(siteLanguage);
@@ -242,8 +243,7 @@ function App() {
     setMenu(false);
   };
   const nav = [
-    ["/", "Dərs cədvəli", CalendarDays],
-    ["/muellimler", "Müəllimlər", GraduationCap],
+    ["/", "Müəllimlər", GraduationCap],
     [
       "/kabinet",
       state?.me?.role === "teacher" || state?.me?.role === "operator"
@@ -258,8 +258,8 @@ function App() {
       ? [["/mesajlar", "Mesajlar", Mail] as const]
       : []),
   ] as const;
-  const activePath = url.pathname.startsWith("/muellim/")
-    ? "/muellimler"
+  const activePath = url.pathname.startsWith("/muellim/") || url.pathname === "/muellimler"
+    ? "/"
     : url.pathname.startsWith("/qrup/")
       ? "/"
       : url.pathname;
@@ -276,8 +276,8 @@ function App() {
   const title = url.pathname === "/istifade-sertleri" ? tr("İstifadə şərtləri") : url.pathname.startsWith("/muellim/")
     ? state?.teachers.find((p) => p.id === url.pathname.split("/")[2])?.name
     : url.pathname.startsWith("/qrup/")
-      ? group?.title
-      : tr(nav.find(([path]) => path === url.pathname)?.[1] ?? "Dərs cədvəli");
+      ? group?.person.name
+      : tr(nav.find(([path]) => path === url.pathname)?.[1] ?? "Müəllimlər");
   useEffect(() => {
     document.title = title ? title + " · HAZTAP" : "HAZTAP";
   }, [title]);
@@ -301,6 +301,7 @@ function App() {
       <a className="skip" href="#main">
         {tr("Əsas məzmuna keç")}
       </a>
+      <div className="teacher-promo"><Gift aria-hidden="true"/><span>{tr("Müəllimlər üçün ilk 3 ay ödənişsizdir!")}</span>{!state?.me&&state&&<button onClick={()=>account(false,true)}>{tr("Müəllim kimi qeydiyyat")}</button>}</div>
       <header
         onKeyDown={(e) => {
           if (e.key !== "Escape" || !menu) return;
@@ -406,11 +407,9 @@ function App() {
         ) : url.pathname === "/sifre-yenile" ? (
           <PasswordPage />
         ) : !state ? (
-          !err && <p role="status">{tr("Dərs cədvəli yüklənir…")}</p>
-        ) : url.pathname === "/" ? (
+          !err && <p role="status">{tr("Müəllimlər yüklənir…")}</p>
+        ) : url.pathname === "/" || url.pathname === "/muellimler" ? (
           <Discovery />
-        ) : url.pathname === "/muellimler" ? (
-          <TeacherDirectory />
         ) : url.pathname === "/bonuslar" ? (
           <BonusPage key={state.me?.id} />
         ) : url.pathname === "/mesajlar" ? (
@@ -434,7 +433,7 @@ function App() {
             />
           ) : (
             <Empty title={tr("Müəllim tapılmadı")}>
-              <Link to="/">{tr("Dərs cədvəlinə qayıt")}</Link>
+              <Link to="/">{tr("Müəllimlərə qayıt")}</Link>
             </Empty>
           )
         ) : url.pathname.startsWith("/qrup/") && group ? (
@@ -457,11 +456,11 @@ function App() {
           >
             <Icon aria-hidden="true" />
             <span>
-              {to === "/muellimler" && language === "ru"
+              {to === "/" && language === "ru"
                 ? "Учителя"
                 : tr(
                     to === "/"
-                      ? "Qruplar"
+                      ? "Müəllimlər"
                       : to === "/kabinet"
                         ? "Kabinet"
                         : label,

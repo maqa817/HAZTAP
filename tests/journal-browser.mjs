@@ -17,7 +17,7 @@ try {
   await p.goto(f.url + "/kabinet");
   await click("Qruplar");
   await click("Şəxsi qrup yarat");
-  await p.getByLabel("Qrupun adı").fill("Riyaziyyat · 9A");
+  await p.getByLabel("Fənn (istəyə görə)").fill("Riyaziyyat · 9A");
   await p.getByLabel("Aylıq ödəniş (₼)").fill("80");
   await click("Davam et");
   await p.getByLabel("Başlama tarixi").fill("2026-09-01");

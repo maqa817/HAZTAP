@@ -46,7 +46,7 @@ try {
     await p.getByRole("dialog").waitFor({ state: "hidden" });
   };
   await p.goto(f.url);
-  await p.locator(".listing").first().waitFor();
+  await p.locator(".teacher-card").first().waitFor();
   for (const [width, height] of [
     [1360, 940],
     [768, 960],
@@ -60,8 +60,12 @@ try {
     assert.equal(await p.locator(".filterbar .sort").count(), phone ? 1 : 0);
     assert.equal(await p.locator(".filterbar .quick").count(), phone ? 0 : 3);
     if (phone) {
-      const card = await p.locator(".listing").first().boundingBox();
-      assert.ok(card.width >= width - 1);
+      const card = await p.locator(".teacher-card").first().boundingBox();
+      assert.ok(
+        card.width >= width * 0.84 &&
+          card.x >= 0 &&
+          card.x + card.width <= width,
+      );
     }
     await p.evaluate(() => document.fonts.ready);
     assert.equal(
@@ -131,11 +135,11 @@ try {
   await field.fill("nigar memmedova");
   await field.press("Enter");
   await p.waitForURL("**/*q=nigar*");
-  const names = await p.locator(".listing .person").allTextContents();
+  const names = await p.locator(".teacher-card h2").allTextContents();
   assert.ok(
     names.length && names.every((name) => name.includes("Nigar Məmmədova")),
   );
-  await p.locator(".listing .profile-link").first().click();
+  await p.locator(".teacher-link").first().click();
   await p.locator(".back").click();
   assert.equal(await field.inputValue(), "nigar memmedova");
   await field.clear();
@@ -144,19 +148,19 @@ try {
     true,
   );
   await p.locator(".sort select").selectOption("price");
-  const prices = (await p.locator(".listing .price b").allTextContents()).map(
-    (t) => parseFloat(t.replace(",", ".")),
-  );
+  const prices = (
+    await p.locator(".teacher-card .teacher-fee strong").allTextContents()
+  ).map((t) => parseFloat(t.replace(",", ".")));
   assert.ok(prices.length > 1 && prices.every(Number.isFinite));
   assert.deepEqual(
     prices,
     [...prices].sort((a, b) => a - b),
   );
-  await click("Menyu");
-  await p.locator('.nav a[href="/muellimler"]').click();
+  assert.equal(await p.locator('.nav a[href="/muellimler"]').count(), 0);
   await p.locator(".teacher-card").first().waitFor();
   await audit("Müəllimlər");
   await field.fill("zzzzzzzz");
+  await field.press("Enter");
   await p.locator(".empty button").click();
   await field.fill("Nigar");
   await field.press("Enter");
@@ -165,7 +169,7 @@ try {
   await p.locator(".back").click();
   assert.equal(await field.inputValue(), "Nigar");
   await p.goto(f.url);
-  await p.locator(".listing").first().waitFor();
+  await p.locator(".teacher-card").first().waitFor();
   await click("Filtrlər");
   await click("Sınaq dərsi ilə");
   await p.locator(".extra-filters summary").click();
@@ -178,7 +182,7 @@ try {
   await audit("Filtrlər");
   await p.getByRole("dialog").getByLabel("Aylıq büdcə (₼)").fill("1");
   await click("Nəticələri göstər");
-  await p.getByText("Uyğun qrup tapılmadı").waitFor();
+  await p.getByText("Müəllim tapılmadı").waitFor();
   assert.ok(p.url().includes("budget=1"));
   await p.locator(".empty button").click();
   await click("Filtrlər");
@@ -190,11 +194,11 @@ try {
   assert.equal(await p.locator(".phone-tabs a").count(), 3);
   assert.equal(await p.locator('a[href="/muqayise"]').count(), 0);
   assert.equal(await p.getByText(/müqayisə/i).count(), 0);
-  await p
-    .locator(".listing")
-    .getByRole("link", { name: "Qrupa bax" })
-    .first()
-    .click();
+  await p.locator(".teacher-link").first().click();
+  await p.getByLabel("Ən tez", { exact: true }).fill("23:59");
+  await p.getByText("Uyğun qrup tapılmadı").waitFor();
+  await p.getByRole("button", { name: /Bütün qrupları göstər/ }).click();
+  await p.getByRole("link", { name: "Qrup haqqında" }).first().click();
   assert.equal(await p.getByText(/müqayisə/i).count(), 0);
   for (const width of [320, 390, 1440]) {
     await p.setViewportSize({ width, height: 850 });
@@ -218,7 +222,7 @@ try {
     f.url + "/qrup/1",
   );
   await p.goto(f.url + "/qrup/1");
-  await p.getByRole("heading", { name: "Riyaziyyat hazırlığı" }).waitFor();
+  await p.getByRole("heading", { name: "Nigar Məmmədova", level: 1 }).waitFor();
   await p.screenshot({ path: output + "/group-phone.png" });
   await audit("Qrup");
   await click("Sınaq dərsinə yazıl");
@@ -265,7 +269,7 @@ try {
   await p.goto(f.url);
   await p.setViewportSize({ width: 360, height: 800 });
   await p.addStyleTag({ content: "html{font-size:150%}" });
-  await p.locator(".listing").first().waitFor();
+  await p.locator(".teacher-card").first().waitFor();
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     "large text overflows",
@@ -285,12 +289,12 @@ try {
     });
   });
   await p.goto(f.url);
-  await p.getByText("Dərs cədvəli yüklənir…").waitFor();
+  await p.getByText("Müəllimlər yüklənir…").waitFor();
   release();
   await p.getByRole("alert").waitFor();
   await p.unrouteAll({ behavior: "wait" });
   await click("Yenidən yoxla");
-  await p.locator(".listing").first().waitFor();
+  await p.locator(".teacher-card").first().waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "PASS browser journey, clipboard share, sign-in persistence, responsive screenshots, large text, reduced motion, focus return and recovery.",

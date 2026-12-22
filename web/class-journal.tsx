@@ -126,12 +126,13 @@ function GroupForm({
             setStep(step + 1);
             return;
           }
-          if (!first || !title.trim()) return;
+          if (!first) return;
+          const caption = title.trim() || t("Dərs") + " · " + first;
           if (
             await a.act("journal", {
               kind: "group",
               gid: group?.id,
-              title,
+              title: caption,
               starts: start,
               ends: end,
               weekdays: selected.join(","),
@@ -141,7 +142,7 @@ function GroupForm({
               names: pupils,
             })
           )
-            done(first, title.trim());
+            done(first, caption);
         }}
       >
         {step === 0 ? (
@@ -153,7 +154,7 @@ function GroupForm({
                   onChange={(e) => {
                     const g = own.find((g) => g.id === +e.target.value);
                     if (!g) return;
-                    setTitle(g.title);
+                    setTitle(g.subject);
                     setFee(String(g.price / 100));
                     setSelected(g.days.split(",").map(Number));
                     setTime(g.time);
@@ -173,17 +174,16 @@ function GroupForm({
                   <option value="">{t("Elan seç")}</option>
                   {own.map((g) => (
                     <option key={g.id} value={g.id}>
-                      {g.title} · {g.time}
+                      {g.subject} · {g.grade} · {g.time}
                     </option>
                   ))}
                 </select>
               </Field>
             )}
-            <Field label="Qrupun adı">
+            <Field label="Fənn (istəyə görə)">
               <input
-                required
                 maxLength={100}
-                placeholder={t("Məsələn, Riyaziyyat · 9-cu sinif")}
+                placeholder={t("Məsələn, Riyaziyyat")}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
@@ -299,7 +299,6 @@ function GroupForm({
             className="button blue"
             disabled={
               a.busy ||
-              !title.trim() ||
               (step === 1 && !first) ||
               (step === 2 &&
                 (pupils.length > 100 || pupils.some((x) => x.length > 100)))

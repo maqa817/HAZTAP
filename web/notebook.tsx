@@ -35,9 +35,9 @@ export function ClassSearch({
     <section className="city">
       <div className="city-copy">
         <h1>
-          {tr("Bakıda hazırlıq")}{" "}
+          {tr("Bakıda")}{" "}
           <span>
-            {tr("qrupunu tap")}
+            {tr("müəllimini tap")}
             <Pencil />
           </span>
         </h1>
@@ -150,7 +150,7 @@ export function SchedulePreview({
       }}
     >
       <div className="preview-head">
-        <h3>{tr("Qruplara bax")}</h3>
+        <h3>{tr("Yaxın dərslər")}</h3>
         <button
           className="iconbtn"
           aria-label={tr("Əvvəlki səhifə")}
@@ -173,10 +173,10 @@ export function SchedulePreview({
         <Link
           className="schedule-page"
           key={group.id}
-          to={"/qrup/" + group.id + "?ders=" + session.at}
+          to={"/muellim/" + group.teacher + "?from=teachers&" + new URLSearchParams(filters)}
         >
-          <strong>{tr(group.subject)}</strong>
-          <span>{group.person.name}</span>
+          <strong>{group.person.name}</strong>
+          <span>{tr(group.subject)}</span>
           <small>
             {date(session.at)} · {time(session.at)} · {group.area}
           </small>

@@ -537,7 +537,7 @@ export function command(db, a, op, p) {
       );
       const row = {
         teacher: old?.teacher || a.id,
-        title: short(p.title),
+        title: short(p.subject) + " · " + int(p.grade, 9, 11) + (p.grade === 9 ? "-cu sinif" : "-ci sinif"),
         subject: short(p.subject),
         area: short(p.area),
         grade: int(p.grade, 9, 11),

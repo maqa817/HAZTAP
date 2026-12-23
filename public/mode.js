@@ -2,7 +2,6 @@ document.documentElement.dataset.mode =
   localStorage.getItem("haztap-mode") === "dark" ? "dark" : "light";
 
 if (
-  location.hostname === "haztap-production.up.railway.app" ||
   new URLSearchParams(location.search).get("app") === "1"
 ) {
   document.documentElement.classList.add("app-view");

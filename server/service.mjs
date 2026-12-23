@@ -183,7 +183,7 @@ export function state(db, a) {
       profile.reviewNote=check?.note||"";
     }
     const base = {
-      teachers: teachers(db).filter(t=>visible(t.id)).map(t=>({...t,workplace:checks.get(t.id)?.workplace||""})),
+      teachers: teachers(db).filter(t=>visible(t.id)).map(t=>({...t,subject:db.prepare("SELECT subject FROM directory_subjects WHERE teacher=?").get(t.id)?.subject,workplace:checks.get(t.id)?.workplace||""})),
       groups,
       profile,
       me: a
@@ -256,7 +256,7 @@ export function state(db, a) {
         .prepare("SELECT kind,filename FROM documents WHERE teacher=?")
         .all(r.id);
     const events = op
-      ? db.prepare("SELECT * FROM events ORDER BY id DESC LIMIT 60").all()
+      ? db.prepare("SELECT e.*,a.role actorRole,a.name actorName,coalesce(b.name,p.title,g.title) detail FROM events e LEFT JOIN accounts a ON e.actor=a.id LEFT JOIN accounts b ON b.id=e.reference LEFT JOIN portfolio p ON p.id=e.reference LEFT JOIN groups g ON e.event='saveGroup' AND e.reference=cast(g.id as text) ORDER BY e.at DESC,e.id DESC").all()
       : [];
     const referrals = db
       .prepare(
@@ -470,7 +470,7 @@ export function command(db, a, op, p) {
       ).run(
         short(p.name),
         short(p.intro, 600),
-        short(p.method, 600),
+        p.method ? short(p.method, 600) : "",
         int(p.experience, 0, 65),
         doc,
         doc !== g.document ? "submitted" : g.credential,

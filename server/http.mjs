@@ -16,7 +16,7 @@ import {
   referral,
   transcript,
 } from "./community.mjs";
-import { cloudConfig, stageFirebaseProfile, verifiedAccount } from "./cloud-auth.mjs";
+import { claimOwner, cloudConfig, stageFirebaseProfile, verifiedAccount } from "./cloud-auth.mjs";
 import { tx, audit } from "./db.mjs";
 const mime = {
   ".css": "text/css",
@@ -31,12 +31,13 @@ const mime = {
 };
 const digest = (t) => createHash("sha256").update(t).digest("hex");
 const maxBodyBytes = 850000;
+const sharedAttempts=new Map(); let nextSweep=0;
 export function application(
   demoDb,
   { demo = true, personalDb, dist = resolve("dist"), production = process.env.NODE_ENV === "production" } = {},
 ) {
-  const attempts = new Map();
-  let nextSweep = 0;
+  const attempts = sharedAttempts;
+
   function throttle(key, max) {
     const time = now();
     if (time >= nextSweep) {
@@ -121,7 +122,7 @@ export function application(
       const firebaseProfile = cloud?.provider === "firebase" &&
         path === "/api/firebase-profile" && req.method === "POST";
       const personal = cloud
-        ? bearer && personalDb && !firebaseProfile
+        ? bearer && personalDb && !firebaseProfile && path!=="/api/claim-owner"
           ? await verifiedAccount(personalDb, cloud, token)
           : null
         : token && lookup(personalDb);
@@ -264,7 +265,38 @@ export function application(
       if (!p || typeof p !== "object" || Array.isArray(p))
         fail("Məlumat oxunmadı.");
       if (bytes > maxBodyBytes && p.op !== "profile") fail("Fayl çox böyükdür.", 413);
-      if(path==="/api/activity"){if(a)throttle("activity:"+a.id,80);return json(200,activity(db,a,p))}
+      if(path==="/api/claim-owner"){throttle("owner:"+req.socket.remoteAddress,10);return json(200,await claimOwner(personalDb,cloud,bearer?token:"",p.code))}
+ if(path==="/api/guest-chat" && personalDb && process.env.HAZTAP_PRESENTATION==="1"){
+ const d=personalDb
+ if(req.headers["sec-fetch-site"]==="cross-site")fail("İcazə yoxdur.",403)
+ const teacher=typeof p.teacher==="string"?p.teacher:""
+ if(!d.prepare("SELECT 1 FROM teachers t JOIN teacher_checks c ON c.teacher=t.id WHERE t.id=? AND c.status='approved' AND NOT EXISTS(SELECT 1 FROM restrictions WHERE account=t.id)").get(teacher)) fail("Müəllim tapılmadı.",404)
+ const raw=/(?:^|; )haztap_guest=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie||"")?.[1]
+ const id=raw?"guest-"+digest(raw):""
+ let guest=id&&d.prepare("SELECT * FROM accounts WHERE id=? AND role='guest'").get(id)
+ const write=p.body!==undefined
+ if(write) throttle("guest-send:"+req.socket.remoteAddress,45)
+ else throttle("guest-read:"+req.socket.remoteAddress,240)
+ let secret
+ const result=tx(d,()=>{
+ if(!guest && write){
+ throttle("guest-new:"+req.socket.remoteAddress,10)
+ secret=randomBytes(32).toString("hex")
+ guest={id:"guest-"+digest(secret),role:"guest",name:"Qonaq "+randomBytes(3).toString("hex").toUpperCase()}
+ d.prepare("INSERT INTO accounts(id,role,name,contact,code) VALUES(?,?,?,'',?)").run(guest.id,guest.role,guest.name,randomBytes(20).toString("hex"))
+ }
+ if(!guest)return {messages:[]}
+ if(write)d.prepare("INSERT OR IGNORE INTO conversations(teacher,learner,status,at) VALUES(?,?,'accepted',?)").run(teacher,guest.id,now())
+ const thread=d.prepare("SELECT id,status FROM conversations WHERE learner=? AND teacher=?").get(guest.id,teacher)
+ if(!thread)return {messages:[]}
+ if(write)communityAction(d,guest,"sendMessage",{id:thread.id,key:p.key,body:p.body})
+ const data=transcript(d,guest,thread.id,0)
+ return {closed:thread.status!=="accepted",messages:data.messages.map(m=>({id:m.id,mine:m.sender===guest.id,body:m.body,at:m.at}))}
+ })
+ if(secret)res.setHeader("Set-Cookie","haztap_guest="+secret+"; Path=/api/guest-chat; HttpOnly; SameSite=Strict; Secure; Max-Age=2592000")
+ return json(200,result)
+}
+if(path==="/api/activity"){if(a)throttle("activity:"+a.id,80);return json(200,activity(db,a,p))}
       if(path==="/api/teacher-decision")return json(200,decide(db,a,p));
       if(path==="/api/router-link"){operator(a);throttle("router:"+a.id,10);return json(200,await linkRouter(db,a,p))}
       if(path==="/api/teacher-ai"){operator(a);throttle("ai:"+a.id,15);return json(200,await checkAI(db,a,p))}

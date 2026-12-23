@@ -554,7 +554,8 @@ const names: Record<string, string> = {
 };
 function value(k: string, v: Row[string]) {
   if (v === null || v === "") return "—";
-  if (k === "at") return when(Number(v));
+  if(k==="event")return ({view:"Səhifəyə keçid",login:"Giriş",logout:"Çıxış",session:"Sessiya başladı",leave:"Səhifə bağlandı",profile:"Profil yeniləndi",saveGroup:"Qrup yaradıldı",journalGroup:"Jurnalda qrup yaradıldı",pupilsAdded:"Şagirdlər əlavə edildi",register:"Qeydiyyat",referral:"Dəvətlə qeydiyyat","profile:approved":"Profil təsdiqləndi","teacher:approved":"Müəllim təsdiqləndi",reviewRequested:"Yoxlama sorğusu",acceptTerms:"Şərtlərin qəbulu",savePortfolio:"Portfel yeniləndi"})[v]||v
+if (k === "at") return when(Number(v));
   if (k === "price") return money(Number(v));
   if (k === "active") return tr(v ? "Bəli" : "Xeyr");
   return k === "status"

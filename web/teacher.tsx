@@ -1,3 +1,35 @@
+import {useEffect as useChatEffect,useRef as useChatRef} from "react";
+function GuestChat({teacher}:{teacher:string}){
+ const [open,toggle]=useState(false),[draft,edit]=useState(""),[busy,wait]=useState(false),[err,error]=useState(""),[closed,close]=useState(false),[messages,show]=useState<any[]>([])
+ const key=useChatRef(""),seq=useChatRef(0),list=useChatRef<HTMLDivElement>(null)
+ const en=siteLanguage==="en",ru=siteLanguage==="ru",t=(az:string,e:string,r:string)=>en?e:ru?r:az
+ async function query(send=false){
+ const n=++seq.current
+ try{
+ if(send)wait(true)
+ const response=await fetch("/api/guest-chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(send?{teacher,body:draft.trim(),key:key.current||=crypto.randomUUID()}:{teacher}),signal:AbortSignal.timeout(12000)})
+ const x=await response.json()
+ if(!response.ok)throw Error(x.error)
+ if(n!==seq.current)return
+ show(x.messages);close(!!x.closed);error("")
+ if(send){edit("");key.current=""}
+ }catch(e){if(n===seq.current)error(e instanceof Error?e.message:"Bağlantı xətası")}
+ finally{if(send)wait(false)}
+ }
+ useChatEffect(()=>{if(!open||busy)return;let alive=true,timer:ReturnType<typeof setTimeout>
+ async function poll(){if(!document.hidden)await query();if(alive)timer=setTimeout(poll,4000)}
+ poll();return()=>{alive=false;clearTimeout(timer)}},[open,busy])
+ useChatEffect(()=>{if(list.current)list.current.scrollTop=list.current.scrollHeight},[messages.at(-1)?.id,open])
+ return <section className="panel guest-chat">
+ <button type="button" aria-expanded={open} className="button dark" onClick={()=>toggle(!open)}>{open?t("Söhbəti yığ","Minimize chat","Свернуть чат"):t("Müəllimə yaz","Message teacher","Написать преподавателю")}</button>
+ {open&&<><p>{t("Qonaq kimi yazırsan. Cavabları bu brauzerdə görə bilərsən.","Chat as a guest. Replies appear in this browser.","Вы пишете как гость. Ответы доступны в этом браузере.")}</p>
+ <div ref={list} role="log" aria-live="polite" className="guest-log">{messages.map(m=><div key={m.id} className={m.mine?"mine":""}>{m.body}<small>{new Date(m.at).toLocaleTimeString("az-AZ",{hour:"2-digit",minute:"2-digit"})}</small></div>)}</div>
+ {err&&<p role="alert">{err}</p>}
+ {closed?<p>{t("Söhbət bağlanıb.","Chat closed.","Чат закрыт.")}</p>:<form onSubmit={e=>{e.preventDefault();if(!busy&&draft.trim())query(true)}}>
+ <textarea required rows={2} disabled={busy} maxLength={2000} value={draft} aria-label={tr("Mesaj")} placeholder={t("Mesajını yaz…","Write a message…","Напишите сообщение…")} onChange={e=>{edit(e.target.value);key.current=""}}/>
+ <button className="button blue" disabled={!draft.trim()||busy}>{t("Göndər","Send","Отправить")}</button></form>}</>}
+ </section>
+}
 import {Nearby,LessonPlace} from "./nearby";
 import { Crown as VipCrown } from "lucide-react";
 import { Clock24 } from "./ui";
@@ -77,7 +109,7 @@ function Post({
     <article className={"folio-post post-" + entry.kind}>
       <div className="post-kind">
         <Icon />
-        {tr(entryLabels[entry.kind])}
+        {entry.kind==="achievement" && siteLanguage==="az" ? "Şagird uğuru" : tr(entryLabels[entry.kind])}
       </div>
       <h3>{entry.title}</h3>
       {entry.body && <p>{entry.body}</p>}
@@ -131,11 +163,7 @@ function Offer({ g, preview }: { g: Group; preview?: boolean }) {
       <h3>
         {tr(g.subject)} · {gradeLabel(g.grade)}
       </h3>
-      <p>
-        {tr(g.kind)} · {tr(g.goal)} · {tr(g.language)}
-        {tr(" bölməsi · ")}
-        {tr(g.level)} · {tr(g.format)}
-      </p>
+<p>{tr(g.level)} · {tr(g.format)}</p>
       <div className="offer-price">
         <b>{money(g.price)}</b>
         {tr(" / ay")}{" "}
@@ -151,19 +179,17 @@ function Offer({ g, preview }: { g: Group; preview?: boolean }) {
         <CalendarDays />
         {schedule(g)} · {g.time}
       </p>
-      <p>
-        <Ticket /> {trial(g.trial)}
-      </p>
+
       {!preview && (
         <>
-          {s && (
+<details className="pick-dates"><summary>{g.trial ? trial(g.trial) : tr("Dərsin tarixi")}</summary>          {s && (
             <SessionPicker
               g={g}
               selected={s.id}
               select={setSelected}
               label={g.trial ? "Sınaq dərsinin tarixi" : "Dərsin tarixi"}
             />
-          )}
+          )}</details>
           <div className="actions">
             {canJoin ? (
               <Link
@@ -230,7 +256,7 @@ export function TeacherCards({
     <div className="directory-grid">
       {people.map((person) => {
         const groups = byTeacher.get(person.id) || [];
-        const subjects = [...new Set(groups.map((g) => tr(g.subject)))];
+        const subjects = groups.length ? [...new Set(groups.map((g) => tr(g.subject)))] : person.subject?[tr(person.subject)]:[];
         const areas = [...new Set(groups.map((g) => tr(g.area)))];
         const prices = groups.map((g) => g.price);
         const focusGroup = groups.find(
@@ -241,7 +267,7 @@ export function TeacherCards({
           ? subjectArt(focusGroup.subject)
           : subjects.length > 1
             ? "literature"
-            : subjectArt(groups[0]?.subject || "");
+            : subjectArt(groups[0]?.subject || person.subject || "");
         const min = Math.min(...prices),
           max = Math.max(...prices);
         return (
@@ -251,12 +277,7 @@ export function TeacherCards({
               <div className="teacher-name">
                 {person.vip&&<span className="vip-label"><VipCrown/> VIP</span>}
                 <h2>{person.name}</h2>
-                {person.workplace && (
-                  <p className="workplace">
-                    <School />
-                    {person.workplace}
-                  </p>
-                )}
+
                 <p>{subjects.join(", ")}</p>
               </div>
             </div>
@@ -287,15 +308,7 @@ export function TeacherCards({
                 </span>
               )}
             </div>
-            {groups.length > 0 && (
-              <p className="teacher-next">
-                <CalendarDays />
-                {tr("Ən yaxın dərs")} ·{" "}
-                {when(
-                  Math.min(...groups.map((g) => nextSession(g, filters)!.at)),
-                )}
-              </p>
-            )}
+
 
             <Link
               className="teacher-link"
@@ -335,7 +348,7 @@ export function Teacher({
   const posts = p.entries.filter((e) => !["social", "photo"].includes(e.kind)),
     social = p.entries.filter((e) => e.kind === "social");
   const [tab, setTab] = useState(
-    preview ? "about" : p.sample ? "posts" : groups.length ? "groups" : "about",
+"about",
   );
   const categories = [...new Set(posts.map((e) => e.kind))];
   const activeFilter = categories.includes(filter as PortfolioEntry["kind"])
@@ -384,7 +397,7 @@ export function Teacher({
   backParams.delete("from");
   const home = backParams.size ? "/?filter=1&" + backParams : "/";
   const url = location.origin + teacherPath(p.id),
-    subjects = [...new Set(groups.map((g) => g.subject))],
+    subjects = groups.length?[...new Set(groups.map((g) => g.subject))]:p.subject?[p.subject]:[],
     areas = [...new Set(groups.map((g) => g.area))],
     languages = [
       ...new Set([...(p.sectors || []), ...groups.map((g) => g.language)]),
@@ -449,12 +462,7 @@ export function Teacher({
               <div className="folio-label">{tr("Nümunə müəllim profili")}</div>
             )}
             <h1>{p.name}</h1>
-            {p.workplace && (
-              <p className="workplace">
-                <School />
-                {p.workplace}
-              </p>
-            )}
+
             <div className="folio-meta">
               {subjects.length > 0 && (
                 <span>
@@ -482,23 +490,17 @@ export function Teacher({
         {p.vip && <span className="vip-label">{tr("VIP müəllim")}</span>}
         <Illustration name={subjectArt(subjects[0] || "")} />
       </section>
-      {!preview &&
-        !p.sample &&
-        (!a.state.me || a.state.me.role === "family") && (
-          <div className="contact-strip">
-            <div>
-              <p>{tr("Müəllim dəvəti qəbul etdikdən sonra mesaj yaza bilərsən.")}</p>
-            </div>
-            <Link
-              className="button dark"
-              to={"/mesajlar?muellim=" + encodeURIComponent(p.id)}
-            >
-              {tr("Maraq dəvəti")}
-            </Link>
-          </div>
-        )}
+
       <div className="folio-bar">
         <div className="tabs" aria-label={tr("Profil bölmələri")}>
+          <button
+            className="about-tab"
+            aria-pressed={tab === "about"}
+            aria-current={tab === "about" ? "page" : undefined}
+            onClick={() => setTab("about")}
+          >
+            {phone && siteLanguage === "ru" ? "О себе" : tr("Haqqında")}
+          </button>
           {[
             ["groups", "Qruplar", groups.length],
             ["posts", "Portfel", posts.length],
@@ -512,14 +514,7 @@ export function Teacher({
               {tr(label)} ({tr(n)})
             </button>
           ))}
-          <button
-            className="about-tab"
-            aria-pressed={tab === "about"}
-            aria-current={tab === "about" ? "page" : undefined}
-            onClick={() => setTab("about")}
-          >
-            {phone && siteLanguage === "ru" ? "О себе" : tr("Haqqında")}
-          </button>
+
         </div>
         {!preview && !phone && shareButton}
       </div>
@@ -528,16 +523,34 @@ export function Teacher({
           <input value={url} readOnly onFocus={(e) => e.target.select()} />
         </Field>
       )}
-      {!preview&&tab!=="about"&&<Nearby groups={groups} profile/>}<div className="folio-columns" data-tab={tab} key={tab}>
-        {tab !== "about" && (
-          <section>
+<div className="folio-columns compact-local" data-tab={tab} key={p.id+tab}>
+{tab==="about" && <div className="local-bio panel teacher-story">
+<div><p>{p.intro.split("\n")[0]}</p>
+{p.intro.includes("\n") && <p><GraduationCap size={18}/> {p.intro.split("\n").slice(1).join("\n")}</p>}
+{p.workplace && <p><School size={18}/> {p.workplace}</p>}</div>
+          {social.length > 0 && (
+            <section className="panel">
+              <h3>{tr("Sosial profillər")}</h3>
+              {social.map((e) => (
+                <p key={e.id}>
+                  <a href={e.url} target="_blank" rel="noreferrer">
+                    <Link2 /> {e.title}
+                  </a>
+                </p>
+              ))}
+            </section>
+          )}
+</div>}
+{tab==="about" && !preview && !p.sample && (a.state.me?.role==="family"? <section className="panel"><Link className="button dark" to={"/mesajlar?muellim="+encodeURIComponent(p.id)}>{tr("Maraq dəvəti")}</Link></section> : a.state.me?.id!==p.id && <GuestChat key={p.id} teacher={p.id}/>)}
+{tab==="groups" && groups.length>0 && <h2 className="local-title">{tr("Qruplar")}</h2>}
+{tab!=="about" && (          <section>
             <h2 className="visually-hidden">
               <Notebook />
               {tab === "groups"
                 ? tr("Dərs qrupları")
                 : tr("Nailiyyətlər və paylaşımlar")}
             </h2>
-            {tab === "groups" && !preview && groups.length > 0 && (
+            {tab === "groups" && !preview && (groups.length > 2 || filtered) && (
               <div className="lesson-filter">
                 <Field label="Dərs günü">
                   <select
@@ -640,61 +653,23 @@ export function Teacher({
               <p>{tr("Müəllim hələ paylaşım əlavə etməyib.")}</p>
             )}
           </section>
-        )}
-        <aside>
-          <section className="panel teacher-story">
-            <h2>{tr("Müəllim haqqında")}</h2>
-            <p>{p.intro || tr("Təqdimat hələ əlavə edilməyib.")}</p>
-            {p.method && (
-              <>
-                <h3>{tr("Tədris üsulu")}</h3>
-                <p>{p.method}</p>
-              </>
-            )}
-            {areas.length > 0 && (
-              <p>
-                <MapPin /> {areas.join(" · ")}
-              </p>
-            )}
-            <div className="credential">
-              {p.credential === "independent" ? <Check /> : <Award />}
-              {tr(credentials[p.credential])}
-            </div>
-          </section>
-          {social.length > 0 && (
-            <section className="panel">
-              <h3>{tr("Sosial profillər")}</h3>
-              {social.map((e) => (
-                <p key={e.id}>
-                  <a href={e.url} target="_blank" rel="noreferrer">
-                    <Link2 /> {e.title}
-                  </a>
-                </p>
-              ))}
-            </section>
-          )}
-          {tab === "groups" && posts.length > 0 && (
-            <section className="panel latest">
-              <div className="post-kind">{tr(entryLabels[posts[0].kind])}</div>
-              <h3>{posts[0].title}</h3>
-              <p>{posts[0].body}</p>
-              <button
-                className="textbtn"
-                onClick={(event) => {
-                  setFilter("");
-                  setTab("posts");
-                  event.currentTarget
-                    .closest(".teacher-page")
-                    ?.querySelector(".folio-bar")
-                    ?.scrollIntoView({ block: "start" });
-                }}
-              >
-                {tr("Portfelə bax")}
-              </button>
-            </section>
-          )}
-        </aside>
-      </div>
-    </div>
-  );
-}
+)}
+{tab==="groups"&&!preview&&<Nearby groups={groups} profile/>}
+</div>
+<style>{`
+.guest-chat{margin-top:18px}.guest-chat form{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.guest-chat textarea{flex:1 1 230px;min-width:0;max-width:100%;resize:vertical;border:1px solid var(--line);padding:12px;border-radius:12px;font:inherit;color:inherit;background:transparent}.guest-chat .guest-log{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:14px 0}.guest-log>div{align-self:flex-start;padding:10px 14px;border-radius:14px;background:#eef2fa;color:#172548;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}.guest-log .mine{align-self:flex-end;background:#2349b7;color:white}.guest-log small{display:block;text-align:right;opacity:.8;font-size:11px}
+.teacher-page .folio-columns.compact-local{display:block!important;max-width:100%;width:100%}
+.teacher-page .compact-local>section{display:block!important}
+.teacher-page .local-bio.panel{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.teacher-page .local-bio p{margin:0;line-height:1.55}
+.teacher-page .local-bio p:first-child{color:inherit;font-size:1.04rem;margin-bottom:10px}
+.teacher-page .local-bio svg{vertical-align:middle;margin-right:6px}
+.teacher-page .local-bio .contact-strip{margin:0;padding:0;width:auto;background:none;border:0;box-shadow:none}
+.teacher-page .local-title{font-size:1.2rem;margin:24px 0 14px}
+.teacher-page .compact-local[data-tab=posts]>section{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+.compact-local .folio-post h3{margin:12px 0 6px}
+.compact-local .folio-post p{margin:0}
+.compact-local .pick-dates summary{cursor:pointer;padding:10px 0;font-weight:650}.compact-local .post-filters{grid-column:1/-1}
+.teacher-page .folio-bar .tabs .about-tab{order:-1}
+`}</style>
+</div>);}

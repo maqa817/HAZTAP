@@ -14,7 +14,7 @@ export function signals(row) {
     .join(" ")
     .toLocaleLowerCase("az");
   const flags = [];
-  if (!row.intro || !row.method) flags.push("Profil tamamlanmayıb");
+  if (!row.intro) flags.push("Profil tamamlanmayıb");
   if (row.copies) flags.push("Təqdimat başqa profildə də var");
   if (
     /https?:|www\.|t\.me\/|whatsapp|wa\.me|telegram|\d(?:[\s\-()]*\d){8,}/i.test(
@@ -79,7 +79,7 @@ export function decide(db, a, p) {
     const row = current(db, p);
     if (!["approved", "changes"].includes(p.status)) fail("Qərarı seçin.");
     const note = typeof p.note === "string" ? p.note.trim() : "";
-    if (p.status === "approved" && (!row.intro || !row.method))
+    if (p.status === "approved" && (!row.intro))
       fail("Əvvəl müəllim profili tamamlamalıdır.");
     if (note.length > 400 || (p.status === "changes" && !note))
       fail("Düzəliş səbəbini yazın (1–400 simvol).");

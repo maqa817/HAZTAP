@@ -129,7 +129,7 @@ export async function verifiedAccount(db, config, token) {
         "SELECT a.* FROM external_users e JOIN accounts a ON a.id=e.account WHERE uid=?",
       )
       .get(user.id);
-    const owner = firebase ? identity.uid === process.env.HAZTAP_FIREBASE_ADMIN_UID
+    const owner = firebase ? (process.env.HAZTAP_PRESENTATION==="1" ? known?.role==="operator" : identity.uid === process.env.HAZTAP_FIREBASE_ADMIN_UID)
       : user.id === process.env.HAZTAP_ADMIN_UID;
     if (known) {
       if (owner && known.role !== "operator") {
@@ -208,4 +208,28 @@ export async function verifiedAccount(db, config, token) {
     if (firebase) db.prepare("DELETE FROM pending_firebase_profiles WHERE uid=?").run(user.id);
     return db.prepare("SELECT * FROM accounts WHERE id=?").get(id);
   });
+}
+
+export async function claimOwner(db,config,token,code){
+ if(process.env.HAZTAP_PRESENTATION!=="1"||config?.provider!=="firebase"||typeof code!=="string"||code.length!==64)fail("Keçid düzgün deyil.",403)
+ const {createHash}=await import('node:crypto')
+ const hash=createHash("sha256").update(code).digest("hex")
+ const check=()=>{if(db.prepare("SELECT 1 FROM accounts WHERE role='operator'").get()||!db.prepare("SELECT 1 FROM owner_setup WHERE digest=?").get(hash))fail("Kod yanlışdır və ya artıq istifadə olunub.",403)}
+ check()
+ if(!token)return {valid:true}
+ const identity=await firebaseUser(config,token)
+ if(!identity.email||identity.auth_time*1000<Date.now()-600000)fail("Yenidən daxil olun.",403)
+ return tx(db,()=>{
+ check()
+ const uid=config.projectId+":"+identity.uid
+ const email=identity.email.toLowerCase()
+ if(db.prepare("select 1 from logins where email=?").get(email)||db.prepare("select 1 from external_users where uid=?").get(uid))fail("Bu ünvan artıq profildə istifadə olunur.",409)
+ const id="firebase-"+randomBytes(16).toString("hex")
+ insert(db,"accounts",{id,role:"operator",name:"Administrator",contact:email,code:"HAZ-"+randomBytes(6).toString("hex")})
+ insert(db,"external_users",{uid,account:id})
+ insert(db,"logins",{account:id,email,kind:"owner",salt:"external",hash:"external"})
+ db.exec("delete from owner_setup")
+ audit(db,id,"register","owner")
+ return {ok:true}
+ })
 }

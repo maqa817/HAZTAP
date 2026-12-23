@@ -211,7 +211,7 @@ export function ReviewQueue({ openLog }: { openLog: (id: string) => void }) {
               </p>
             )}
             <p>{r.intro || tr("Profil tamamlanmayıb")}</p>
-            <p>{r.method}</p>
+
             <Link to={"/muellim/" + r.id}>{tr("Profilə keç")}</Link>{" "}
             <button className="textbtn" onClick={() => openLog(r.id)}>
               {tr("Fəaliyyət tarixçəsi")}
@@ -260,7 +260,7 @@ export function ReviewQueue({ openLog }: { openLog: (id: string) => void }) {
             {status !== "approved" && (
               <button
                 className="button blue"
-                disabled={!!busy || !r.intro || !r.method}
+                disabled={!!busy || !r.intro}
                 onClick={() => act(r, "approved")}
               >
                 {tr("Profili təsdiqlə")}

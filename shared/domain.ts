@@ -33,7 +33,7 @@ export type PortfolioEntry = {
   created: number;
   mime: string;
 };
-export type TeacherPage = Person & { entries: PortfolioEntry[] };
+export type TeacherPage = Person & { subject?: string; entries: PortfolioEntry[] };
 export const teacherPath = (id: string) => "/muellim/" + encodeURIComponent(id);
 export const mediaPath = (id: string) =>
   "/api/portfolio-media/" + encodeURIComponent(id);
@@ -147,7 +147,7 @@ export type State = {
     document: string;
     files: { kind: string; filename: string }[];
   }[];
-  events: { id: number; event: string; reference: string; at: number }[];
+  events: { actorRole:string; actorName:string; detail:string; id: number; event: string; reference: string; at: number }[];
   referrals: { id: number; status: string }[];
 };
 export const days = [

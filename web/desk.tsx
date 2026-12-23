@@ -26,7 +26,7 @@ import { Empty, Field, Link, Modal, Seat } from "./ui";
 function eventLabel(event: string) {
   const [action, detail] = event.split(" ");
   const labels: Record<string, string> = {
-    restore: "Rezervasiya bərpa edilib",
+    login:"Giriş",logout:"Çıxış",register:"Qeydiyyat",acceptTerms:"Şərtlərin qəbulu",leave:"Səhifə bağlandı",session:"Sessiya başladı",view:"Səhifəyə keçid",savePortfolio:"Portfel yeniləndi",reviewRequested:"Profil yoxlamaya göndərildi","teacher:approved":"Müəllim təsdiqləndi","profile:approved":"Profil təsdiqləndi",referral:"Dəvətlə qeydiyyat",journalGroup:"Jurnalda qrup yaradıldı",pupilsAdded:"Jurnala şagirdlər əlavə edildi",restore: "Rezervasiya bərpa edilib",
     report: "Elanla bağlı müraciət",
     refer: "Dəvət qəbul edilib",
     book: "Sorğu yaradılıb",
@@ -256,7 +256,7 @@ function BookingCard({ b }: { b: Booking }) {
                         "Dərs vaxtı",
                         "Yol",
                         "Qiymət",
-                        "Tədris üsulu",
+
                         "Qrup səviyyəsi",
                       ].map((x) => (
                         <option key={x} value={x}>
@@ -740,7 +740,7 @@ function PrivateFiles() {
     </form>
   );
 }
-export function Desk() {
+export function Desk() { const [audience,setAudience]=useState("people");
   const [editing, setEditing] = useState(false);
   const [downloadError, setDownloadError] = useState("");
   const a = useApp(),
@@ -1223,9 +1223,9 @@ export function Desk() {
         {tab === "events" && (
           <div className="panel">
             <h2>{tr("Əməliyyat tarixçəsi")}</h2>
-            {a.state.events.map((e) => (
+            <select aria-label="İstifadəçi növü" value={audience} onChange={e=>setAudience(e.target.value)}><option value="people">Müəllimlər və şagirdlər</option><option value="all">Bütün əməliyyatlar</option><option value="teacher">Müəllimlər</option><option value="family">Şagirdlər</option><option value="operator">Administrator</option></select>{a.state.events.filter(e=>audience==="all"||(audience==="people"?["teacher","family"].includes(e.actorRole):e.actorRole===audience)).map((e) => (
               <p key={e.id}>
-                {when(e.at)} · {tr(eventLabel(e.event))} · № {e.reference}
+                <time>{when(e.at)}</time> · <strong>{e.actorName || "Sistem"}</strong> · {tr(eventLabel(e.event))}{e.detail===e.actorName ? "" : (e.detail||e.reference) ? " · "+(e.detail||({student:"Şagird",teacher:"Müəllim",owner:"Administrator","/":"Ana səhifə","/muellimler":"Müəllimlər","/kabinet":"Kabinet","/mesajlar":"Mesajlar","/bonuslar":"Bonuslar","/admin":"İdarəetmə"})[e.reference]||e.reference) : ""}
               </p>
             ))}
             {!a.state.events.length && (

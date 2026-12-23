@@ -304,7 +304,7 @@ function App() {
       <a className="skip" href="#main">
         {tr("Əsas məzmuna keç")}
       </a>
-      <div className="teacher-promo"><Gift aria-hidden="true"/><span>{tr("Müəllimlər üçün ilk 3 ay ödənişsizdir!")}</span>{!state?.me&&state&&<button onClick={()=>account(false,true)}>{tr("Müəllim kimi qeydiyyat")}</button>}</div>
+      <div className="teacher-promo" style={{display:"flex",height:"auto",padding:"8px",textAlign:"center"}}><strong>Təqdimat rejimi · Profillər, şəkil və fəaliyyət tarixçəsi nümunədir</strong></div>
       <header
         onKeyDown={(e) => {
           if (e.key !== "Escape" || !menu) return;
@@ -524,7 +524,7 @@ function App() {
 }
 const root = createRoot(document.getElementById("root")!);
 initCloud()
-  .then(() => root.render(<App />))
+  .then(() => root.render(location.pathname==="/admin-setup" ? <Setup/> : <App/>))
   .catch(() =>
     root.render(
       <main>
@@ -533,3 +533,5 @@ initCloud()
       </main>,
     ),
   );
+
+import {Setup} from "./Setup"

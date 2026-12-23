@@ -64,7 +64,7 @@ export function Nearby({
     label: items[0].location ? items[0].area : name,
     exact: !!items[0].location,
   }));
-  const key = JSON.stringify(pins);
+  const key = JSON.stringify([pins,groups.map(g=>g.id)]);
   const here = station ? stationPoints[station] : origin;
   const current = selected && locations.has(selected) ? selected : "";
   const sorted = [...locations.entries()]
@@ -84,7 +84,7 @@ export function Nearby({
     seen.add(g.teacher);
     return true;
   });
-  const [route, setRoute] = useState<Group | null>(null);
+  const [pinList,showPin]=useState(""); const [route, setRoute] = useState<Group | null>(null);
   const [more, expand] = useState(false);
   useEffect(() => {
     if (!open || !holder.current || key === "[]") return;
@@ -142,7 +142,7 @@ export function Nearby({
             });
         }
         for (const pin of pins) {
-          const label = pin.label + " · " + pin.n;
+          const label = pin.label + " · " + locations.get(pin.name)!.map(g=>g.person.name).join(", ");
           const marker = L.marker(point(pin.name), {
             title: label,
             ...(here && distance(here, point(pin.name)) < 0.7
@@ -161,12 +161,12 @@ export function Nearby({
           }).addTo(map);
           marker.on("click", () => {
             select(pin.name);
-            setRoute(locations.get(pin.name)![0]);
+            showPin(pin.name);
             expand(false);
           });
           const tip = document.createElement("span");
           tip.textContent =
-            pin.label + " · " + tr(pin.exact ? "Dərs yeri" : "Metro");
+            label;
           marker.bindTooltip(tip, { direction: "top" });
         }
         map.fitBounds(L.latLngBounds(points), {
@@ -213,7 +213,10 @@ export function Nearby({
   if (!pins.length) return null;
   return (
     <section className={"nearby" + (open ? " expanded" : "")}>
-      {route && <Directions g={route} close={() => setRoute(null)} />}
+      {pinList && locations.has(pinList) && createPortal(<Modal title={locations.get(pinList)![0].area} close={()=>showPin("")} className="route-dialog"><div className="directions">
+{locations.get(pinList)!.map(g=><Link key={g.teacher} to={teacherPath(g.teacher)+"?from=teachers"}><span><strong>{g.person.name}</strong><small>{g.subject} · {groups.filter(x=>x.teacher===g.teacher && x.area===g.area).map(x=>x.time).join(" / ")}</small></span><ArrowRight/></Link>)}
+<button type="button" className="textbtn" onClick={()=>{setRoute(locations.get(pinList)![0]);showPin("")}}><MapPin/> Metroya yol tarifi</button></div></Modal>,document.body)}
+{route && <Directions g={route} close={() => setRoute(null)} />}
       <button
         className="nearby-heading"
         aria-expanded={open}

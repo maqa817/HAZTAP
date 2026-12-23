@@ -198,10 +198,10 @@ export function admin(db, a, section, page) {
     rewards:
       "SELECT r.id,a.name,r.title,r.cost,r.code,r.at FROM rewards r JOIN accounts a ON a.id=r.account ORDER BY r.id DESC",
     ledger:
-      "SELECT p.id,a.name,p.delta,p.reason,p.at FROM point_entries p JOIN accounts a ON a.id=p.account ORDER BY p.id DESC",
+      "SELECT p.id,a.name,p.delta,p.reason,p.at FROM point_entries p JOIN accounts a ON a.id=p.account ORDER BY p.at DESC,p.id DESC",
     threads: threadSql + " ORDER BY c.at DESC,c.id DESC",
     events:
-      "SELECT e.id,a.name,e.event,e.reference,e.at FROM events e LEFT JOIN accounts a ON a.id=e.actor ORDER BY e.id DESC",
+      "SELECT e.id,a.name,e.event,coalesce(b.name,p.title,g.title,e.reference) reference,e.at FROM events e LEFT JOIN accounts a ON a.id=e.actor LEFT JOIN accounts b ON e.reference=b.id LEFT JOIN portfolio p ON p.id=e.reference LEFT JOIN groups g ON e.event='saveGroup' AND e.reference=cast(g.id as text) ORDER BY e.at DESC,e.id DESC",
     posts:
       "SELECT p.id,t.name,p.kind,p.title,p.body FROM portfolio p JOIN teachers t ON t.id=p.teacher ORDER BY p.created DESC",
   };

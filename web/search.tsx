@@ -170,8 +170,8 @@ export function Discovery() {
     if (p.sample || !p.intro || byTeacher.has(p.id) || listed.has(p.id))
       continue;
     if (
-      active.every(([key]) => key === "q") &&
-      (!f.q || matchesQuery(f.q, [p.name, p.workplace || ""]))
+      active.every(([key]) => key === "q" || (key === "subject" && f.subject===p.subject)) &&
+      (!f.q || matchesQuery(f.q, [p.name,p.subject||"",tr(p.subject||""),p.workplace||""]))
     )
       people.push(p);
   }
@@ -232,7 +232,7 @@ export function Discovery() {
         onChange={(e) => one("sort", e.target.value)}
       >
         <option value="next">
-          {tr(phone && siteLanguage !== "az" ? "Vaxta görə" : "Ən yaxın dərs")}
+          {tr("Standart")}
         </option>
         <option value="recent">
           {tr(phone && siteLanguage !== "az" ? "Ən yeni" : "Son yenilənmə")}
@@ -438,7 +438,7 @@ export function Discovery() {
               </div>
             </section>
           )}
-          <SchedulePreview key={a.url.search} groups={groups} filters={f} />
+
         </aside>
       </div>
       {more && (

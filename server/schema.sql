@@ -80,3 +80,5 @@ CREATE INDEX IF NOT EXISTS activity_last ON activity_sessions(last DESC);
 CREATE INDEX IF NOT EXISTS events_by_actor ON events(actor,id DESC);
 CREATE INDEX IF NOT EXISTS login_by_actor ON events(actor,at) WHERE event='login';
 CREATE TABLE IF NOT EXISTS ai_connection(id INTEGER PRIMARY KEY CHECK(id=1), iv BLOB NOT NULL, tag BLOB NOT NULL, value BLOB NOT NULL);
+
+CREATE TABLE IF NOT EXISTS directory_subjects(teacher TEXT PRIMARY KEY REFERENCES teachers(id) ON DELETE CASCADE,subject TEXT NOT NULL);

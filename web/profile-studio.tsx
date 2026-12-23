@@ -29,7 +29,7 @@ import {
 const stages = [
   { label: "Məlumatlar", title: "Özünü təqdim et", icon: UserRound },
   { label: "Şəkil", title: "Profil şəklini seç", icon: Camera },
-  { label: "Tədris", title: "Dərslərin necə keçir?", icon: BookOpen },
+  { label: "Tədris", title: "Tədris bölmələri", icon: BookOpen },
   { label: "Portfel", title: "Nailiyyətlərini paylaş", icon: Trophy },
   { label: "Son baxış", title: "Şagirdlər səni belə görəcək", icon: Eye },
 ];
@@ -99,7 +99,7 @@ export function ProfileCard({
           const ready = [
             p.intro,
             p.entries.some((e) => e.kind === "photo"),
-            p.method,
+            p.sectors?.length,
             p.entries.some((e) => e.kind !== "photo"),
           ][i];
           return (
@@ -176,10 +176,10 @@ export function ProfileWizard({
     locked = a.busy || processing;
   const canJump = !!(
     base.intro &&
-    base.method &&
+
     draft.name.trim() &&
     draft.intro.trim() &&
-    draft.method.trim() &&
+
     years !== "" &&
     Number.isInteger(Number(years)) &&
     Number(years) >= 0 &&
@@ -227,8 +227,7 @@ export function ProfileWizard({
   async function next() {
     if (locked) return;
     if (
-      (step === 0 && (!draft.name.trim() || !draft.intro.trim())) ||
-      (step === 2 && !draft.method.trim())
+      (step === 0 && (!draft.name.trim() || !draft.intro.trim()))
     ) {
       setError("Bu sahəni doldur.");
       return;
@@ -534,7 +533,7 @@ export function ProfileWizard({
                   </small>
                 )}
                 <p>
-                  {(step === 2 ? draft.method : draft.intro) ||
+                  {(draft.intro) ||
                     tr("Təqdimat hələ əlavə edilməyib.")}
                 </p>
               </div>

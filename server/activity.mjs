@@ -83,7 +83,7 @@ export function timeline(db, a, params) {
     .all(account, page * 20);
   const events = db
     .prepare(
-      "SELECT event,at,reference FROM events WHERE actor=? ORDER BY id DESC LIMIT 51 OFFSET ?",
+      "SELECT event,at,reference FROM events WHERE actor=? ORDER BY at DESC,id DESC LIMIT 51 OFFSET ?",
     )
     .all(account, page * 50);
   return {
@@ -106,7 +106,7 @@ export function exportActivity(db, a, account) {
   const write = (...values) => lines.push(values.map(clean).join("\t"));
   for (const r of db
     .prepare(
-      "SELECT e.actor,a.name,a.role,e.at,e.event,e.reference FROM events e JOIN accounts a ON e.actor=a.id WHERE (?='' OR e.actor=?) ORDER BY e.id",
+      "SELECT e.actor,a.name,a.role,e.at,e.event,e.reference FROM events e JOIN accounts a ON e.actor=a.id WHERE (?='' OR e.actor=?) ORDER BY e.at,e.id",
     )
     .iterate(account, account))
     write(time(r.at), r.actor, r.name, r.role, r.event, r.reference, "", "");

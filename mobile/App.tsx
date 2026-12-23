@@ -46,7 +46,7 @@ import {
 } from "../shared/domain";
 import { agenda, exercises } from "../shared/journal";
 const base = (
-  process.env.EXPO_PUBLIC_API_URL || "https://haztap-production.up.railway.app"
+  process.env.EXPO_PUBLIC_API_URL || "https://haztap.vercel.app"
 ).replace(/\/+$/, "");
 
 type Screen = {

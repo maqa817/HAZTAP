@@ -54,17 +54,22 @@ async function supabaseUser(config, token) {
 async function firebaseUser(config, token) {
   if (process.env.FIREBASE_AUTH_EMULATOR_HOST)
     fail("Kimlik xidməti ilə bağlantı alınmadı.", 503);
-  const { initializeApp, getApps } = await import("firebase-admin/app");
-  const { getAuth } = await import("firebase-admin/auth");
-  const appName = `haztap-${config.projectId}`;
-  const app = getApps().find(({ name }) => name === appName) ??
-    initializeApp({ projectId: config.projectId }, appName);
   let identity;
   try {
-    identity = await getAuth(app).verifyIdToken(token);
+    if (process.env.VERCEL === "1" || process.env.HAZTAP_PRESENTATION === "1") {
+      const { verifyFirebaseIdentity } = await import("./vercel-identity.mjs");
+      identity = await verifyFirebaseIdentity(token, config.projectId);
+    } else {
+      const { initializeApp, getApps } = await import("firebase-admin/app");
+      const { getAuth } = await import("firebase-admin/auth");
+      const appName = `haztap-${config.projectId}`;
+      const app = getApps().find(({ name }) => name === appName) ??
+        initializeApp({ projectId: config.projectId }, appName);
+      identity = await getAuth(app).verifyIdToken(token);
+    }
   } catch (error) {
-    fail("Sessiyanı yeniləmək üçün yenidən daxil olun.",
-      error.code === "auth/internal-error" ? 503 : 401);
+    const transient = ["auth/internal-error","ERR_JWKS_TIMEOUT","ERR_MODULE_NOT_FOUND","ERR_REQUIRE_ESM"].includes(error.code) || error instanceof TypeError;
+    fail(transient ? "Firebase ilə bağlantı alınmadı." : "Sessiyanı yeniləmək üçün yenidən daxil olun.", transient ? 503 : 401);
   }
   const url = new URL("https://identitytoolkit.googleapis.com/v1/accounts:lookup");
   url.searchParams.set("key", config.apiKey);

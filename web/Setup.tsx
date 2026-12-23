@@ -4,7 +4,7 @@ export function Setup(){
  const [err,setErr]=useState(""),[busy,wait]=useState(false)
  const [code,setCode]=useState(()=>location.hash.slice(1))
  return <main className="shell" style={{maxWidth:520,margin:"8vh auto"}}>
- <section className="panel"><strong>HAZTAP · Təqdimat rejimi</strong>
+ <section className="panel"><strong>HAZTAP</strong>
  <h1>Admin hesabı yarat</h1>
  <p>Yeni e-poçt və şifrə seç. Bu e-poçt artıq Firebase-də varsa, həmin hesabın şifrəsini yaz.</p>
  <form style={{display:"grid",gap:16}} onSubmit={async e=>{

@@ -304,7 +304,7 @@ function App() {
       <a className="skip" href="#main">
         {tr("Əsas məzmuna keç")}
       </a>
-      <div className="teacher-promo" style={{display:"flex",height:"auto",padding:"8px",textAlign:"center"}}><strong>Təqdimat rejimi · Profillər, şəkil və fəaliyyət tarixçəsi nümunədir</strong></div>
+      <div className="teacher-promo"><Gift aria-hidden="true"/><span>{tr("Müəllimlər üçün ilk 3 ay ödənişsizdir!")}</span>{!state?.me&&state&&<button onClick={()=>account(false,true)}>{tr("Müəllim kimi qeydiyyat")}</button>}</div>
       <header
         onKeyDown={(e) => {
           if (e.key !== "Escape" || !menu) return;

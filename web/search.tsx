@@ -394,7 +394,6 @@ export function Discovery() {
               </button>
             )}
           </div>
-          {people.some(person=>person.subject) && <p className="subtle">{siteLanguage==="en"?"The directory includes fictional profiles and simulated activity.":siteLanguage==="ru"?"В списке есть вымышленные профили и смоделированная активность.":"Siyahıda uydurma profillər və nümunə fəaliyyət məlumatları var."}</p>}
           <TeacherCards people={people} byTeacher={byTeacher} filters={f} />
           {!people.length && (
             <Empty title={tr("Müəllim tapılmadı")}>

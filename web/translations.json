@@ -1,4 +1,8 @@
 {
+  "Şagird və ya müəllim hesabı seçin.": ["Choose a student or teacher account under Register.","Выберите профиль ученика или преподавателя при регистрации."],
+  "Profil tapılmadı. Qeydiyyatı əvvəlki e-poçt və şifrənlə tamamla.": ["Profile not found. Complete registration with your existing email and password.","Профиль не найден. Завершите регистрацию с прежней почтой и паролем."],
+  "Qeydiyyatı tamamla": ["Complete registration","Завершить регистрацию"],
+  "Qonaq kimi davam et": ["Continue as guest","Продолжить как гость"],
   "1 aylıq VIP yerləşdirmə": ["1 month of VIP placement","VIP-размещение на месяц"],
   "Yol tarifi": ["Directions","Маршрут"],
   "Metro (təxmini)": ["Metro (approx.)","Метро (примерно)"],

@@ -292,13 +292,15 @@ export async function api<T>(
   base: string,
   path: string,
   body?: Record<string, unknown>,
-  token?: string,
+  token?: string | null,
 ): Promise<T> {
-  if (!base && !token && getWebToken) token = await getWebToken();
+  // Explicit null requests the public view without the saved web session.
+  if (!base && token !== null && !token && getWebToken) token = await getWebToken();
   let res: Response;
   try {
     res = await fetch(base + "/api/" + path, {
       method: body ? "POST" : "GET",
+      ...(token === null ? { credentials: "omit" as const } : {}),
         keepalive: path === "activity",
       headers: {
         ...(body ? { "Content-Type": "application/json" } : {}),

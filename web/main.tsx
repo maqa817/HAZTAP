@@ -112,11 +112,21 @@ function App() {
       setAccount(true);
     }
   }, [state, invite]);
+  const [unfinished, setUnfinished] = useState(false);
   const reload = async () => {
     const n = ++sequence.current;
     try {
-      const d = await api<State>("", "state");
+      let incomplete = false;
+      const d = await api<State>("", "state").catch((error) => {
+        if (error.status !== 400 || error.message !== "Şagird və ya müəllim hesabı seçin.")
+          throw error;
+        // Registration can be interrupted between Firebase and profile creation.
+        // Never sign out here: a registration may still be in flight.
+        incomplete = true;
+        return api<State>("", "state", undefined, null);
+      });
       if (n === sequence.current) {
+        setUnfinished(incomplete);
         setState(d);
         setErr("");
       }
@@ -400,6 +410,20 @@ function App() {
         </div>
       </header>
       <main className="shell" id="main" tabIndex={-1}>
+        {unfinished && !state?.me && (
+          <div className="summary-box">
+            {tr("Profil tapılmadı. Qeydiyyatı əvvəlki e-poçt və şifrənlə tamamla.")}{" "}
+            <button className="button blue" onClick={() => {
+              startTeacher(false);
+              setInitialAuth("register");
+              setStay(true);
+              setAccount(true);
+            }}>{tr("Qeydiyyatı tamamla")}</button>{" "}
+            <button className="button" disabled={busy} onClick={logout}>
+              {tr("Qonaq kimi davam et")}
+            </button>
+          </div>
+        )}
         {err && (
           <div className="error" role="alert">
             {tr(err)} <button onClick={reload}>{tr("Yenidən yoxla")}</button>
@@ -499,6 +523,7 @@ function App() {
           initial={initialAuth} teacherSignup={teacherSignup}
           onAuthenticated={(next) => {
             sequence.current++;
+            setUnfinished(false);
             setState(next);
             setErr("");
             setAccount(false);
